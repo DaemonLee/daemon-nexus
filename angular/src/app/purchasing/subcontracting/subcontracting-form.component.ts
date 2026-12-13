@@ -30,12 +30,12 @@ interface ScoFormItem {
   template: `
     <div class="card">
       <div class="card-header">
-        <h5 class="mb-0"><i class="bi bi-people me-2"></i>{{ 'MyERP::NewSubcontractingOrder' | abpLocalization }}</h5>
+        <h5 class="mb-0"><i class="bi bi-people me-2"></i>{{ 'DaemonNexus::NewSubcontractingOrder' | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         <div class="row mb-3">
           <div class="col-md-4">
-            <label class="form-label">{{ 'MyERP::Supplier' | abpLocalization }} *</label>
+            <label class="form-label">{{ 'DaemonNexus::Supplier' | abpLocalization }} *</label>
             <select class="form-select" [(ngModel)]="form.supplierId" name="supplier">
               <option value="">-- Select Supplier --</option>
               @for (s of suppliers(); track s.id) {
@@ -44,13 +44,13 @@ interface ScoFormItem {
             </select>
           </div>
           <div class="col-md-4">
-            <label class="form-label">{{ 'MyERP::OrderDate' | abpLocalization }} *</label>
+            <label class="form-label">{{ 'DaemonNexus::OrderDate' | abpLocalization }} *</label>
             <input type="date" class="form-control" [(ngModel)]="form.orderDate" name="orderDate" />
           </div>
           <div class="col-md-4">
-            <label class="form-label">{{ 'MyERP::PurchaseOrder' | abpLocalization }}</label>
+            <label class="form-label">{{ 'DaemonNexus::PurchaseOrder' | abpLocalization }}</label>
             <select class="form-select" [(ngModel)]="form.purchaseOrderId" name="poId">
-              <option value="">-- {{ 'MyERP::PurchaseOrder' | abpLocalization }} --</option>
+              <option value="">-- {{ 'DaemonNexus::PurchaseOrder' | abpLocalization }} --</option>
               @for (po of purchaseOrders(); track po.id) {
                 <option [value]="po.id">{{ po.orderNumber }}{{ po.supplierName ? (' — ' + po.supplierName) : '' }}</option>
               }
@@ -60,20 +60,20 @@ interface ScoFormItem {
 
         <div class="row mb-3">
           <div class="col-12">
-            <label class="form-label">{{ 'MyERP::Notes' | abpLocalization }}</label>
+            <label class="form-label">{{ 'DaemonNexus::Notes' | abpLocalization }}</label>
             <textarea class="form-control" [(ngModel)]="form.notes" name="notes" rows="2"></textarea>
           </div>
         </div>
 
-        <h6 class="mt-4 mb-2">{{ 'MyERP::Items' | abpLocalization }} (Finished Goods to Subcontract)</h6>
+        <h6 class="mt-4 mb-2">{{ 'DaemonNexus::Items' | abpLocalization }} (Finished Goods to Subcontract)</h6>
         <div class="table-responsive">
           <table class="table table-sm table-bordered">
             <thead class="table-light">
               <tr>
-                <th>{{ 'MyERP::Item' | abpLocalization }} *</th>
-                <th>{{ 'MyERP::Qty' | abpLocalization }} *</th>
-                <th>{{ 'MyERP::Rate' | abpLocalization }}</th>
-                <th>{{ 'MyERP::Amount' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::Item' | abpLocalization }} *</th>
+                <th>{{ 'DaemonNexus::Qty' | abpLocalization }} *</th>
+                <th>{{ 'DaemonNexus::Rate' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::Amount' | abpLocalization }}</th>
                 <th style="width: 50px;"></th>
               </tr>
             </thead>
@@ -108,7 +108,7 @@ interface ScoFormItem {
           </table>
         </div>
         <button class="btn btn-sm btn-outline-secondary mb-3" (click)="addItem()">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::AddRow' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::AddRow' | abpLocalization }}
         </button>
 
         @if (bomPreview(); as preview) {
@@ -147,9 +147,9 @@ interface ScoFormItem {
         }
 
         <div class="d-flex justify-content-end gap-2 mt-4">
-          <a routerLink="/purchasing/subcontracting" class="btn btn-secondary">{{ 'MyERP::Cancel' | abpLocalization }}</a>
+          <a routerLink="/purchasing/subcontracting" class="btn btn-secondary">{{ 'DaemonNexus::Cancel' | abpLocalization }}</a>
           <button class="btn btn-primary" (click)="save()" [disabled]="saving || !form.supplierId || form.items.length === 0">
-            <i class="bi bi-check-lg me-1"></i>{{ 'MyERP::Save' | abpLocalization }}
+            <i class="bi bi-check-lg me-1"></i>{{ 'DaemonNexus::Save' | abpLocalization }}
           </button>
         </div>
       </div>
@@ -239,7 +239,7 @@ export class SubcontractingFormComponent implements OnInit {
 
     this.service.createOrder(payload).subscribe({
       next: (result) => {
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['/purchasing/subcontracting', result.id]);
       },
       error: (err) => {

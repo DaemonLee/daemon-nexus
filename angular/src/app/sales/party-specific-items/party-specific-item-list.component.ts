@@ -24,7 +24,7 @@ interface LookupOption {
  * Party Specific Item — restricts which items are selectable for a Customer/Customer Group/
  * Supplier/Supplier Group in item search on sales/purchase transaction rows.
  * Per ERPNext: Party Specific Item (selling/doctype/party_specific_item).
- * Enforcement: MyERP.Application.Inventory.ItemAppService.GetListAsync via PartySpecificItemFilterService.
+ * Enforcement: DaemonNexus.Application.Inventory.ItemAppService.GetListAsync via PartySpecificItemFilterService.
  */
 @Component({
   selector: 'app-party-specific-item-list',

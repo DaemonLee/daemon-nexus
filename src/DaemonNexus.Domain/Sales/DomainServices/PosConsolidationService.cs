@@ -1,0 +1,294 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+using DaemonNexus.Sales.Entities;
+using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Domain.Services;
+
+namespace DaemonNexus.Sales.DomainServices;
+
+/// <summary>
+/// POS Invoice Consolidation Service.
+/// Per ERPNext pos_invoice_merge_log:
+/// - Merges individual POS invoices from a shift into a single consolidated Sales Invoice.
+/// - Splits invoices by accounting dimensions hash (different CCs/projects → separate SIs).
+/// - Ensures selling entries consolidate BEFORE their return entries (serial ownership).
+/// - Tax rows forced to charge_type=Actual + dont_recompute=true (no recalculation).
+/// - Threshold: ≥10 invoices → background job (timeout 10,000s).
+/// </summary>
+public class PosConsolidationService : DomainService
+{
+    private readonly IRepository<SalesInvoice, Guid> _invoiceRepository;
+
+    public PosConsolidationService(IRepository<SalesInvoice, Guid> invoiceRepository)
+    {
+        _invoiceRepository = invoiceRepository;
+    }
+
+    /// <summary>
+    /// Consolidates POS invoices from a closing entry into consolidated Sales Invoices.
+    /// May produce multiple SIs if invoices have different accounting dimension combinations.
+    /// </summary>
+    /// <param name="posInvoiceIds">Invoice IDs from the POS Closing Entry.</param>
+    /// <param name="companyId">Company for the consolidated invoice.</param>
+    /// <param name="customerId">Default customer for consolidated (or per-group customer).</param>
+    /// <param name="postingDate">Posting date for consolidated SI.</param>
+    /// <returns>List of created consolidated SI IDs.</returns>
+    public async Task<List<ConsolidationResult>> ConsolidateAsync(
+        IReadOnlyList<Guid> posInvoiceIds,
+        Guid companyId,
+        Guid customerId,
+        DateTime postingDate)
+    {
+        if (!posInvoiceIds.Any())
+            return new List<ConsolidationResult>();
+
+        // Load all POS invoices
+        var query = await _invoiceRepository.GetQueryableAsync();
+        var posInvoices = query.Where(x => posInvoiceIds.Contains(x.Id)).ToList();
+
+        // Load any external return_against invoices if referenced by return POS invoices (PR #59320)
+        var returnAgainstIds = posInvoices
+            .Where(x => x.IsReturn && x.ReturnAgainstId.HasValue)
+            .Select(x => x.ReturnAgainstId!.Value)
+            .Except(posInvoices.Select(x => x.Id))
+            .Distinct()
+            .ToList();
+
+        var returnAgainstInvoices = new List<SalesInvoice>();
+        if (returnAgainstIds.Count > 0)
+        {
+            returnAgainstInvoices = query.Where(x => returnAgainstIds.Contains(x.Id)).ToList();
+        }
+
+        var knownInvoices = posInvoices.Concat(returnAgainstInvoices).ToDictionary(x => x.Id);
+
+        // Group by accounting dimension hash (per gotcha #398)
+        var groups = GroupByDimensionHash(posInvoices);
+
+        // Ensure returns come AFTER their selling entries (per gotcha #399)
+        var results = new List<ConsolidationResult>();
+
+        foreach (var group in groups)
+        {
+            var ordered = OrderForConsolidation(group.Value);
+            var consolidated = BuildConsolidatedInvoice(ordered, companyId, customerId, postingDate, knownInvoices);
+            results.Add(consolidated);
+        }
+
+        return results;
+    }
+
+    /// <summary>
+    /// Groups invoices by SHA-256 hash of their accounting dimensions (cost center + project).
+    /// Per gotcha #398: different dimension combinations get separate consolidated SIs.
+    /// </summary>
+    private Dictionary<string, List<SalesInvoice>> GroupByDimensionHash(List<SalesInvoice> invoices)
+    {
+        var groups = new Dictionary<string, List<SalesInvoice>>();
+
+        foreach (var invoice in invoices)
+        {
+            var hash = ComputeDimensionHash(invoice);
+            if (!groups.ContainsKey(hash))
+                groups[hash] = new List<SalesInvoice>();
+            groups[hash].Add(invoice);
+        }
+
+        return groups;
+    }
+
+    /// <summary>
+    /// Computes dimension hash for grouping. Uses CompanyId + CostCenterId + ProjectId.
+    /// Different cost centers or projects produce separate consolidated invoices (ERPNext PR #46961 / commit c85edc3346).
+    /// Empty/null dimensions produce the same hash → grouped together.
+    /// </summary>
+    private string ComputeDimensionHash(SalesInvoice invoice)
+    {
+        var dimensionKey = $"{invoice.CompanyId}|{invoice.CostCenterId}|{invoice.ProjectId}";
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(dimensionKey));
+        return Convert.ToHexStringLower(bytes)[..16]; // 8-byte prefix sufficient for grouping
+    }
+
+    /// <summary>
+    /// Orders invoices chronologically so returns stay after earlier sales AND before later sales
+    /// that can consume the returned stock (with same-timestamp sales ordered before returns).
+    /// Per ERPNext PR #65784 (<c>split_invoices</c>) and gotcha #399.
+    /// </summary>
+    private List<SalesInvoice> OrderForConsolidation(List<SalesInvoice> invoices)
+    {
+        return invoices
+            .OrderBy(inv => inv.IssueDate)
+            .ThenBy(inv => inv.CreationTime)
+            .ThenBy(inv => inv.IsReturn ? 1 : 0)
+            .ThenBy(inv => inv.InvoiceNumber, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Splits POS invoices into contiguous chronological batches grouped by <c>IsReturn</c>
+    /// so returns execute after earlier sales and before later sales that consume returned stock
+    /// per ERPNext PR #65784 (<c>split_invoices</c> in <c>pos_invoice_merge_log.py</c>).
+    /// </summary>
+    public static List<List<SalesInvoice>> SplitChronologicalReturnBatches(IEnumerable<SalesInvoice>? invoices)
+    {
+        var batches = new List<List<SalesInvoice>>();
+        if (invoices == null)
+        {
+            return batches;
+        }
+
+        var ordered = invoices
+            .OrderBy(inv => inv.IssueDate)
+            .ThenBy(inv => inv.CreationTime)
+            .ThenBy(inv => inv.IsReturn ? 1 : 0)
+            .ThenBy(inv => inv.InvoiceNumber, StringComparer.Ordinal)
+            .ToList();
+
+        List<SalesInvoice>? current = null;
+        bool? currentIsReturn = null;
+        foreach (var inv in ordered)
+        {
+            if (current == null || currentIsReturn != inv.IsReturn)
+            {
+                current = new List<SalesInvoice>();
+                batches.Add(current);
+                currentIsReturn = inv.IsReturn;
+            }
+
+            current.Add(inv);
+        }
+
+        return batches;
+    }
+
+    /// <summary>
+    /// Builds the consolidated invoice result from ordered POS invoices.
+    /// Aggregates items by item_code (per gotcha #181: group_similar_items SUM qty+amount).
+    /// Per ERPNext PR #59320 / commit 5de2ac1f26: quotes the reversed row's rate on returns
+    /// so invoice discount rounding does not cause return rate to exceed original sold rate.
+    /// </summary>
+    private ConsolidationResult BuildConsolidatedInvoice(
+        List<SalesInvoice> orderedInvoices,
+        Guid companyId,
+        Guid customerId,
+        DateTime postingDate,
+        IReadOnlyDictionary<Guid, SalesInvoice>? knownInvoices = null)
+    {
+        var consolidatedItems = new List<ConsolidatedItem>();
+
+        foreach (var invoice in orderedInvoices)
+        {
+            foreach (var item in invoice.Items)
+            {
+                var unitPrice = item.UnitPrice;
+
+                // PR #59320: Quote reversed row rate on a return/credit note.
+                // Rounding an invoice-level discount can leave a return's net rate a minor unit above the sale's,
+                // and validate_returned_items refuses a return priced above its original sold rate.
+                if (invoice.IsReturn)
+                {
+                    SalesInvoice? originalInvoice = null;
+                    if (invoice.ReturnAgainstId.HasValue && knownInvoices != null)
+                    {
+                        knownInvoices.TryGetValue(invoice.ReturnAgainstId.Value, out originalInvoice);
+                    }
+                    originalInvoice ??= orderedInvoices.FirstOrDefault(x => !x.IsReturn && (invoice.ReturnAgainstId.HasValue ? x.Id == invoice.ReturnAgainstId.Value : x.Items.Any(i => i.ItemId == item.ItemId)));
+
+                    var originalItem = originalInvoice?.Items.FirstOrDefault(i => i.ItemId == item.ItemId);
+                    if (originalItem != null && unitPrice > originalItem.UnitPrice)
+                    {
+                        unitPrice = originalItem.UnitPrice;
+                    }
+                }
+
+                var existing = consolidatedItems.FirstOrDefault(c => c.ItemId == item.ItemId);
+                if (existing != null)
+                {
+                    // Merge: sum quantities and amounts
+                    existing.Quantity += item.Quantity;
+                    existing.Amount += item.Quantity * unitPrice;
+                }
+                else
+                {
+                    consolidatedItems.Add(new ConsolidatedItem
+                    {
+                        ItemId = item.ItemId,
+                        Description = item.Description,
+                        Quantity = item.Quantity,
+                        UnitPrice = unitPrice,
+                        Amount = item.Quantity * unitPrice
+                    });
+                }
+            }
+        }
+
+        // Recalculate weighted average rate for merged items
+        foreach (var item in consolidatedItems)
+        {
+            if (item.Quantity != 0)
+                item.UnitPrice = Math.Abs(item.Amount / item.Quantity);
+        }
+
+        var grandTotal = orderedInvoices.Sum(i => i.GrandTotal);
+        var netTotal = orderedInvoices.Sum(i => i.NetTotal);
+        var taxAmount = orderedInvoices.Sum(i => i.TaxAmount);
+
+        var isReturn = orderedInvoices.All(i => i.IsReturn);
+        var returnAgainstId = orderedInvoices.FirstOrDefault(i => i.ReturnAgainstId.HasValue)?.ReturnAgainstId;
+
+        var firstInvoice = orderedInvoices.First();
+        return new ConsolidationResult
+        {
+            CompanyId = companyId,
+            CustomerId = customerId,
+            CurrencyCode = firstInvoice.CurrencyCode,
+            ExchangeRate = firstInvoice.ExchangeRate > 0 ? firstInvoice.ExchangeRate : 1m,
+            CostCenterId = firstInvoice.CostCenterId,
+            ProjectId = firstInvoice.ProjectId,
+            PostingDate = postingDate,
+            Items = consolidatedItems,
+            GrandTotal = grandTotal,
+            NetTotal = netTotal,
+            TaxAmount = taxAmount,
+            SourceInvoiceCount = orderedInvoices.Count,
+            SourceInvoiceIds = orderedInvoices.Select(i => i.Id).ToList(),
+            IsReturn = isReturn,
+            ReturnAgainstId = returnAgainstId
+        };
+    }
+}
+
+/// <summary>
+/// Result of POS invoice consolidation — ready to be persisted as a SalesInvoice.
+/// </summary>
+public class ConsolidationResult
+{
+    public Guid CompanyId { get; set; }
+    public Guid CustomerId { get; set; }
+    public string CurrencyCode { get; set; } = "MYR";
+    public decimal ExchangeRate { get; set; } = 1m;
+    public Guid? CostCenterId { get; set; }
+    public Guid? ProjectId { get; set; }
+    public DateTime PostingDate { get; set; }
+    public decimal GrandTotal { get; set; }
+    public decimal NetTotal { get; set; }
+    public decimal TaxAmount { get; set; }
+    public int SourceInvoiceCount { get; set; }
+    public List<Guid> SourceInvoiceIds { get; set; } = new();
+    public List<ConsolidatedItem> Items { get; set; } = new();
+    public bool IsReturn { get; set; }
+    public Guid? ReturnAgainstId { get; set; }
+}
+
+public class ConsolidatedItem
+{
+    public Guid ItemId { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public decimal Quantity { get; set; }
+    public decimal UnitPrice { get; set; }
+    public decimal Amount { get; set; }
+}

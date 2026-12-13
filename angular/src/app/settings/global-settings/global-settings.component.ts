@@ -14,7 +14,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
   template: `
     <div class="card">
       <div class="card-header">
-        <h5 class="mb-0"><i class="bi bi-globe me-2"></i>{{ 'MyERP::GlobalSettings' | abpLocalization }}</h5>
+        <h5 class="mb-0"><i class="bi bi-globe me-2"></i>{{ 'DaemonNexus::GlobalSettings' | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         @if (loading()) {
@@ -23,8 +23,8 @@ import { ToasterService } from '@abp/ng.theme.shared';
           <form (ngSubmit)="save()">
             <div class="row mb-3">
               <div class="col-md-4">
-                <label class="form-label">{{ 'MyERP::DefaultCompany' | abpLocalization }}</label>
-                <select class="form-select" [(ngModel)]="settings['MyERP.Global.DefaultCompany']" name="defaultCompany">
+                <label class="form-label">{{ 'DaemonNexus::DefaultCompany' | abpLocalization }}</label>
+                <select class="form-select" [(ngModel)]="settings['DaemonNexus.Global.DefaultCompany']" name="defaultCompany">
                   <option value="">—</option>
                   @for (c of companies(); track c.id) {
                     <option [value]="c.id">{{ c.name }}</option>
@@ -32,48 +32,48 @@ import { ToasterService } from '@abp/ng.theme.shared';
                 </select>
               </div>
               <div class="col-md-4">
-                <label class="form-label">{{ 'MyERP::DefaultCurrency' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::DefaultCurrency' | abpLocalization }}</label>
                 <input type="text" class="form-control" maxlength="10"
-                  [(ngModel)]="settings['MyERP.Global.DefaultCurrency']" name="defaultCurrency" />
+                  [(ngModel)]="settings['DaemonNexus.Global.DefaultCurrency']" name="defaultCurrency" />
               </div>
               <div class="col-md-4">
-                <label class="form-label">{{ 'MyERP::Country' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::Country' | abpLocalization }}</label>
                 <input type="text" class="form-control"
-                  [(ngModel)]="settings['MyERP.Global.Country']" name="country" />
+                  [(ngModel)]="settings['DaemonNexus.Global.Country']" name="country" />
               </div>
             </div>
 
-            <h6 class="text-muted mb-3 mt-4">{{ 'MyERP::DisplayOptions' | abpLocalization }}</h6>
+            <h6 class="text-muted mb-3 mt-4">{{ 'DaemonNexus::DisplayOptions' | abpLocalization }}</h6>
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="form-check form-switch">
                   <input type="checkbox" class="form-check-input" id="disableRounded"
-                    [ngModel]="settings['MyERP.Global.DisableRoundedTotal'] === 'true'"
-                    (ngModelChange)="settings['MyERP.Global.DisableRoundedTotal'] = $event ? 'true' : 'false'" name="disableRounded" />
-                  <label class="form-check-label" for="disableRounded">{{ 'MyERP::DisableRoundedTotal' | abpLocalization }}</label>
+                    [ngModel]="settings['DaemonNexus.Global.DisableRoundedTotal'] === 'true'"
+                    (ngModelChange)="settings['DaemonNexus.Global.DisableRoundedTotal'] = $event ? 'true' : 'false'" name="disableRounded" />
+                  <label class="form-check-label" for="disableRounded">{{ 'DaemonNexus::DisableRoundedTotal' | abpLocalization }}</label>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="form-check form-switch">
                   <input type="checkbox" class="form-check-input" id="disableInWords"
-                    [ngModel]="settings['MyERP.Global.DisableInWords'] === 'true'"
-                    (ngModelChange)="settings['MyERP.Global.DisableInWords'] = $event ? 'true' : 'false'" name="disableInWords" />
-                  <label class="form-check-label" for="disableInWords">{{ 'MyERP::DisableInWords' | abpLocalization }}</label>
+                    [ngModel]="settings['DaemonNexus.Global.DisableInWords'] === 'true'"
+                    (ngModelChange)="settings['DaemonNexus.Global.DisableInWords'] = $event ? 'true' : 'false'" name="disableInWords" />
+                  <label class="form-check-label" for="disableInWords">{{ 'DaemonNexus::DisableInWords' | abpLocalization }}</label>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="form-check form-switch">
                   <input type="checkbox" class="form-check-input" id="hideCurrencySymbol"
-                    [ngModel]="settings['MyERP.Global.HideCurrencySymbol'] === 'true'"
-                    (ngModelChange)="settings['MyERP.Global.HideCurrencySymbol'] = $event ? 'true' : 'false'" name="hideCurrencySymbol" />
-                  <label class="form-check-label" for="hideCurrencySymbol">{{ 'MyERP::HideCurrencySymbol' | abpLocalization }}</label>
+                    [ngModel]="settings['DaemonNexus.Global.HideCurrencySymbol'] === 'true'"
+                    (ngModelChange)="settings['DaemonNexus.Global.HideCurrencySymbol'] = $event ? 'true' : 'false'" name="hideCurrencySymbol" />
+                  <label class="form-check-label" for="hideCurrencySymbol">{{ 'DaemonNexus::HideCurrencySymbol' | abpLocalization }}</label>
                 </div>
               </div>
             </div>
 
             <div class="d-flex justify-content-end mt-4">
               <button type="submit" class="btn btn-primary" [disabled]="saving()">
-                <i class="bi bi-check-lg me-1"></i>{{ 'MyERP::Save' | abpLocalization }}
+                <i class="bi bi-check-lg me-1"></i>{{ 'DaemonNexus::Save' | abpLocalization }}
               </button>
             </div>
           </form>
@@ -105,7 +105,7 @@ export class GlobalSettingsComponent implements OnInit {
   save() {
     this.saving.set(true);
     this.service.update(this.settings).subscribe({
-      next: () => { this.saving.set(false); this.toaster.success('MyERP::SuccessfullySaved'); },
+      next: () => { this.saving.set(false); this.toaster.success('DaemonNexus::SuccessfullySaved'); },
       error: (err: any) => { this.saving.set(false); this.toaster.error(err?.error?.error?.message ?? '::SaveFailed'); },
     });
   }

@@ -17,19 +17,19 @@ import { ToasterService, ConfirmationService, Confirmation } from '@abp/ng.theme
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">
-          <i class="bi bi-inbox me-2"></i>{{ 'MyERP::ApprovalInbox' | abpLocalization }}
+          <i class="bi bi-inbox me-2"></i>{{ 'DaemonNexus::ApprovalInbox' | abpLocalization }}
           @if (pendingCount() > 0) {
             <span class="badge bg-danger ms-2">{{ pendingCount() }}</span>
           }
         </h5>
         <select class="form-select form-select-sm" style="width: 180px;" [(ngModel)]="filterDocType" (change)="loadData()">
-          <option value="">{{ 'MyERP::AllDocumentTypes' | abpLocalization }}</option>
-          <option value="SalesInvoice">{{ 'MyERP::SalesInvoice' | abpLocalization }}</option>
-          <option value="PurchaseInvoice">{{ 'MyERP::PurchaseInvoice' | abpLocalization }}</option>
-          <option value="PaymentEntry">{{ 'MyERP::PaymentEntry' | abpLocalization }}</option>
-          <option value="JournalEntry">{{ 'MyERP::JournalEntry' | abpLocalization }}</option>
-          <option value="StockEntry">{{ 'MyERP::StockEntry' | abpLocalization }}</option>
-          <option value="ExpenseClaim">{{ 'MyERP::ExpenseClaim' | abpLocalization }}</option>
+          <option value="">{{ 'DaemonNexus::AllDocumentTypes' | abpLocalization }}</option>
+          <option value="SalesInvoice">{{ 'DaemonNexus::SalesInvoice' | abpLocalization }}</option>
+          <option value="PurchaseInvoice">{{ 'DaemonNexus::PurchaseInvoice' | abpLocalization }}</option>
+          <option value="PaymentEntry">{{ 'DaemonNexus::PaymentEntry' | abpLocalization }}</option>
+          <option value="JournalEntry">{{ 'DaemonNexus::JournalEntry' | abpLocalization }}</option>
+          <option value="StockEntry">{{ 'DaemonNexus::StockEntry' | abpLocalization }}</option>
+          <option value="ExpenseClaim">{{ 'DaemonNexus::ExpenseClaim' | abpLocalization }}</option>
         </select>
       </div>
       <div class="card-body">
@@ -40,19 +40,19 @@ import { ToasterService, ConfirmationService, Confirmation } from '@abp/ng.theme
         } @else if (requests().length === 0) {
           <div class="text-center py-4 text-muted">
             <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
-            {{ 'MyERP::NoPendingApprovals' | abpLocalization }}
+            {{ 'DaemonNexus::NoPendingApprovals' | abpLocalization }}
           </div>
         } @else {
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>{{ 'MyERP::DocumentType' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::DocumentNumber' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::RequestedBy' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::RequestDate' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::Notes' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::Actions' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::DocumentType' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::DocumentNumber' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::RequestedBy' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::RequestDate' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Notes' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::Actions' | abpLocalization }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -73,11 +73,11 @@ import { ToasterService, ConfirmationService, Confirmation } from '@abp/ng.theme
                     </td>
                     <td class="text-end">
                       <div class="btn-group btn-group-sm">
-                        <button class="btn btn-outline-success" (click)="approve(req)" [title]="'MyERP::Approve' | abpLocalization">
-                          <i class="bi bi-check-lg me-1"></i>{{ 'MyERP::Approve' | abpLocalization }}
+                        <button class="btn btn-outline-success" (click)="approve(req)" [title]="'DaemonNexus::Approve' | abpLocalization">
+                          <i class="bi bi-check-lg me-1"></i>{{ 'DaemonNexus::Approve' | abpLocalization }}
                         </button>
-                        <button class="btn btn-outline-danger" (click)="reject(req)" [title]="'MyERP::Reject' | abpLocalization">
-                          <i class="bi bi-x-lg me-1"></i>{{ 'MyERP::Reject' | abpLocalization }}
+                        <button class="btn btn-outline-danger" (click)="reject(req)" [title]="'DaemonNexus::Reject' | abpLocalization">
+                          <i class="bi bi-x-lg me-1"></i>{{ 'DaemonNexus::Reject' | abpLocalization }}
                         </button>
                       </div>
                     </td>

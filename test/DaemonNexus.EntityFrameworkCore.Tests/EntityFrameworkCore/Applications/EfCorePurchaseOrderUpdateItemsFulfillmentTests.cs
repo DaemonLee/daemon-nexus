@@ -1,0 +1,7 @@
+using DaemonNexus.Purchasing;
+
+namespace DaemonNexus.EntityFrameworkCore.Applications;
+
+public class EfCorePurchaseOrderUpdateItemsFulfillmentTests : PurchaseOrderUpdateItemsFulfillmentTests<DaemonNexusEntityFrameworkCoreTestModule>
+{
+}

@@ -185,13 +185,13 @@ export class HierarchyTreeComponent implements OnInit {
       : this.service.createTerritory(this.formData);
 
     obs.subscribe({
-      next: () => { this.toaster.success('MyERP::SuccessfullySaved'); this.showForm = false; this.loadData(); },
+      next: () => { this.toaster.success('DaemonNexus::SuccessfullySaved'); this.showForm = false; this.loadData(); },
       error: (err) => this.toaster.error(err?.error?.error?.message ?? '::SaveFailed'),
     });
   }
 
   deleteNode(node: TreeNode) {
-    this.confirmation.warn('::DeleteNamedConfirmation', 'MyERP::AreYouSure', { messageLocalizationParams: [node.name] }).subscribe(status => {
+    this.confirmation.warn('::DeleteNamedConfirmation', 'DaemonNexus::AreYouSure', { messageLocalizationParams: [node.name] }).subscribe(status => {
       if (status !== Confirmation.Status.confirm) return;
       const obs = this.type === 'CustomerGroup' ? this.service.deleteCustomerGroup(node.id)
         : this.type === 'SupplierGroup' ? this.service.deleteSupplierGroup(node.id)

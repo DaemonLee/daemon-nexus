@@ -19,25 +19,25 @@ import { ToasterService } from '@abp/ng.theme.shared';
       <div class="card-header">
         <h5 class="mb-0">
           <i class="bi bi-shuffle me-2"></i>
-          {{ (isEditMode ? 'MyERP::EditItemAlternative' : 'MyERP::NewItemAlternative') | abpLocalization }}
+          {{ (isEditMode ? 'DaemonNexus::EditItemAlternative' : 'DaemonNexus::NewItemAlternative') | abpLocalization }}
         </h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::Item' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Item' | abpLocalization }} *</label>
               <select class="form-select" formControlName="itemId">
-                <option value="">-- {{ 'MyERP::Select' | abpLocalization }} --</option>
+                <option value="">-- {{ 'DaemonNexus::Select' | abpLocalization }} --</option>
                 @for (item of items; track item.id) {
                   <option [value]="item.id">{{ item.itemCode }} - {{ item.itemName }}</option>
                 }
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::AlternativeItem' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::AlternativeItem' | abpLocalization }} *</label>
               <select class="form-select" formControlName="alternativeItemId">
-                <option value="">-- {{ 'MyERP::Select' | abpLocalization }} --</option>
+                <option value="">-- {{ 'DaemonNexus::Select' | abpLocalization }} --</option>
                 @for (item of items; track item.id) {
                   <option [value]="item.id">{{ item.itemCode }} - {{ item.itemName }}</option>
                 }
@@ -50,10 +50,10 @@ import { ToasterService } from '@abp/ng.theme.shared';
               <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" id="twoWaySwitch" formControlName="twoWay" />
                 <label class="form-check-label" for="twoWaySwitch">
-                  {{ 'MyERP::TwoWayAlternative' | abpLocalization }}
+                  {{ 'DaemonNexus::TwoWayAlternative' | abpLocalization }}
                 </label>
                 <div class="form-text text-muted">
-                  {{ 'MyERP::TwoWayAlternativeHelp' | abpLocalization }}
+                  {{ 'DaemonNexus::TwoWayAlternativeHelp' | abpLocalization }}
                 </div>
               </div>
             </div>
@@ -61,13 +61,13 @@ import { ToasterService } from '@abp/ng.theme.shared';
 
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a routerLink=".." class="btn btn-secondary btn-sm">
-              {{ 'MyERP::Cancel' | abpLocalization }}
+              {{ 'DaemonNexus::Cancel' | abpLocalization }}
             </a>
             <button type="submit" class="btn btn-primary btn-sm" [disabled]="form.invalid || isSaving">
               @if (isSaving) {
                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               }
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -139,7 +139,7 @@ export class ItemAlternativeFormComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.isSaving = false;
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['..'], { relativeTo: this.route });
       },
       error: (err) => {

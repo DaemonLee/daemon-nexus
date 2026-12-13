@@ -1,0 +1,1779 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using DaemonNexus.Core.Entities;
+using DaemonNexus.EInvoice.Entities;
+using DaemonNexus.EInvoice.Services;
+using DaemonNexus.Permissions;
+using DaemonNexus.Purchasing.Entities;
+using DaemonNexus.Sales.Entities;
+using Microsoft.AspNetCore.Authorization;
+using Volo.Abp.Application.Dtos;
+using Volo.Abp.Application.Services;
+using Volo.Abp.Domain.Repositories;
+using Volo.Abp.SettingManagement;
+using Volo.Abp.Settings;
+
+using DaemonNexus;
+
+namespace DaemonNexus.EInvoice;
+
+[Authorize(DaemonNexusPermissions.EInvoice.Default)]
+public class EInvoiceAppService : ApplicationService, IEInvoiceAppService
+{
+    private readonly EInvoiceService _eInvoiceService;
+    private readonly InvoiceDocumentBuilder _documentBuilder;
+    private readonly InvoiceDocumentSigner _documentSigner;
+    private readonly EInvoiceValidationService _validationService;
+    private readonly EInvoiceConsolidationService _consolidationService;
+    private readonly IRepository<EInvoiceSubmission, Guid> _submissionRepository;
+    private readonly IRepository<EInvoiceConsolidation, Guid> _consolidationRepository;
+    private readonly IRepository<LhdnSuccessLog, Guid> _successLogRepository;
+    private readonly IRepository<SalesInvoice, Guid> _salesInvoiceRepository;
+    private readonly IRepository<PurchaseInvoice, Guid> _purchaseInvoiceRepository;
+    private readonly IRepository<Customer, Guid> _customerRepository;
+    private readonly IRepository<Supplier, Guid> _supplierRepository;
+    private readonly IRepository<Company, Guid> _companyRepository;
+    private readonly IRepository<Inventory.Entities.Item, Guid>? _itemRepository;
+    private readonly TaxpayerValidationService _taxpayerValidationService;
+    private readonly ISettingProvider _settingProvider;
+
+    public EInvoiceAppService(
+        EInvoiceService eInvoiceService,
+        InvoiceDocumentBuilder documentBuilder,
+        InvoiceDocumentSigner documentSigner,
+        EInvoiceValidationService validationService,
+        EInvoiceConsolidationService consolidationService,
+        TaxpayerValidationService taxpayerValidationService,
+        IRepository<EInvoiceSubmission, Guid> submissionRepository,
+        IRepository<EInvoiceConsolidation, Guid> consolidationRepository,
+        IRepository<LhdnSuccessLog, Guid> successLogRepository,
+        IRepository<SalesInvoice, Guid> salesInvoiceRepository,
+        IRepository<PurchaseInvoice, Guid> purchaseInvoiceRepository,
+        IRepository<Customer, Guid> customerRepository,
+        IRepository<Supplier, Guid> supplierRepository,
+        IRepository<Company, Guid> companyRepository,
+        ISettingProvider settingProvider,
+        IRepository<Inventory.Entities.Item, Guid>? itemRepository = null)
+    {
+        _eInvoiceService = eInvoiceService;
+        _documentBuilder = documentBuilder;
+        _documentSigner = documentSigner;
+        _validationService = validationService;
+        _consolidationService = consolidationService;
+        _taxpayerValidationService = taxpayerValidationService;
+        _submissionRepository = submissionRepository;
+        _consolidationRepository = consolidationRepository;
+        _successLogRepository = successLogRepository;
+        _salesInvoiceRepository = salesInvoiceRepository;
+        _purchaseInvoiceRepository = purchaseInvoiceRepository;
+        _customerRepository = customerRepository;
+        _supplierRepository = supplierRepository;
+        _companyRepository = companyRepository;
+        _settingProvider = settingProvider;
+        _itemRepository = itemRepository;
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Submit)]
+    public async Task<EInvoiceSubmissionDto> SubmitAsync(SubmitEInvoiceDto input)
+    {
+        var company = await _companyRepository.GetAsync(input.CompanyId);
+        if (!EInvoiceValidationService.ShouldProceedWithLhdnSubmission(
+            company.EnableLhdnInvoice,
+            submitToLhdnChecked: true,
+            isExplicitManualSubmission: false))
+        {
+            // Per MyInvois commit d9adf36: Gracefully bypass LHDN submission if disabled.
+            return new EInvoiceSubmissionDto { Status = "NotSubmitted" };
+        }
+
+        // Step 1: Pre-submission validation
+        if (input.SourceDocumentType == "SalesInvoice")
+        {
+            var invoice = await _salesInvoiceRepository.GetAsync(input.SourceDocumentId, includeDetails: true);
+            if (!EInvoiceValidationService.ShouldProceedWithLhdnSubmission(
+                company.EnableLhdnInvoice,
+                invoice.IsSubmitToLhdn,
+                isExplicitManualSubmission: false))
+            {
+                // Per MyInvois commit d9adf36: Skip submission if IsSubmitToLhdn is unchecked.
+                return new EInvoiceSubmissionDto { Status = "NotSubmitted" };
+            }
+            await _validationService.EnsureValidForSubmissionAsync(invoice, input.CompanyId);
+        }
+        else if (input.SourceDocumentType == "PurchaseInvoice")
+        {
+            var invoice = await _purchaseInvoiceRepository.GetAsync(input.SourceDocumentId, includeDetails: true);
+            if (!EInvoiceValidationService.ShouldProceedWithLhdnSubmission(
+                company.EnableLhdnInvoice,
+                invoice.IsSubmitToLhdn,
+                isExplicitManualSubmission: false))
+            {
+                // Per MyInvois commit d9adf36: Skip submission if IsSubmitToLhdn is unchecked.
+                return new EInvoiceSubmissionDto { Status = "NotSubmitted" };
+            }
+            await _validationService.EnsureValidPurchaseInvoiceForSubmissionAsync(invoice, input.CompanyId);
+        }
+
+        // Step 2: Check certificate configuration to set UBL DocumentVersion ("1.1" signed vs "1.0" unsigned per myinvois createxml.py)
+        var pfxBase64 = await _settingProvider.GetOrNullAsync("EInvoice.CertificatePfxBase64");
+        var pfxPassword = await _settingProvider.GetOrNullAsync("EInvoice.CertificatePassword");
+        var hasCertificate = !string.IsNullOrEmpty(pfxBase64) && !string.IsNullOrEmpty(pfxPassword);
+
+        var documentData = await BuildDocumentDataAsync(input.CompanyId, input.SourceDocumentType, input.SourceDocumentId);
+        documentData.DocumentVersion = hasCertificate ? "1.1" : "1.0";
+        var xmlDocument = _documentBuilder.Build(documentData);
+
+        // Step 3: Digital signature (XAdES) if certificate is configured
+        if (hasCertificate)
+        {
+            var pfxBytes = Convert.FromBase64String(pfxBase64!);
+            xmlDocument = _documentSigner.Sign(xmlDocument, pfxBytes, pfxPassword!);
+        }
+
+        // Step 4: Get credentials from settings (auto-fetch via ClientId/ClientSecret if token missing per myinvois taxpayerlogin.py)
+        var environment = TaxpayerValidationService.ParseEnvironment(await _settingProvider.GetOrNullAsync("EInvoice.Environment"));
+        var accessToken = await ResolveAccessTokenAsync(environment);
+
+        // Step 5: Submit to LHDN
+        var tenantId = LazyServiceProvider?.LazyGetService<Volo.Abp.MultiTenancy.ICurrentTenant>()?.Id;
+        var submission = await _eInvoiceService.SubmitAsync(
+            input.CompanyId,
+            input.SourceDocumentType,
+            input.SourceDocumentId,
+            xmlDocument,
+            accessToken,
+            environment,
+            tenantId,
+            refreshTokenAsync: () => ForceRefreshAccessTokenAsync(environment));
+
+        // Update source document e-Invoice status
+        await UpdateSourceDocumentStatusAsync(input.SourceDocumentType, input.SourceDocumentId, submission);
+
+        var activityLogRepo = LazyServiceProvider?.LazyGetService<IRepository<Core.Entities.DocumentActivityLog, Guid>>();
+        if (activityLogRepo != null)
+        {
+            await activityLogRepo.InsertAsync(new Core.Entities.DocumentActivityLog(
+                GuidGenerator.Create(), "EInvoiceSubmission", submission.Id,
+                "Submitted", submission.CompanyId,
+                submission.DocumentUuid ?? submission.Id.ToString(), "Draft", submission.Status, CurrentUser.Id,
+                $"LHDN e-Invoice submitted. UUID: {submission.DocumentUuid}", CurrentTenant.Id));
+        }
+
+        return ObjectMapper?.Map<EInvoiceSubmission, EInvoiceSubmissionDto>(submission)
+            ?? new EInvoiceSubmissionDto { Id = submission.Id, Status = submission.Status, DocumentUuid = submission.DocumentUuid, LongId = submission.LongId };
+    }
+
+    private async Task<EInvoiceDocumentData> BuildDocumentDataAsync(Guid companyId, string sourceDocType, Guid sourceDocId)
+    {
+        var company = await _companyRepository.GetAsync(companyId);
+
+        var supplier = new EInvoicePartyData
+        {
+            Name = company.Name,
+            Tin = company.TaxId ?? "",
+            IdType = "BRN",
+            IdValue = company.RegistrationNumber ?? "",
+            SstRegistration = company.SstRegistrationNumber,
+            Address = company.Address,
+            City = company.City,
+            State = company.State,
+            PostalCode = company.PostalCode,
+            CountryCode = company.Country ?? "MYS",
+            Phone = company.Phone,
+            Email = company.Email,
+            MsicCode = company.MsicCode,
+        };
+
+        return sourceDocType switch
+        {
+            "SalesInvoice" => await BuildFromSalesInvoiceAsync(sourceDocId, supplier),
+            "PurchaseInvoice" => await BuildFromPurchaseInvoiceAsync(sourceDocId, supplier, company),
+            _ => throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.UnsupportedEntityType)
+                .WithData("entityType", sourceDocType),
+        };
+    }
+
+    private async Task<Dictionary<Guid, string?>> ResolveItemClassificationMapAsync(IEnumerable<Guid> itemIds)
+    {
+        var ids = itemIds.Where(id => id != Guid.Empty).Distinct().ToList();
+        var itemRepo = _itemRepository ?? LazyServiceProvider?.LazyGetService<IRepository<Inventory.Entities.Item, Guid>>();
+        if (ids.Count == 0 || itemRepo == null)
+            return new Dictionary<Guid, string?>();
+
+        var items = await itemRepo.GetListAsync(i => ids.Contains(i.Id));
+        return items.ToDictionary(i => i.Id, i => i.LhdnClassificationCode);
+    }
+
+    private async Task<Dictionary<Guid, Tax.Entities.TaxCategory>> ResolveTaxCategoryMapAsync(IEnumerable<Guid?> taxCategoryIds)
+    {
+        var ids = taxCategoryIds.Where(id => id.HasValue && id.Value != Guid.Empty).Select(id => id!.Value).Distinct().ToList();
+        var taxCatRepo = LazyServiceProvider?.LazyGetService<IRepository<Tax.Entities.TaxCategory, Guid>>();
+        if (ids.Count == 0 || taxCatRepo == null)
+            return new Dictionary<Guid, Tax.Entities.TaxCategory>();
+
+        var categories = await taxCatRepo.GetListAsync(c => ids.Contains(c.Id));
+        return categories.ToDictionary(c => c.Id);
+    }
+
+    private static (string CategoryCode, decimal Rate, string? ExemptionReason) ResolveLineTaxDetails(
+        Guid? taxCategoryId,
+        decimal lineTotal,
+        decimal taxAmount,
+        Dictionary<Guid, Tax.Entities.TaxCategory> taxCategoryMap)
+    {
+        Tax.Entities.TaxCategory? category = null;
+        if (taxCategoryId.HasValue)
+            taxCategoryMap.TryGetValue(taxCategoryId.Value, out category);
+
+        var categoryCode = InvoiceDocumentBuilder.MapTaxTypeToLhdnCategoryCode(category?.TaxType, taxAmount);
+        var rate = lineTotal != 0 && taxAmount != 0
+            ? Math.Round(Math.Abs(taxAmount) / Math.Abs(lineTotal) * 100m, 2)
+            : 0m;
+        var exemptionReason = string.Equals(categoryCode, "E", StringComparison.OrdinalIgnoreCase)
+            ? (!string.IsNullOrWhiteSpace(category?.Description) ? category!.Description : category?.Name ?? "NA")
+            : null;
+        return (categoryCode, rate, exemptionReason);
+    }
+
+    private async Task<EInvoiceDocumentData> BuildFromSalesInvoiceAsync(Guid invoiceId, EInvoicePartyData supplier)
+    {
+        var invoice = await _salesInvoiceRepository.GetAsync(invoiceId, includeDetails: true);
+        var customer = await _customerRepository.GetAsync(invoice.CustomerId);
+        var itemClassificationMap = await ResolveItemClassificationMapAsync(invoice.Items.Select(i => i.ItemId));
+        var taxCategoryMap = await ResolveTaxCategoryMapAsync(invoice.Items.Select(i => i.TaxCategoryId));
+
+        var docTypeCode = invoice.EInvoiceDocType.HasValue
+            ? ((int)invoice.EInvoiceDocType.Value).ToString("D2")
+            : (invoice.IsDebitNote ? "03"
+                : (invoice.IsReturn && invoice.IsReturnRefund) ? "04"
+                : invoice.IsReturn ? "02" : "01");
+
+        // Per LHDN schema, a Credit/Debit Note's BillingReference carries the original invoice number (cbc:ID)
+        // and original LHDN-assigned UUID (cbc:UUID).
+        string? billingReferenceNumber = null;
+        string? billingReferenceUuid = null;
+        if (invoice.ReturnAgainstId.HasValue)
+        {
+            var originalInvoice = await _salesInvoiceRepository.FindAsync(invoice.ReturnAgainstId.Value);
+            billingReferenceNumber = originalInvoice?.InvoiceNumber;
+            billingReferenceUuid = originalInvoice?.LhdnUuid;
+        }
+        billingReferenceNumber ??= invoice.OriginalInvoiceNumber;
+        billingReferenceUuid ??= invoice.OriginalInvoiceUuid;
+
+        var (buyerTin, buyerStateCode, buyerCountryCode) = InvoiceDocumentBuilder.ResolveBuyerTinAndStateForCountry(
+            !string.IsNullOrWhiteSpace(invoice.BuyerTin) ? invoice.BuyerTin : customer.Tin,
+            customer.State,
+            customer.Country);
+        var isForeignCustomer = buyerCountryCode != "MYS";
+
+        var salesLines = invoice.Items.Select(item =>
+        {
+            var (taxCode, taxRate, exemptionReason) = ResolveLineTaxDetails(
+                item.TaxCategoryId, item.LineTotal, item.TaxAmount, taxCategoryMap);
+            return new EInvoiceLineData
+            {
+                Description = item.Description,
+                Uom = item.Uom ?? "C62",
+                Quantity = item.Quantity,
+                UnitPrice = item.UnitPrice,
+                TaxAmount = item.TaxAmount,
+                TaxCategoryCode = taxCode,
+                TaxRate = taxRate,
+                TaxExemptionReason = exemptionReason,
+                ClassificationCode = InvoiceDocumentBuilder.NormalizeClassificationCode(
+                    LhdnClassificationCodes.Normalize(item.ClassificationCode)
+                        ?? LhdnClassificationCodes.Normalize(itemClassificationMap.GetValueOrDefault(item.ItemId))
+                        ?? item.ClassificationCode,
+                    invoice.IsConsolidated),
+            };
+        }).ToList();
+
+        return new EInvoiceDocumentData
+        {
+            InvoiceNumber = invoice.InvoiceNumber,
+            IssueDate = invoice.IssueDate,
+            InvoicePeriodStartDate = invoice.IssueDate,
+            InvoicePeriodEndDate = invoice.DueDate ?? invoice.IssueDate,
+            InvoicePeriodDescription = "Monthly",
+            DocumentTypeCode = docTypeCode,
+            CurrencyCode = invoice.CurrencyCode,
+            ExchangeRate = invoice.ExchangeRate,
+            IsConsolidated = invoice.IsConsolidated,
+            BillingReferenceNumber = billingReferenceNumber ?? billingReferenceUuid,
+            BillingReferenceUuid = billingReferenceUuid,
+            Supplier = supplier,
+            Buyer = invoice.IsConsolidated
+                ? new EInvoicePartyData
+                {
+                    Name = "Consolidated - General Public",
+                    Tin = EInvoiceConsts.GenericBuyerTin,
+                    IdType = "BRN",
+                    IdValue = "NA",
+                    SstRegistration = "NA",
+                    TourismTaxNumber = "NA",
+                    Address = "NA",
+                    CountryCode = "MYS",
+                }
+                : new EInvoicePartyData
+                {
+                    Name = customer.Name,
+                    Tin = buyerTin,
+                    IdType = customer.IdType ?? (isForeignCustomer ? "PASSPORT" : "BRN"),
+                    IdValue = customer.IdValue ?? customer.RegistrationNumber ?? (isForeignCustomer ? "NA" : ""),
+                    SstRegistration = customer.SstRegistrationNumber,
+                    Address = customer.Address,
+                    City = customer.City,
+                    State = buyerStateCode,
+                    PostalCode = customer.PostalCode,
+                    CountryCode = buyerCountryCode,
+                    Phone = customer.Phone,
+                    Email = customer.Email,
+                },
+            NetTotal = invoice.NetTotal,
+            TaxAmount = invoice.TaxAmount,
+            GrandTotal = invoice.GrandTotal,
+            DiscountAmount = invoice.DiscountAmount,
+            Lines = salesLines,
+            TaxBreakdown = InvoiceDocumentBuilder.BuildTaxBreakdown(salesLines, invoice.DiscountAmount),
+        };
+    }
+
+    private async Task<EInvoiceDocumentData> BuildFromPurchaseInvoiceAsync(
+        Guid invoiceId, EInvoicePartyData buyer, Company company)
+    {
+        var invoice = await _purchaseInvoiceRepository.GetAsync(invoiceId, includeDetails: true);
+        var supplier = await _supplierRepository.GetAsync(invoice.SupplierId);
+        var itemClassificationMap = await ResolveItemClassificationMapAsync(invoice.Items.Select(i => i.ItemId));
+        var taxCategoryMap = await ResolveTaxCategoryMapAsync(invoice.Items.Select(i => i.TaxCategoryId));
+
+        var docTypeCode = invoice.EInvoiceDocType.HasValue
+            ? ((int)invoice.EInvoiceDocType.Value).ToString("D2")
+            : (invoice.IsDebitNote ? "13"
+                : (invoice.IsReturn && invoice.IsReturnRefund) ? "14"
+                : invoice.IsReturn ? "12" : "11");
+
+        string? billingReferenceNumber = null;
+        string? billingReferenceUuid = null;
+        if (invoice.ReturnAgainstId.HasValue)
+        {
+            var originalInvoice = await _purchaseInvoiceRepository.FindAsync(invoice.ReturnAgainstId.Value);
+            billingReferenceNumber = originalInvoice?.InvoiceNumber;
+            billingReferenceUuid = originalInvoice?.LhdnUuid;
+        }
+        billingReferenceNumber ??= invoice.OriginalInvoiceNumber;
+        billingReferenceUuid ??= invoice.OriginalInvoiceUuid;
+
+        var (supplierTin, supplierStateCode, supplierCountryCode) = InvoiceDocumentBuilder.ResolveBuyerTinAndStateForCountry(
+            !string.IsNullOrWhiteSpace(invoice.SupplierTin) ? invoice.SupplierTin : supplier.Tin,
+            supplier.State,
+            supplier.Country);
+        var isForeignSupplier = supplierCountryCode != "MYS";
+
+        var purchaseLines = invoice.Items.Select(item =>
+        {
+            var (taxCode, taxRate, exemptionReason) = ResolveLineTaxDetails(
+                item.TaxCategoryId, item.LineTotal, item.TaxAmount, taxCategoryMap);
+            return new EInvoiceLineData
+            {
+                Description = item.Description,
+                Uom = item.Uom ?? "C62",
+                Quantity = item.Quantity,
+                UnitPrice = item.UnitPrice,
+                TaxAmount = item.TaxAmount,
+                TaxCategoryCode = taxCode,
+                TaxRate = taxRate,
+                TaxExemptionReason = exemptionReason,
+                ClassificationCode = LhdnClassificationCodes.Normalize(item.ClassificationCode)
+                    ?? LhdnClassificationCodes.Normalize(itemClassificationMap.GetValueOrDefault(item.ItemId))
+                    ?? (!string.IsNullOrWhiteSpace(item.ClassificationCode)
+                        ? InvoiceDocumentBuilder.NormalizeClassificationCode(item.ClassificationCode)
+                        : EInvoiceConsts.DefaultSelfBilledClassificationCode),
+            };
+        }).ToList();
+
+        // For purchase: supplier is the seller, company is the buyer
+        return new EInvoiceDocumentData
+        {
+            InvoiceNumber = invoice.InvoiceNumber,
+            IssueDate = invoice.IssueDate,
+            InvoicePeriodStartDate = invoice.IssueDate,
+            InvoicePeriodEndDate = invoice.DueDate ?? invoice.IssueDate,
+            InvoicePeriodDescription = "Monthly",
+            DocumentTypeCode = docTypeCode,
+            CurrencyCode = invoice.CurrencyCode,
+            ExchangeRate = invoice.ExchangeRate,
+            BillingReferenceNumber = billingReferenceNumber ?? billingReferenceUuid,
+            BillingReferenceUuid = billingReferenceUuid,
+            Supplier = new EInvoicePartyData
+            {
+                Name = supplier.Name,
+                Tin = supplierTin,
+                IdType = supplier.IdType ?? (isForeignSupplier ? "PASSPORT" : "BRN"),
+                IdValue = supplier.IdValue ?? supplier.RegistrationNumber ?? (isForeignSupplier ? "NA" : ""),
+                SstRegistration = supplier.SstRegistrationNumber,
+                Address = supplier.Address,
+                City = supplier.City,
+                State = supplierStateCode,
+                PostalCode = supplier.PostalCode,
+                CountryCode = supplierCountryCode,
+                Phone = supplier.Phone,
+                Email = supplier.Email,
+            },
+            Buyer = buyer,
+            NetTotal = invoice.NetTotal,
+            TaxAmount = invoice.TaxAmount,
+            GrandTotal = invoice.GrandTotal,
+            DiscountAmount = invoice.DiscountAmount,
+            Lines = purchaseLines,
+            TaxBreakdown = InvoiceDocumentBuilder.BuildTaxBreakdown(purchaseLines, invoice.DiscountAmount),
+        };
+    }
+
+    private async Task UpdateSourceDocumentStatusAsync(string docType, Guid docId, EInvoiceSubmission submission)
+    {
+        var mappedStatus = (submission.Status?.Trim().ToUpperInvariant()) switch
+        {
+            "ACCEPTED" or "PENDING" => Sales.EInvoiceStatus.Pending,
+            "VALID" => Sales.EInvoiceStatus.Valid,
+            "REJECTED" => Sales.EInvoiceStatus.Rejected,
+            "CANCELLED" => Sales.EInvoiceStatus.Cancelled,
+            _ => Sales.EInvoiceStatus.Invalid,
+        };
+
+        if (docType == "SalesInvoice")
+        {
+            var invoice = await _salesInvoiceRepository.GetAsync(docId);
+            invoice.EInvoiceStatus = mappedStatus;
+            if (!string.IsNullOrWhiteSpace(submission.DocumentUuid))
+                invoice.LhdnUuid = submission.DocumentUuid;
+            if (!string.IsNullOrWhiteSpace(submission.LongId))
+                invoice.LhdnLongId = submission.LongId;
+            if (!string.IsNullOrWhiteSpace(submission.QrCodeUrl))
+                invoice.QrCodeUrl = submission.QrCodeUrl;
+            invoice.LhdnSubmissionId = submission.Id;
+            invoice.LhdnSubmittedAt = DateTime.UtcNow;
+            await _salesInvoiceRepository.UpdateAsync(invoice);
+            if (invoice.IsConsolidated)
+            {
+                await PropagateConsolidatedStatusToChildrenAsync(invoice, submission, mappedStatus, updateSubmissionMeta: true);
+            }
+        }
+        else if (docType == "PurchaseInvoice")
+        {
+            var invoice = await _purchaseInvoiceRepository.GetAsync(docId);
+            invoice.EInvoiceStatus = mappedStatus;
+            if (!string.IsNullOrWhiteSpace(submission.DocumentUuid))
+                invoice.LhdnUuid = submission.DocumentUuid;
+            if (!string.IsNullOrWhiteSpace(submission.LongId))
+                invoice.LhdnLongId = submission.LongId;
+            if (!string.IsNullOrWhiteSpace(submission.QrCodeUrl))
+                invoice.QrCodeUrl = submission.QrCodeUrl;
+            invoice.LhdnSubmissionId = submission.Id;
+            invoice.LhdnSubmittedAt = DateTime.UtcNow;
+            await _purchaseInvoiceRepository.UpdateAsync(invoice);
+        }
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Submit)]
+    public async Task<BatchSubmitResultDto> BatchSubmitAsync(BatchSubmitEInvoiceDto input)
+    {
+        if (input.DocumentIds == null || !input.DocumentIds.Any())
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.DocumentMustHaveItems)
+                .WithData("documentType", "BatchEInvoice");
+
+        var company = await _companyRepository.GetAsync(input.CompanyId);
+        if (!company.EnableLhdnInvoice)
+        {
+            // Per MyInvois PR d9adf36: Gracefully bypass LHDN submission if disabled.
+            return new BatchSubmitResultDto
+            {
+                TotalRequested = input.DocumentIds.Count,
+                SkippedCount = input.DocumentIds.Count,
+                Results = input.DocumentIds.Select(id => new BatchSubmitItemResult
+                {
+                    DocumentId = id,
+                    DocumentNumber = id.ToString()[..8],
+                    Success = false,
+                    ErrorMessage = "LHDN Invoice Submission is not enabled in company settings.",
+                    Status = "NotSubmitted"
+                }).ToList()
+            };
+        }
+
+        var normalizedDocType = NormalizeBatchSourceDocumentType(input.SourceDocumentType);
+        var result = new BatchSubmitResultDto { TotalRequested = input.DocumentIds.Count };
+
+        foreach (var docId in input.DocumentIds)
+        {
+            try
+            {
+                string? docNumber = null;
+                if (normalizedDocType == "SalesInvoice")
+                {
+                    var si = await _salesInvoiceRepository.FindAsync(docId);
+                    if (si == null) { result.SkippedCount++; continue; }
+                    if (TrySkipBatchItem(result, docId, si.InvoiceNumber, si.IsSubmitToLhdn, si.EInvoiceStatus,
+                        si.ConsolidatedSalesInvoiceId.HasValue))
+                    {
+                        continue;
+                    }
+                    docNumber = si.InvoiceNumber;
+                }
+                else if (normalizedDocType == "PurchaseInvoice")
+                {
+                    var pi = await _purchaseInvoiceRepository.FindAsync(docId);
+                    if (pi == null) { result.SkippedCount++; continue; }
+                    if (TrySkipBatchItem(result, docId, pi.InvoiceNumber, pi.IsSubmitToLhdn, pi.EInvoiceStatus,
+                        isConsolidated: false))
+                    {
+                        continue;
+                    }
+                    docNumber = pi.InvoiceNumber;
+                }
+
+                var submission = await SubmitAsync(new SubmitEInvoiceDto
+                {
+                    CompanyId = input.CompanyId,
+                    SourceDocumentType = normalizedDocType,
+                    SourceDocumentId = docId,
+                });
+
+                result.Results.Add(new BatchSubmitItemResult
+                {
+                    DocumentId = docId,
+                    DocumentNumber = docNumber ?? docId.ToString()[..8],
+                    Success = true,
+                    LhdnUuid = submission.DocumentUuid,
+                    Status = submission.Status
+                });
+                result.SucceededCount++;
+            }
+            catch (Exception ex)
+            {
+                result.Results.Add(new BatchSubmitItemResult
+                {
+                    DocumentId = docId,
+                    DocumentNumber = docId.ToString()[..8],
+                    Success = false,
+                    ErrorMessage = ex.Message
+                });
+                result.FailedCount++;
+            }
+        }
+
+        return result;
+    }
+
+    private static string NormalizeBatchSourceDocumentType(string? sourceDocumentType)
+    {
+        return sourceDocumentType switch
+        {
+            "CreditNote" or "DebitNote" => "SalesInvoice",
+            _ => string.IsNullOrWhiteSpace(sourceDocumentType) ? "SalesInvoice" : sourceDocumentType,
+        };
+    }
+
+    private static bool TrySkipBatchItem(
+        BatchSubmitResultDto result,
+        Guid docId,
+        string? docNumber,
+        bool isSubmitToLhdn,
+        Sales.EInvoiceStatus status,
+        bool isConsolidated)
+    {
+        string? skipReason = null;
+        if (isConsolidated)
+        {
+            skipReason = "Consolidated invoice cannot be submitted to LHDN individually.";
+        }
+        else if (!isSubmitToLhdn)
+        {
+            skipReason = "Submit to LHDN is not checked for this invoice.";
+        }
+        else if (status is not (Sales.EInvoiceStatus.NotSubmitted
+            or Sales.EInvoiceStatus.Invalid
+            or Sales.EInvoiceStatus.Rejected))
+        {
+            skipReason = "Already submitted to LHDN";
+        }
+
+        if (skipReason == null)
+        {
+            return false;
+        }
+
+        result.Results.Add(new BatchSubmitItemResult
+        {
+            DocumentId = docId,
+            DocumentNumber = docNumber ?? docId.ToString()[..8],
+            Success = false,
+            ErrorMessage = skipReason,
+            Status = status.ToString(),
+        });
+        result.SkippedCount++;
+        return true;
+    }
+
+    public async Task<EInvoiceSubmissionDto> GetStatusAsync(Guid submissionId)
+    {
+        var environment = TaxpayerValidationService.ParseEnvironment(await _settingProvider.GetOrNullAsync("EInvoice.Environment"));
+        var accessToken = await ResolveAccessTokenAsync(environment);
+
+        var submission = await _eInvoiceService.RefreshStatusAsync(
+            submissionId,
+            accessToken,
+            environment,
+            refreshTokenAsync: () => ForceRefreshAccessTokenAsync(environment));
+
+        // Propagate LHDN validation status to source document
+        // Per myinvois get_status.py: updates source invoice EInvoiceStatus field
+        await PropagateStatusToSourceAsync(submission);
+
+        return ObjectMapper.Map<EInvoiceSubmission, EInvoiceSubmissionDto>(submission);
+    }
+
+    /// <summary>
+    /// Propagates LHDN validation status back to the source SI/PI.
+    /// Per myinvois: "Valid" → EInvoiceStatus.Valid, includes QR code URL.
+    /// Per myinvois: "Cancelled" → EInvoiceStatus.Cancelled.
+    /// </summary>
+    private async Task PropagateStatusToSourceAsync(EInvoiceSubmission submission)
+    {
+        if (submission.SourceDocumentType == "SalesInvoice")
+        {
+            var invoice = await _salesInvoiceRepository.FindAsync(submission.SourceDocumentId);
+            if (invoice == null) return;
+
+            invoice.EInvoiceStatus = (submission.Status?.Trim().ToUpperInvariant()) switch
+            {
+                "VALID" => Sales.EInvoiceStatus.Valid,
+                "CANCELLED" => Sales.EInvoiceStatus.Cancelled,
+                "REJECTED" => Sales.EInvoiceStatus.Rejected,
+                "INVALID" => Sales.EInvoiceStatus.Invalid,
+                _ => invoice.EInvoiceStatus // preserve existing
+            };
+            if (!string.IsNullOrWhiteSpace(submission.DocumentUuid))
+                invoice.LhdnUuid = submission.DocumentUuid;
+            if (!string.IsNullOrWhiteSpace(submission.LongId))
+                invoice.LhdnLongId = submission.LongId;
+            if (!string.IsNullOrWhiteSpace(submission.QrCodeUrl))
+                invoice.QrCodeUrl = submission.QrCodeUrl;
+            await _salesInvoiceRepository.UpdateAsync(invoice);
+            if (invoice.IsConsolidated)
+            {
+                await PropagateConsolidatedStatusToChildrenAsync(invoice, submission, invoice.EInvoiceStatus, updateSubmissionMeta: false);
+            }
+        }
+        else if (submission.SourceDocumentType == "PurchaseInvoice")
+        {
+            var invoice = await _purchaseInvoiceRepository.FindAsync(submission.SourceDocumentId);
+            if (invoice == null) return;
+
+            invoice.EInvoiceStatus = (submission.Status?.Trim().ToUpperInvariant()) switch
+            {
+                "VALID" => Sales.EInvoiceStatus.Valid,
+                "CANCELLED" => Sales.EInvoiceStatus.Cancelled,
+                "REJECTED" => Sales.EInvoiceStatus.Rejected,
+                "INVALID" => Sales.EInvoiceStatus.Invalid,
+                _ => invoice.EInvoiceStatus
+            };
+            if (!string.IsNullOrWhiteSpace(submission.DocumentUuid))
+                invoice.LhdnUuid = submission.DocumentUuid;
+            if (!string.IsNullOrWhiteSpace(submission.LongId))
+                invoice.LhdnLongId = submission.LongId;
+            if (!string.IsNullOrWhiteSpace(submission.QrCodeUrl))
+                invoice.QrCodeUrl = submission.QrCodeUrl;
+            await _purchaseInvoiceRepository.UpdateAsync(invoice);
+        }
+    }
+
+    private async Task PropagateConsolidatedStatusToChildrenAsync(
+        SalesInvoice parentInvoice,
+        EInvoiceSubmission submission,
+        Sales.EInvoiceStatus status,
+        bool updateSubmissionMeta)
+    {
+        var siQuery = await _salesInvoiceRepository.GetQueryableAsync();
+        var children = siQuery
+            .Where(i => i.ConsolidatedSalesInvoiceId == parentInvoice.Id)
+            .ToList();
+
+        foreach (var child in children)
+        {
+            child.EInvoiceStatus = status;
+            if (!string.IsNullOrWhiteSpace(submission.DocumentUuid))
+                child.LhdnUuid = submission.DocumentUuid;
+            if (!string.IsNullOrWhiteSpace(submission.LongId))
+                child.LhdnLongId = submission.LongId;
+            if (!string.IsNullOrWhiteSpace(submission.QrCodeUrl))
+                child.QrCodeUrl = submission.QrCodeUrl;
+            if (updateSubmissionMeta)
+            {
+                child.LhdnSubmissionId = submission.Id;
+                child.LhdnSubmittedAt = parentInvoice.LhdnSubmittedAt;
+            }
+            await _salesInvoiceRepository.UpdateAsync(child);
+        }
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Cancel)]
+    public async Task<EInvoiceSubmissionDto> CancelAsync(CancelEInvoiceDto input)
+    {
+        var environment = TaxpayerValidationService.ParseEnvironment(await _settingProvider.GetOrNullAsync("EInvoice.Environment"));
+        var accessToken = await ResolveAccessTokenAsync(environment);
+
+        var existingSubmission = await _submissionRepository.FindAsync(input.SubmissionId);
+        var previousStatus = existingSubmission?.Status ?? "Submitted";
+
+        var submission = await _eInvoiceService.CancelAsync(
+            input.SubmissionId,
+            input.Reason,
+            accessToken,
+            environment,
+            refreshTokenAsync: () => ForceRefreshAccessTokenAsync(environment));
+
+        // Propagate cancellation status back to source invoice
+        await PropagateStatusToSourceAsync(submission);
+
+        var activityLogRepo = LazyServiceProvider?.LazyGetService<IRepository<Core.Entities.DocumentActivityLog, Guid>>();
+        if (activityLogRepo != null)
+        {
+            await activityLogRepo.InsertAsync(new Core.Entities.DocumentActivityLog(
+                GuidGenerator.Create(), "EInvoiceSubmission", submission.Id,
+                "Cancelled", submission.CompanyId,
+                submission.DocumentUuid ?? submission.Id.ToString(), previousStatus, "Cancelled", CurrentUser.Id,
+                $"LHDN e-Invoice {submission.DocumentUuid} cancelled. Reason: {input.Reason}", CurrentTenant.Id));
+        }
+
+        return ObjectMapper.Map<EInvoiceSubmission, EInvoiceSubmissionDto>(submission);
+    }
+
+    public async Task<PagedResultDto<EInvoiceSubmissionDto>> GetListAsync(PagedAndSortedResultRequestDto input)
+    {
+        var totalCount = await _submissionRepository.GetCountAsync();
+        var submissions = await _submissionRepository.GetPagedListAsync(
+            input.SkipCount, input.MaxResultCount, input.Sorting ?? "CreationTime DESC");
+
+        return new PagedResultDto<EInvoiceSubmissionDto>(
+            totalCount,
+            submissions.Select(ObjectMapper.Map<EInvoiceSubmission, EInvoiceSubmissionDto>).ToList());
+    }
+
+    /// <summary>
+    /// Submit a consolidated POS invoice to LHDN.
+    /// Per myinvois consolidate_invoice.py:
+    /// - Uses generic buyer TIN "EI00000000020" for walk-in customers
+    /// - Document type = "01" (standard invoice, not self-billed)
+    /// - Aggregates line items from the consolidated SI
+    /// Per DO-NOT: "Create return for consolidated POS invoices (blocked entirely)"
+    /// </summary>
+    [Authorize(DaemonNexusPermissions.EInvoice.Submit)]
+    public async Task<EInvoiceSubmissionDto> SubmitConsolidatedAsync(SubmitEInvoiceDto input)
+    {
+        var invoice = await _salesInvoiceRepository.GetAsync(input.SourceDocumentId, includeDetails: true);
+
+        // Build document with generic buyer for walk-in POS customers
+        var company = await _companyRepository.GetAsync(input.CompanyId);
+        if (!company.EnableLhdnInvoice)
+        {
+            // Per MyInvois PR d9adf36: Gracefully bypass LHDN submission if disabled.
+            return new EInvoiceSubmissionDto { Status = "NotSubmitted" };
+        }
+
+        // Pre-submission guards for consolidated invoices (matching LHDN / MyInvois rules)
+        if (invoice.Status != Core.DocumentStatus.Posted && invoice.Status != Core.DocumentStatus.Submitted)
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Consolidated invoice must be in Submitted or Posted status before e-Invoice submission.");
+
+        if (invoice.EInvoiceStatus == Sales.EInvoiceStatus.Valid)
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Consolidated invoice already has a Valid LHDN e-Invoice submission and cannot be resubmitted.");
+
+        if (invoice.Items.Count == 0)
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Consolidated invoice must have at least one line item.");
+
+        if (invoice.GrandTotal <= 0)
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Consolidated invoice has no value to submit.");
+
+        if (string.IsNullOrWhiteSpace(invoice.CurrencyCode))
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Currency code is required.");
+
+        if (!string.Equals(invoice.CurrencyCode, "MYR", StringComparison.OrdinalIgnoreCase) && invoice.ExchangeRate <= 0)
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Currency conversion rate must be greater than zero for foreign currency e-Invoice.");
+
+        if (string.IsNullOrWhiteSpace(company.TaxId))
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Company TIN (Tax Identification Number) is required for e-Invoice submission.");
+
+        if (string.IsNullOrWhiteSpace(company.MsicCode))
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Company MSIC code is required for e-Invoice submission.");
+
+        if (string.IsNullOrWhiteSpace(company.RegistrationNumber))
+            throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+                .WithData("reason", "Company registration number (BRN) is required for e-Invoice submission.");
+
+        var supplier = new EInvoicePartyData
+        {
+            Name = company.Name,
+            Tin = company.TaxId ?? "",
+            IdType = "BRN",
+            IdValue = company.RegistrationNumber ?? "",
+            SstRegistration = company.SstRegistrationNumber,
+            Address = company.Address,
+            City = company.City,
+            State = company.State,
+            PostalCode = company.PostalCode,
+            CountryCode = company.Country ?? "MYS",
+            Phone = company.Phone,
+            Email = company.Email,
+            MsicCode = company.MsicCode,
+        };
+
+        // Per myinvois consolidate_invoice.py: consolidated invoices use generic buyer "General Public" with "NA" identifiers
+        var buyer = new EInvoicePartyData
+        {
+            Name = "Consolidated - General Public",
+            Tin = EInvoiceConsts.GenericBuyerTin, // LHDN generic TIN for walk-in customers
+            IdType = "BRN",
+            IdValue = "NA",
+            SstRegistration = "NA",
+            TourismTaxNumber = "NA",
+            Address = "NA",
+            CountryCode = "MYS",
+        };
+
+        var pfxBase64 = await _settingProvider.GetOrNullAsync("EInvoice.CertificatePfxBase64");
+        var pfxPassword = await _settingProvider.GetOrNullAsync("EInvoice.CertificatePassword");
+        var hasCertificate = !string.IsNullOrEmpty(pfxBase64) && !string.IsNullOrEmpty(pfxPassword);
+
+        var taxCategoryMap = await ResolveTaxCategoryMapAsync(invoice.Items.Select(i => i.TaxCategoryId));
+        var consolidatedLines = invoice.Items.Select(item =>
+        {
+            var (taxCode, taxRate, exemptionReason) = ResolveLineTaxDetails(
+                item.TaxCategoryId, item.LineTotal, item.TaxAmount, taxCategoryMap);
+            return new EInvoiceLineData
+            {
+                Description = item.Description,
+                Uom = item.Uom ?? "C62",
+                Quantity = item.Quantity,
+                UnitPrice = item.UnitPrice,
+                TaxAmount = item.TaxAmount,
+                TaxCategoryCode = taxCode,
+                TaxRate = taxRate,
+                TaxExemptionReason = exemptionReason,
+                ClassificationCode = "004",
+            };
+        }).ToList();
+
+        var documentData = new EInvoiceDocumentData
+        {
+            InvoiceNumber = invoice.InvoiceNumber,
+            IssueDate = invoice.IssueDate,
+            InvoicePeriodStartDate = invoice.IssueDate,
+            InvoicePeriodEndDate = invoice.DueDate ?? invoice.IssueDate,
+            InvoicePeriodDescription = "Monthly",
+            DocumentTypeCode = "01", // Standard invoice
+            DocumentVersion = hasCertificate ? "1.1" : "1.0",
+            CurrencyCode = invoice.CurrencyCode,
+            ExchangeRate = invoice.ExchangeRate,
+            IsConsolidated = true,
+            Supplier = supplier,
+            Buyer = buyer,
+            NetTotal = invoice.NetTotal,
+            TaxAmount = invoice.TaxAmount,
+            GrandTotal = invoice.GrandTotal,
+            DiscountAmount = invoice.DiscountAmount,
+            Lines = consolidatedLines,
+            TaxBreakdown = InvoiceDocumentBuilder.BuildTaxBreakdown(consolidatedLines, invoice.DiscountAmount),
+        };
+
+        var xmlDocument = _documentBuilder.Build(documentData);
+
+        // Sign if certificate configured
+        if (hasCertificate)
+        {
+            var pfxBytes = Convert.FromBase64String(pfxBase64!);
+            xmlDocument = _documentSigner.Sign(xmlDocument, pfxBytes, pfxPassword!);
+        }
+
+        var environment = TaxpayerValidationService.ParseEnvironment(await _settingProvider.GetOrNullAsync("EInvoice.Environment"));
+        var accessToken = await ResolveAccessTokenAsync(environment);
+
+        var tenantId = LazyServiceProvider?.LazyGetService<Volo.Abp.MultiTenancy.ICurrentTenant>()?.Id;
+        var submission = await _eInvoiceService.SubmitAsync(
+            input.CompanyId, "SalesInvoice", input.SourceDocumentId,
+            xmlDocument, accessToken, environment, tenantId,
+            refreshTokenAsync: () => ForceRefreshAccessTokenAsync(environment));
+
+        await UpdateSourceDocumentStatusAsync("SalesInvoice", input.SourceDocumentId, submission);
+
+        var activityLogRepo = LazyServiceProvider?.LazyGetService<IRepository<Core.Entities.DocumentActivityLog, Guid>>();
+        if (activityLogRepo != null)
+        {
+            await activityLogRepo.InsertAsync(new Core.Entities.DocumentActivityLog(
+                GuidGenerator.Create(), "EInvoiceSubmission", submission.Id,
+                "Submitted", submission.CompanyId,
+                submission.DocumentUuid ?? submission.Id.ToString(), "Draft", submission.Status, CurrentUser.Id,
+                $"Consolidated LHDN e-Invoice submitted. UUID: {submission.DocumentUuid}", tenantId));
+        }
+
+        return ObjectMapper?.Map<EInvoiceSubmission, EInvoiceSubmissionDto>(submission)
+            ?? new EInvoiceSubmissionDto { Id = submission.Id, Status = submission.Status, DocumentUuid = submission.DocumentUuid, LongId = submission.LongId };
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Submit)]
+    public async Task<List<Guid>> ConsolidateInvoicesAsync(ConsolidateInvoicesDto input)
+    {
+        return await _consolidationService.ConsolidateInvoicesAsync(input.InvoiceIds, input.CompanyId, CurrentTenant.Id);
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<TaxpayerSearchResultDto> SearchTaxpayerAsync(SearchTaxpayerDto input)
+    {
+        try
+        {
+            // Auto-resolve missing ID details from target entities (matching myinvois search_taxpayer.py)
+            if (input.CustomerId.HasValue)
+            {
+                var customer = await _customerRepository.FindAsync(input.CustomerId.Value);
+                if (customer != null)
+                {
+                    if (string.IsNullOrWhiteSpace(input.IdType)) input.IdType = customer.IdType ?? "BRN";
+                    if (string.IsNullOrWhiteSpace(input.IdValue)) input.IdValue = customer.IdValue ?? customer.RegistrationNumber;
+                    if (string.IsNullOrWhiteSpace(input.TaxpayerName)) input.TaxpayerName = customer.Name;
+                }
+            }
+            else if (input.SupplierId.HasValue)
+            {
+                var supplier = await _supplierRepository.FindAsync(input.SupplierId.Value);
+                if (supplier != null)
+                {
+                    if (string.IsNullOrWhiteSpace(input.IdType)) input.IdType = supplier.IdType ?? "BRN";
+                    if (string.IsNullOrWhiteSpace(input.IdValue)) input.IdValue = supplier.IdValue ?? supplier.RegistrationNumber;
+                    if (string.IsNullOrWhiteSpace(input.TaxpayerName)) input.TaxpayerName = supplier.Name;
+                }
+            }
+            else if (input.CompanyId.HasValue)
+            {
+                var company = await _companyRepository.FindAsync(input.CompanyId.Value);
+                if (company != null)
+                {
+                    if (string.IsNullOrWhiteSpace(input.IdType)) input.IdType = "BRN";
+                    if (string.IsNullOrWhiteSpace(input.IdValue)) input.IdValue = company.RegistrationNumber;
+                    if (string.IsNullOrWhiteSpace(input.TaxpayerName)) input.TaxpayerName = company.Name;
+                }
+            }
+            else if (input.SalesInvoiceId.HasValue)
+            {
+                var si = await _salesInvoiceRepository.FindAsync(input.SalesInvoiceId.Value);
+                if (si != null)
+                {
+                    var customer = await _customerRepository.FindAsync(si.CustomerId);
+                    if (customer != null)
+                    {
+                        if (string.IsNullOrWhiteSpace(input.IdType)) input.IdType = customer.IdType ?? "BRN";
+                        if (string.IsNullOrWhiteSpace(input.IdValue)) input.IdValue = customer.IdValue ?? customer.RegistrationNumber;
+                        if (string.IsNullOrWhiteSpace(input.TaxpayerName)) input.TaxpayerName = customer.Name;
+                    }
+                }
+            }
+            else if (input.PurchaseInvoiceId.HasValue)
+            {
+                var pi = await _purchaseInvoiceRepository.FindAsync(input.PurchaseInvoiceId.Value);
+                if (pi != null)
+                {
+                    var supplier = await _supplierRepository.FindAsync(pi.SupplierId);
+                    if (supplier != null)
+                    {
+                        if (string.IsNullOrWhiteSpace(input.IdType)) input.IdType = supplier.IdType ?? "BRN";
+                        if (string.IsNullOrWhiteSpace(input.IdValue)) input.IdValue = supplier.IdValue ?? supplier.RegistrationNumber;
+                        if (string.IsNullOrWhiteSpace(input.TaxpayerName)) input.TaxpayerName = supplier.Name;
+                    }
+                }
+            }
+
+            if ((string.IsNullOrWhiteSpace(input.IdType) || string.IsNullOrWhiteSpace(input.IdValue)) && string.IsNullOrWhiteSpace(input.TaxpayerName))
+            {
+                return new TaxpayerSearchResultDto
+                {
+                    IsSuccess = false,
+                    ErrorMessage = "As per LHDN Regulations, either ID Type and Value or Taxpayer Name must be present."
+                };
+            }
+
+            var response = await _taxpayerValidationService.ValidateTaxpayerAsync(input.IdType, input.IdValue, input.TaxpayerName);
+            if (!response.IsFound || string.IsNullOrWhiteSpace(response.Tin))
+            {
+                return new TaxpayerSearchResultDto
+                {
+                    IsSuccess = false,
+                    IdType = input.IdType,
+                    IdValue = input.IdValue,
+                    ErrorMessage = response.ErrorMessage ?? "Taxpayer not found"
+                };
+            }
+
+            bool isPersisted = false;
+            string? persistedTarget = null;
+
+            // Auto-persist TIN to specified target entity
+            if (input.CustomerId.HasValue)
+            {
+                var customer = await _customerRepository.FindAsync(input.CustomerId.Value);
+                if (customer != null)
+                {
+                    customer.Tin = response.Tin;
+                    if (string.IsNullOrWhiteSpace(customer.IdType) && !string.IsNullOrWhiteSpace(input.IdType))
+                        customer.IdType = input.IdType;
+                    if (string.IsNullOrWhiteSpace(customer.IdValue) && !string.IsNullOrWhiteSpace(input.IdValue))
+                        customer.IdValue = input.IdValue;
+                    await _customerRepository.UpdateAsync(customer);
+                    isPersisted = true;
+                    persistedTarget = "Customer";
+                }
+            }
+            else if (input.SupplierId.HasValue)
+            {
+                var supplier = await _supplierRepository.FindAsync(input.SupplierId.Value);
+                if (supplier != null)
+                {
+                    supplier.Tin = response.Tin;
+                    if (string.IsNullOrWhiteSpace(supplier.IdType) && !string.IsNullOrWhiteSpace(input.IdType))
+                        supplier.IdType = input.IdType;
+                    if (string.IsNullOrWhiteSpace(supplier.IdValue) && !string.IsNullOrWhiteSpace(input.IdValue))
+                        supplier.IdValue = input.IdValue;
+                    await _supplierRepository.UpdateAsync(supplier);
+                    isPersisted = true;
+                    persistedTarget = "Supplier";
+                }
+            }
+            else if (input.CompanyId.HasValue)
+            {
+                var company = await _companyRepository.FindAsync(input.CompanyId.Value);
+                if (company != null)
+                {
+                    company.TaxId = response.Tin;
+                    await _companyRepository.UpdateAsync(company);
+                    isPersisted = true;
+                    persistedTarget = "Company";
+                }
+            }
+            else if (input.SalesInvoiceId.HasValue)
+            {
+                var si = await _salesInvoiceRepository.FindAsync(input.SalesInvoiceId.Value);
+                if (si != null)
+                {
+                    si.BuyerTin = response.Tin;
+                    await _salesInvoiceRepository.UpdateAsync(si);
+                    isPersisted = true;
+                    persistedTarget = "SalesInvoice";
+
+                    // Per Gotcha #223 / search_taxpayer.py after_insert: backfill customer TIN if empty
+                    var customer = await _customerRepository.FindAsync(si.CustomerId);
+                    if (customer != null && string.IsNullOrWhiteSpace(customer.Tin))
+                    {
+                        customer.Tin = response.Tin;
+                        await _customerRepository.UpdateAsync(customer);
+                    }
+                }
+            }
+            else if (input.PurchaseInvoiceId.HasValue)
+            {
+                var pi = await _purchaseInvoiceRepository.FindAsync(input.PurchaseInvoiceId.Value);
+                if (pi != null)
+                {
+                    pi.SupplierTin = response.Tin;
+                    await _purchaseInvoiceRepository.UpdateAsync(pi);
+                    isPersisted = true;
+                    persistedTarget = "PurchaseInvoice";
+
+                    // Backfill supplier TIN if empty
+                    var supplier = await _supplierRepository.FindAsync(pi.SupplierId);
+                    if (supplier != null && string.IsNullOrWhiteSpace(supplier.Tin))
+                    {
+                        supplier.Tin = response.Tin;
+                        await _supplierRepository.UpdateAsync(supplier);
+                    }
+                }
+            }
+
+            return new TaxpayerSearchResultDto
+            {
+                IsSuccess = true,
+                Tin = response.Tin,
+                Name = response.TaxpayerName,
+                IdType = input.IdType,
+                IdValue = input.IdValue,
+                IsPersisted = isPersisted,
+                PersistedTarget = persistedTarget
+            };
+        }
+        catch (Exception ex)
+        {
+            return new TaxpayerSearchResultDto
+            {
+                IsSuccess = false,
+                IdType = input.IdType,
+                IdValue = input.IdValue,
+                ErrorMessage = ex.Message
+            };
+        }
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<List<LhdnStatusReportItemDto>> GetSalesStatusReportAsync(LhdnStatusReportRequestDto input)
+    {
+        var salesQuery = await _salesInvoiceRepository.GetQueryableAsync();
+        var customerQuery = await _customerRepository.GetQueryableAsync();
+
+        if (input.CompanyId.HasValue)
+        {
+            salesQuery = salesQuery.Where(x => x.CompanyId == input.CompanyId.Value);
+        }
+        if (input.FromDate.HasValue)
+        {
+            var fromDate = DateRangeHelper.StartOfDay(input.FromDate.Value);
+            salesQuery = salesQuery.Where(x => x.IssueDate >= fromDate);
+        }
+        if (input.ToDate.HasValue)
+        {
+            var toDateExclusive = DateRangeHelper.ExclusiveNextDay(input.ToDate.Value);
+            salesQuery = salesQuery.Where(x => x.IssueDate < toDateExclusive);
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.Status))
+        {
+            if (input.Status.Equals("Not Submitted", StringComparison.OrdinalIgnoreCase) ||
+                input.Status.Equals("NotSubmitted", StringComparison.OrdinalIgnoreCase))
+            {
+                salesQuery = salesQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.NotSubmitted);
+            }
+            else if (Enum.TryParse<Sales.EInvoiceStatus>(input.Status, true, out var parsedStatus))
+            {
+                salesQuery = salesQuery.Where(x => x.EInvoiceStatus == parsedStatus);
+            }
+        }
+
+        var query = from si in salesQuery
+                    join c in customerQuery on si.CustomerId equals c.Id into custJoin
+                    from c in custJoin.DefaultIfEmpty()
+                    orderby si.IssueDate descending, si.InvoiceNumber descending
+                    select new LhdnStatusReportItemDto
+                    {
+                        InvoiceId = si.Id,
+                        InvoiceNumber = si.InvoiceNumber,
+                        PostingDate = si.IssueDate,
+                        PartyName = c != null ? c.Name : "—",
+                        GrandTotal = Math.Round(si.GrandTotal * (si.ExchangeRate > 0m ? si.ExchangeRate : 1m), 2),
+                        TaxAmount = Math.Round(si.TaxAmount * (si.ExchangeRate > 0m ? si.ExchangeRate : 1m), 2),
+                        Status = si.EInvoiceStatus.ToString(),
+                        DocumentUuid = si.LhdnUuid,
+                        QrCodeUrl = si.QrCodeUrl,
+                        SubmittedAt = si.LhdnSubmittedAt
+                    };
+
+        return await AsyncExecuter.ToListAsync(query);
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<List<LhdnStatusReportItemDto>> GetPurchaseStatusReportAsync(LhdnStatusReportRequestDto input)
+    {
+        var purchaseQuery = await _purchaseInvoiceRepository.GetQueryableAsync();
+        var supplierQuery = await _supplierRepository.GetQueryableAsync();
+
+        if (input.CompanyId.HasValue)
+        {
+            purchaseQuery = purchaseQuery.Where(x => x.CompanyId == input.CompanyId.Value);
+        }
+        if (input.FromDate.HasValue)
+        {
+            var fromDate = DateRangeHelper.StartOfDay(input.FromDate.Value);
+            purchaseQuery = purchaseQuery.Where(x => x.IssueDate >= fromDate);
+        }
+        if (input.ToDate.HasValue)
+        {
+            var toDateExclusive = DateRangeHelper.ExclusiveNextDay(input.ToDate.Value);
+            purchaseQuery = purchaseQuery.Where(x => x.IssueDate < toDateExclusive);
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.Status))
+        {
+            if (input.Status.Equals("Not Submitted", StringComparison.OrdinalIgnoreCase) ||
+                input.Status.Equals("NotSubmitted", StringComparison.OrdinalIgnoreCase))
+            {
+                purchaseQuery = purchaseQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.NotSubmitted);
+            }
+            else if (Enum.TryParse<Sales.EInvoiceStatus>(input.Status, true, out var parsedStatus))
+            {
+                purchaseQuery = purchaseQuery.Where(x => x.EInvoiceStatus == parsedStatus);
+            }
+        }
+
+        var submissionQuery = await _submissionRepository.GetQueryableAsync();
+
+        var query = from pi in purchaseQuery
+                    join s in supplierQuery on pi.SupplierId equals s.Id into suppJoin
+                    from s in suppJoin.DefaultIfEmpty()
+                    join sub in submissionQuery on pi.LhdnSubmissionId equals (Guid?)sub.Id into subJoin
+                    from sub in subJoin.DefaultIfEmpty()
+                    orderby pi.IssueDate descending, pi.InvoiceNumber descending
+                    select new LhdnStatusReportItemDto
+                    {
+                        InvoiceId = pi.Id,
+                        InvoiceNumber = pi.InvoiceNumber,
+                        PostingDate = pi.IssueDate,
+                        PartyName = s != null ? s.Name : "—",
+                        GrandTotal = Math.Round(pi.GrandTotal * (pi.ExchangeRate > 0m ? pi.ExchangeRate : 1m), 2),
+                        TaxAmount = Math.Round(pi.TaxAmount * (pi.ExchangeRate > 0m ? pi.ExchangeRate : 1m), 2),
+                        Status = pi.EInvoiceStatus.ToString(),
+                        DocumentUuid = pi.LhdnUuid,
+                        QrCodeUrl = !string.IsNullOrEmpty(pi.QrCodeUrl) ? pi.QrCodeUrl : (sub != null ? sub.QrCodeUrl : null),
+                        SubmittedAt = pi.LhdnSubmittedAt ?? (sub != null ? sub.SubmittedAt : null)
+                    };
+
+        return await AsyncExecuter.ToListAsync(query);
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<LhdnVatReportDto> GetVatReportAsync(LhdnVatReportRequestDto input)
+    {
+        var taxCategories = new Dictionary<string, string>
+        {
+            { "01", "Sales Tax" },
+            { "02", "Service Tax" },
+            { "03", "Tourism Tax" },
+            { "04", "High-Value Goods Tax" },
+            { "05", "Sales Tax on Low Value Goods" },
+            { "06", "Not Applicable" },
+            { "E", "Tax Exemption" }
+        };
+
+        var salesQuery = await _salesInvoiceRepository.WithDetailsAsync(si => si.Items);
+        var purchaseQuery = await _purchaseInvoiceRepository.WithDetailsAsync(pi => pi.Items);
+
+        if (input.CompanyId.HasValue)
+        {
+            salesQuery = salesQuery.Where(x => x.CompanyId == input.CompanyId.Value);
+            purchaseQuery = purchaseQuery.Where(x => x.CompanyId == input.CompanyId.Value);
+        }
+        if (input.FromDate.HasValue)
+        {
+            var fromDate = DateRangeHelper.StartOfDay(input.FromDate.Value);
+            salesQuery = salesQuery.Where(x => x.IssueDate >= fromDate);
+            purchaseQuery = purchaseQuery.Where(x => x.IssueDate >= fromDate);
+        }
+        if (input.ToDate.HasValue)
+        {
+            var toDateExclusive = DateRangeHelper.ExclusiveNextDay(input.ToDate.Value);
+            salesQuery = salesQuery.Where(x => x.IssueDate < toDateExclusive);
+            purchaseQuery = purchaseQuery.Where(x => x.IssueDate < toDateExclusive);
+        }
+
+        salesQuery = salesQuery.Where(x => x.Status == Core.DocumentStatus.Submitted || x.Status == Core.DocumentStatus.Posted);
+        purchaseQuery = purchaseQuery.Where(x => x.Status == Core.DocumentStatus.Submitted || x.Status == Core.DocumentStatus.Posted);
+
+        var salesInvoices = await AsyncExecuter.ToListAsync(salesQuery);
+        var purchaseInvoices = await AsyncExecuter.ToListAsync(purchaseQuery);
+
+        var taxCategoryRepo = LazyServiceProvider.LazyGetRequiredService<IRepository<Tax.Entities.TaxCategory, Guid>>();
+        var allTaxCategories = await taxCategoryRepo.GetListAsync();
+        var taxCatById = allTaxCategories.ToDictionary(tc => tc.Id, tc => tc);
+
+        string ResolveCategoryCode(Guid? taxCategoryId, decimal taxAmount, bool isSales)
+        {
+            if (taxCategoryId.HasValue && taxCatById.TryGetValue(taxCategoryId.Value, out var cat))
+            {
+                var code = cat.Code?.Trim();
+                if (!string.IsNullOrEmpty(code))
+                {
+                    if (code.Contains(':'))
+                        code = code.Split(':')[0].Trim();
+
+                    if (taxCategories.ContainsKey(code))
+                        return code;
+
+                    if (code.StartsWith("SST-S", StringComparison.OrdinalIgnoreCase)) return "01";
+                    if (code.StartsWith("SST-SV", StringComparison.OrdinalIgnoreCase)) return "02";
+                    if (code.StartsWith("SST-E", StringComparison.OrdinalIgnoreCase)) return "E";
+                    if (code.StartsWith("SST-ZR", StringComparison.OrdinalIgnoreCase)) return "06";
+                    if (code.StartsWith("SST-OS", StringComparison.OrdinalIgnoreCase)) return "06";
+                }
+
+                switch (cat.TaxType)
+                {
+                    case Tax.TaxType.Sales: return "01";
+                    case Tax.TaxType.Service: return "02";
+                    case Tax.TaxType.Exempt: return "E";
+                    case Tax.TaxType.ZeroRated: return "06";
+                    case Tax.TaxType.OutOfScope: return "06";
+                }
+            }
+
+            if (taxAmount == 0) return "E";
+            return isSales ? "01" : "02";
+        }
+
+        var salesCatMap = taxCategories.ToDictionary(k => k.Key, v => new LhdnVatCategorySummaryDto
+        {
+            CategoryCode = v.Key,
+            CategoryName = v.Value
+        });
+
+        foreach (var si in salesInvoices)
+        {
+            var siFx = si.ExchangeRate > 0 ? si.ExchangeRate : 1m;
+            var itemsWithTaxCat = si.Items.Where(i => i.TaxCategoryId.HasValue).ToList();
+            if (itemsWithTaxCat.Count > 0)
+            {
+                foreach (var item in si.Items)
+                {
+                    var catCode = ResolveCategoryCode(item.TaxCategoryId, item.TaxAmount, isSales: true);
+                    if (!salesCatMap.ContainsKey(catCode)) catCode = "E";
+
+                    var amt = Math.Abs(item.LineTotal) * siFx;
+                    var vat = Math.Abs(item.TaxAmount) * siFx;
+
+                    if (si.IsReturn)
+                    {
+                        salesCatMap[catCode].Adjustment += amt;
+                        salesCatMap[catCode].VatAmount -= vat;
+                    }
+                    else
+                    {
+                        salesCatMap[catCode].Amount += amt;
+                        salesCatMap[catCode].VatAmount += vat;
+                    }
+                }
+            }
+            else
+            {
+                var catCode = ResolveCategoryCode(null, si.TaxAmount, isSales: true);
+                if (!salesCatMap.ContainsKey(catCode)) catCode = "E";
+
+                // Use NetTotal (tax-exclusive base) matching itemized rows instead of GrandTotal
+                var baseAmt = si.NetTotal != 0m ? si.NetTotal : (si.GrandTotal - si.TaxAmount);
+                var amt = Math.Abs(baseAmt) * siFx;
+                var vat = Math.Abs(si.TaxAmount) * siFx;
+
+                if (si.IsReturn)
+                {
+                    salesCatMap[catCode].Adjustment += amt;
+                    salesCatMap[catCode].VatAmount -= vat;
+                }
+                else
+                {
+                    salesCatMap[catCode].Amount += amt;
+                    salesCatMap[catCode].VatAmount += vat;
+                }
+            }
+        }
+
+        var purchaseCatMap = taxCategories.ToDictionary(k => k.Key, v => new LhdnVatCategorySummaryDto
+        {
+            CategoryCode = v.Key,
+            CategoryName = v.Value
+        });
+
+        foreach (var pi in purchaseInvoices)
+        {
+            var piFx = pi.ExchangeRate > 0 ? pi.ExchangeRate : 1m;
+            var itemsWithTaxCat = pi.Items.Where(i => i.TaxCategoryId.HasValue).ToList();
+            if (itemsWithTaxCat.Count > 0)
+            {
+                foreach (var item in pi.Items)
+                {
+                    var catCode = ResolveCategoryCode(item.TaxCategoryId, item.TaxAmount, isSales: false);
+                    if (!purchaseCatMap.ContainsKey(catCode)) catCode = "E";
+
+                    var amt = Math.Abs(item.LineTotal) * piFx;
+                    var vat = Math.Abs(item.TaxAmount) * piFx;
+
+                    if (pi.IsReturn)
+                    {
+                        purchaseCatMap[catCode].Adjustment += amt;
+                        purchaseCatMap[catCode].VatAmount -= vat;
+                    }
+                    else
+                    {
+                        purchaseCatMap[catCode].Amount += amt;
+                        purchaseCatMap[catCode].VatAmount += vat;
+                    }
+                }
+            }
+            else
+            {
+                var catCode = ResolveCategoryCode(null, pi.TaxAmount, isSales: false);
+                if (!purchaseCatMap.ContainsKey(catCode)) catCode = "E";
+
+                // Use NetTotal (tax-exclusive base) matching itemized rows instead of GrandTotal
+                var baseAmt = pi.NetTotal != 0m ? pi.NetTotal : (pi.GrandTotal - pi.TaxAmount);
+                var amt = Math.Abs(baseAmt) * piFx;
+                var vat = Math.Abs(pi.TaxAmount) * piFx;
+
+                if (pi.IsReturn)
+                {
+                    purchaseCatMap[catCode].Adjustment += amt;
+                    purchaseCatMap[catCode].VatAmount -= vat;
+                }
+                else
+                {
+                    purchaseCatMap[catCode].Amount += amt;
+                    purchaseCatMap[catCode].VatAmount += vat;
+                }
+            }
+        }
+
+        var report = new LhdnVatReportDto
+        {
+            SalesCategories = salesCatMap.Values.ToList(),
+            PurchaseCategories = purchaseCatMap.Values.ToList(),
+            TotalSalesAmount = salesCatMap.Values.Sum(x => x.Amount),
+            TotalSalesAdjustment = salesCatMap.Values.Sum(x => x.Adjustment),
+            TotalSalesVat = salesCatMap.Values.Sum(x => x.VatAmount),
+            TotalPurchaseAmount = purchaseCatMap.Values.Sum(x => x.Amount),
+            TotalPurchaseAdjustment = purchaseCatMap.Values.Sum(x => x.Adjustment),
+            TotalPurchaseVat = purchaseCatMap.Values.Sum(x => x.VatAmount)
+        };
+        report.NetVatPayable = report.TotalSalesVat - report.TotalPurchaseVat;
+
+        return report;
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<LhdnDashboardStatsDto> GetDashboardStatsAsync(Guid? companyId)
+    {
+        var salesQuery = await _salesInvoiceRepository.WithDetailsAsync(si => si.Items);
+        var purchaseQuery = await _purchaseInvoiceRepository.WithDetailsAsync(pi => pi.Items);
+
+        if (companyId.HasValue)
+        {
+            salesQuery = salesQuery.Where(x => x.CompanyId == companyId.Value);
+            purchaseQuery = purchaseQuery.Where(x => x.CompanyId == companyId.Value);
+        }
+
+        var stats = new LhdnDashboardStatsDto
+        {
+            SalesValid = await AsyncExecuter.CountAsync(salesQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Valid)),
+            SalesInvalid = await AsyncExecuter.CountAsync(salesQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Invalid)),
+            SalesSubmitted = await AsyncExecuter.CountAsync(salesQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Pending)),
+            SalesCancelled = await AsyncExecuter.CountAsync(salesQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Cancelled)),
+            SalesFailed = await AsyncExecuter.CountAsync(salesQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Rejected)),
+            SalesNotSubmitted = await AsyncExecuter.CountAsync(salesQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.NotSubmitted)),
+
+            PurchaseValid = await AsyncExecuter.CountAsync(purchaseQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Valid)),
+            PurchaseInvalid = await AsyncExecuter.CountAsync(purchaseQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Invalid)),
+            PurchaseSubmitted = await AsyncExecuter.CountAsync(purchaseQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Pending)),
+            PurchaseCancelled = await AsyncExecuter.CountAsync(purchaseQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Cancelled)),
+            PurchaseFailed = await AsyncExecuter.CountAsync(purchaseQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Rejected)),
+            PurchaseNotSubmitted = await AsyncExecuter.CountAsync(purchaseQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.NotSubmitted))
+        };
+
+        return stats;
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<List<LhdnMonthlyTrendDto>> GetMonthlyTrendAsync(Guid? companyId)
+    {
+        var salesQuery = await _salesInvoiceRepository.GetQueryableAsync();
+
+        if (companyId.HasValue)
+        {
+            salesQuery = salesQuery.Where(x => x.CompanyId == companyId.Value);
+        }
+
+        var trend = new List<LhdnMonthlyTrendDto>();
+        var monthStart = new DateTime(Clock.Now.Year, Clock.Now.Month, 1);
+
+        for (var i = 5; i >= 0; i--)
+        {
+            var periodStart = monthStart.AddMonths(-i);
+            var periodEnd = periodStart.AddMonths(1);
+            var periodQuery = salesQuery.Where(x => x.IssueDate >= periodStart && x.IssueDate < periodEnd);
+
+            trend.Add(new LhdnMonthlyTrendDto
+            {
+                Month = periodStart.ToString("MMM yyyy"),
+                Valid = await AsyncExecuter.CountAsync(periodQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Valid)),
+                Invalid = await AsyncExecuter.CountAsync(periodQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Invalid)),
+                Submitted = await AsyncExecuter.CountAsync(periodQuery.Where(x => x.EInvoiceStatus == Sales.EInvoiceStatus.Pending)),
+            });
+        }
+
+        return trend;
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<List<ConsolidationCandidateDto>> GetConsolidationCandidatesAsync(GetConsolidationCandidatesInputDto input)
+    {
+        var salesQuery = await _salesInvoiceRepository.GetQueryableAsync();
+        var custQuery = await _customerRepository.GetQueryableAsync();
+        var consolQuery = await _consolidationRepository.GetQueryableAsync();
+
+        if (input.CompanyId.HasValue)
+        {
+            salesQuery = salesQuery.Where(x => x.CompanyId == input.CompanyId.Value);
+        }
+        if (input.FromDate.HasValue)
+        {
+            var fromDate = DateRangeHelper.StartOfDay(input.FromDate.Value);
+            salesQuery = salesQuery.Where(x => x.IssueDate >= fromDate);
+        }
+        if (input.ToDate.HasValue)
+        {
+            var toDateExclusive = DateRangeHelper.ExclusiveNextDay(input.ToDate.Value);
+            salesQuery = salesQuery.Where(x => x.IssueDate < toDateExclusive);
+        }
+
+        // Only submitted or posted B2C sales invoices not submitted to LHDN directly,
+        // excluding returns/credit notes, debit notes, consolidated parent invoices, and already-merged POS invoices.
+        salesQuery = salesQuery.Where(x => (x.Status == Core.DocumentStatus.Submitted || x.Status == Core.DocumentStatus.Posted) &&
+                                           x.EInvoiceStatus == Sales.EInvoiceStatus.NotSubmitted &&
+                                           !x.IsReturn &&
+                                           !x.IsDebitNote &&
+                                           !x.IsConsolidated &&
+                                           !x.ConsolidatedSalesInvoiceId.HasValue);
+
+        var alreadyConsolidatedIds = consolQuery.Select(c => c.OriginalInvoiceId);
+        salesQuery = salesQuery.Where(x => !alreadyConsolidatedIds.Contains(x.Id));
+
+        var maxAmount = input.MaxAmount ?? 10000m;
+        // LHDN B2C consolidation ceiling (RM 10,000) applies in MYR base currency
+        salesQuery = salesQuery.Where(x => (x.GrandTotal * (x.ExchangeRate > 0 ? x.ExchangeRate : 1m)) <= maxAmount);
+
+        // B2C consolidation only: LHDN requires B2B invoices (real buyer TIN) to be submitted
+        // individually so the buyer's own TIN is on record — never merged into an anonymous
+        // consolidated document. "Has a real TIN" mirrors the same resolution
+        // EInvoiceAppService.BuildFromSalesInvoiceAsync uses: invoice.BuyerTin first, else
+        // customer.Tin; only the generic consumer fallback ("no TIN on either") is eligible.
+        var query = from si in salesQuery
+                    join c in custQuery on si.CustomerId equals c.Id into custJoin
+                    from c in custJoin.DefaultIfEmpty()
+                    where (si.BuyerTin == null || si.BuyerTin == "") && (c == null || c.Tin == null || c.Tin == "")
+                    orderby si.IssueDate descending, si.InvoiceNumber descending
+                    select new ConsolidationCandidateDto
+                    {
+                        InvoiceId = si.Id,
+                        InvoiceNumber = si.InvoiceNumber,
+                        IssueDate = si.IssueDate,
+                        CustomerId = si.CustomerId,
+                        CustomerName = c != null ? c.Name : "General Public",
+                        GrandTotal = si.GrandTotal,
+                        ItemCount = si.Items.Count,
+                        CurrencyCode = si.CurrencyCode ?? "MYR",
+                        IsEligible = true
+                    };
+
+        return await AsyncExecuter.ToListAsync(query);
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<PagedResultDto<EInvoiceConsolidationDto>> GetConsolidationsAsync(GetConsolidationsInputDto input)
+    {
+        var consolQuery = await _consolidationRepository.GetQueryableAsync();
+        var salesQuery = await _salesInvoiceRepository.GetQueryableAsync();
+        var custQuery = await _customerRepository.GetQueryableAsync();
+
+        if (input.CompanyId.HasValue)
+        {
+            consolQuery = consolQuery.Where(x => x.CompanyId == input.CompanyId.Value);
+        }
+
+        var totalCount = await AsyncExecuter.CountAsync(
+            consolQuery.Select(x => x.ConsolidatedInvoiceId).Distinct()
+        );
+
+        var consolidatedInvoiceIds = await AsyncExecuter.ToListAsync(
+            consolQuery
+                .OrderByDescending(x => x.CreationTime)
+                .Select(x => x.ConsolidatedInvoiceId)
+                .Distinct()
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount)
+        );
+
+        var consolidatedInvoices = await AsyncExecuter.ToListAsync(
+            salesQuery.Where(x => consolidatedInvoiceIds.Contains(x.Id))
+        );
+
+        var consolRecords = await AsyncExecuter.ToListAsync(
+            consolQuery.Where(x => consolidatedInvoiceIds.Contains(x.ConsolidatedInvoiceId))
+        );
+
+        var originalInvoiceIds = consolRecords.Select(x => x.OriginalInvoiceId).Distinct().ToList();
+        var originalInvoices = await AsyncExecuter.ToListAsync(
+            salesQuery.Where(x => originalInvoiceIds.Contains(x.Id))
+        );
+        var originalCustomerIds = originalInvoices.Select(x => x.CustomerId).Distinct().ToList();
+        var customers = await AsyncExecuter.ToListAsync(
+            custQuery.Where(x => originalCustomerIds.Contains(x.Id))
+        );
+        var custMap = customers.ToDictionary(k => k.Id, v => v.Name);
+
+        var origMap = originalInvoices.ToDictionary(k => k.Id, v => new ConsolidationCandidateDto
+        {
+            InvoiceId = v.Id,
+            InvoiceNumber = v.InvoiceNumber,
+            IssueDate = v.IssueDate,
+            CustomerId = v.CustomerId,
+            CustomerName = custMap.TryGetValue(v.CustomerId, out var cName) ? cName : "General Public",
+            GrandTotal = v.GrandTotal,
+            ItemCount = v.Items.Count,
+            CurrencyCode = v.CurrencyCode ?? "MYR",
+            IsEligible = true
+        });
+
+        var resultList = new List<EInvoiceConsolidationDto>();
+        foreach (var cInv in consolidatedInvoices)
+        {
+            var matchedConsols = consolRecords.Where(x => x.ConsolidatedInvoiceId == cInv.Id).ToList();
+            var origList = matchedConsols
+                .Where(m => origMap.ContainsKey(m.OriginalInvoiceId))
+                .Select(m => origMap[m.OriginalInvoiceId])
+                .ToList();
+
+            resultList.Add(new EInvoiceConsolidationDto
+            {
+                Id = matchedConsols.FirstOrDefault()?.Id ?? cInv.Id,
+                CompanyId = cInv.CompanyId,
+                ConsolidatedInvoiceId = cInv.Id,
+                ConsolidatedInvoiceNumber = cInv.InvoiceNumber,
+                ConsolidatedIssueDate = cInv.IssueDate,
+                ConsolidatedGrandTotal = cInv.GrandTotal,
+                LhdnUuid = cInv.LhdnUuid,
+                EInvoiceStatus = cInv.EInvoiceStatus.ToString(),
+                QrCodeUrl = cInv.QrCodeUrl,
+                OriginalInvoices = origList,
+                CreationTime = matchedConsols.FirstOrDefault()?.CreationTime ?? cInv.CreationTime
+            });
+        }
+
+        return new PagedResultDto<EInvoiceConsolidationDto>(totalCount, resultList);
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<PagedResultDto<LhdnSuccessLogDto>> GetSuccessLogsAsync(GetLhdnSuccessLogsInputDto input)
+    {
+        var logQuery = await _successLogRepository.GetQueryableAsync();
+
+        if (input.CompanyId.HasValue)
+        {
+            logQuery = logQuery.Where(x => x.CompanyId == input.CompanyId.Value);
+        }
+        if (!string.IsNullOrWhiteSpace(input.SourceDocumentType))
+        {
+            logQuery = logQuery.Where(x => x.SourceDocumentType == input.SourceDocumentType);
+        }
+        if (input.FromDate.HasValue)
+        {
+            var fromDate = DateRangeHelper.StartOfDay(input.FromDate.Value);
+            logQuery = logQuery.Where(x => x.SubmittedAt >= fromDate);
+        }
+        if (input.ToDate.HasValue)
+        {
+            var toDateExclusive = DateRangeHelper.ExclusiveNextDay(input.ToDate.Value);
+            logQuery = logQuery.Where(x => x.SubmittedAt < toDateExclusive);
+        }
+        if (!string.IsNullOrWhiteSpace(input.SearchFilter))
+        {
+            var filter = input.SearchFilter.Trim().ToLower();
+            logQuery = logQuery.Where(x => x.DocumentUuid.ToLower().Contains(filter) ||
+                                           (x.SourceDocumentNumber != null && x.SourceDocumentNumber.ToLower().Contains(filter)));
+        }
+
+        var totalCount = await AsyncExecuter.CountAsync(logQuery);
+
+        var logs = await AsyncExecuter.ToListAsync(
+            logQuery.OrderByDescending(x => x.SubmittedAt)
+                    .Skip(input.SkipCount)
+                    .Take(input.MaxResultCount)
+        );
+
+        var dtoList = logs.Select(x => new LhdnSuccessLogDto
+        {
+            Id = x.Id,
+            CompanyId = x.CompanyId,
+            SubmissionId = x.SubmissionId,
+            DocumentUuid = x.DocumentUuid,
+            LongId = x.LongId,
+            SourceDocumentType = x.SourceDocumentType,
+            SourceDocumentId = x.SourceDocumentId,
+            SourceDocumentNumber = x.SourceDocumentNumber,
+            DocumentTypeCode = x.DocumentTypeCode,
+            SubmittedAt = x.SubmittedAt,
+            ValidatedAt = x.ValidatedAt,
+            ResponseJson = x.ResponseJson,
+            QrCodeUrl = x.QrCodeUrl,
+            GrandTotal = x.GrandTotal,
+            CurrencyCode = x.CurrencyCode
+        }).ToList();
+
+        return new PagedResultDto<LhdnSuccessLogDto>(totalCount, dtoList);
+    }
+
+    [Authorize(DaemonNexusPermissions.EInvoice.Default)]
+    public async Task<EInvoiceSubmissionDto> RefreshStatusAsync(Guid submissionId)
+    {
+        var environment = TaxpayerValidationService.ParseEnvironment(await _settingProvider.GetOrNullAsync("EInvoice.Environment"));
+        var accessToken = await ResolveAccessTokenAsync(environment);
+
+        var submission = await _eInvoiceService.RefreshStatusAsync(
+            submissionId,
+            accessToken,
+            environment,
+            refreshTokenAsync: () => ForceRefreshAccessTokenAsync(environment));
+        await PropagateStatusToSourceAsync(submission);
+
+        return ObjectMapper.Map<EInvoiceSubmission, EInvoiceSubmissionDto>(submission);
+    }
+
+    private async Task<string> ResolveAccessTokenAsync(LhdnEnvironment environment)
+    {
+        var accessToken = await _settingProvider.GetOrNullAsync("EInvoice.AccessToken");
+        if (!string.IsNullOrWhiteSpace(accessToken))
+        {
+            return accessToken;
+        }
+
+        var freshToken = await ForceRefreshAccessTokenAsync(environment);
+        if (!string.IsNullOrWhiteSpace(freshToken))
+        {
+            return freshToken;
+        }
+
+        throw new Volo.Abp.BusinessException(DaemonNexusDomainErrorCodes.EInvoiceValidationFailed)
+            .WithData("reason", "LHDN access token not configured. Please authenticate first.");
+    }
+
+    private async Task<string?> ForceRefreshAccessTokenAsync(LhdnEnvironment environment)
+    {
+        var clientId = await _settingProvider.GetOrNullAsync("EInvoice.ClientId");
+        var clientSecret = await _settingProvider.GetOrNullAsync("EInvoice.ClientSecret");
+        var lhdnApiClient = LazyServiceProvider?.LazyGetService<ILhdnApiClient>();
+
+        if (!string.IsNullOrWhiteSpace(clientId) && !string.IsNullOrWhiteSpace(clientSecret) && lhdnApiClient != null)
+        {
+            var freshToken = await lhdnApiClient.GetAccessTokenAsync(clientId, clientSecret, environment);
+            if (!string.IsNullOrWhiteSpace(freshToken))
+            {
+                var settingManager = LazyServiceProvider?.LazyGetService<Volo.Abp.SettingManagement.ISettingManager>();
+                if (settingManager != null)
+                {
+                    await settingManager.SetGlobalAsync("EInvoice.AccessToken", freshToken);
+                }
+
+                return freshToken;
+            }
+        }
+
+        return null;
+    }
+}
+

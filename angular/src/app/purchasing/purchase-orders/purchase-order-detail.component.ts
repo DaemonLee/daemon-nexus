@@ -100,7 +100,7 @@ export class PurchaseOrderDetailComponent implements OnInit {
     }
     if (s === 'ToDeliverAndBill' || s === 'ToDeliver' || s === 'ToBill') {
       actions.push({ name: 'payment', label: this.l.instant('::MakePayment'), icon: 'money-bill', color: 'info' });
-      const canCreateSo = this.permissionService?.getGrantedPolicy('MyERP.SalesOrders.Create') ?? true;
+      const canCreateSo = this.permissionService?.getGrantedPolicy('DaemonNexus.SalesOrders.Create') ?? true;
       if (this.order.canCreateInterCompanySalesOrder && canCreateSo) {
         actions.push({ name: 'inter_company_so', label: this.l.instant('::InterCompanySalesOrder'), icon: 'building', color: 'info' });
       }

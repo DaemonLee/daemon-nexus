@@ -1,0 +1,7 @@
+using DaemonNexus.Accounting;
+
+namespace DaemonNexus.EntityFrameworkCore.Applications;
+
+public class EfCoreCurrencyExchangeSettingsAppServiceTests : CurrencyExchangeSettingsAppServiceTests<DaemonNexusEntityFrameworkCoreTestModule>
+{
+}

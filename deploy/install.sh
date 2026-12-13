@@ -1,25 +1,25 @@
 #!/bin/bash
 # =============================================================================
-# MyERP — Quick Install Script
+# Daemon Nexus — Quick Install Script
 # =============================================================================
 # Usage:
-#   curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/install.sh | bash
+#   curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/install.sh | bash
 #
 # Or download and run:
-#   wget -O install.sh https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/install.sh
+#   wget -O install.sh https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/install.sh
 #   chmod +x install.sh && ./install.sh
 # =============================================================================
 
 set -e
 
-INSTALL_DIR="${MYERP_INSTALL_DIR:-./myerp}"
-REPO_URL="https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy"
+INSTALL_DIR="${DAEMON_NEXUS_INSTALL_DIR:-./daemon-nexus}"
+REPO_URL="${DAEMON_NEXUS_REPO_URL:-https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy}"
 
 echo ""
 echo "╔══════════════════════════════════════════════════════════════╗"
-echo "║                  MyERP Self-Hosted Install                   ║"
+echo "║               Daemon Nexus Self-Hosted Install               ║"
 echo "╠══════════════════════════════════════════════════════════════╣"
-echo "║  Full-featured ERP system with:                             ║"
+echo "║  AI-powered enterprise management platform with:            ║"
 echo "║  • Accounting, Sales, Purchasing, Inventory                 ║"
 echo "║  • HR & Payroll (Malaysia: EPF, SOCSO, EIS, PCB)           ║"
 echo "║  • LHDN e-Invoice (MyInvois) integration                   ║"
@@ -75,7 +75,7 @@ echo "Pulling Docker images..."
 docker compose pull
 
 echo ""
-echo "Starting MyERP..."
+echo "Starting Daemon Nexus..."
 docker compose up -d
 
 echo ""
@@ -103,7 +103,7 @@ fi
 
 echo ""
 echo "╔══════════════════════════════════════════════════════════════╗"
-echo "║                    🎉 MyERP is running!                     ║"
+echo "║                 🎉 Daemon Nexus is running!                 ║"
 echo "╠══════════════════════════════════════════════════════════════╣"
 echo "║                                                             ║"
 echo "║  Web App:  http://localhost                                 ║"
@@ -119,6 +119,6 @@ echo "║  Useful Commands:                                           ║"
 echo "║  • View logs:     docker compose logs -f                    ║"
 echo "║  • Stop:          docker compose down                       ║"
 echo "║  • Update:        docker compose pull && docker compose up -d║"
-echo "║  • Backup DB:     docker compose exec db pg_dump -U myerp MyERP║"
+echo "║  • Backup DB:     docker compose exec db pg_dump -U daemonnexus DaemonNexus║"
 echo "╚══════════════════════════════════════════════════════════════╝"
 echo ""

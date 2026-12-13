@@ -16,17 +16,17 @@ import { CustomerService } from '../../proxy/sales/customer.service';
   template: `
     <div class="card">
       <div class="card-header">
-        <h5 class="mb-0">{{ (isEditMode ? 'MyERP::EditMaintenanceVisit' : 'MyERP::NewMaintenanceVisit') | abpLocalization }}</h5>
+        <h5 class="mb-0">{{ (isEditMode ? 'DaemonNexus::EditMaintenanceVisit' : 'DaemonNexus::NewMaintenanceVisit') | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::VisitDate' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::VisitDate' | abpLocalization }} *</label>
               <input type="date" class="form-control" formControlName="visitDate" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::MaintenanceType' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::MaintenanceType' | abpLocalization }} *</label>
               <select class="form-select" formControlName="maintenanceType">
                 <option value="Scheduled">Scheduled</option>
                 <option value="Unscheduled">Unscheduled</option>
@@ -34,7 +34,7 @@ import { CustomerService } from '../../proxy/sales/customer.service';
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Customer' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Customer' | abpLocalization }}</label>
               <select class="form-select" formControlName="customerId">
                 <option value="">{{ '::SelectCustomer' | abpLocalization }}</option>
                 @for (c of customers(); track c.id) {
@@ -46,7 +46,7 @@ import { CustomerService } from '../../proxy/sales/customer.service';
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::MaintenanceSchedule' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::MaintenanceSchedule' | abpLocalization }}</label>
               <select class="form-select" formControlName="maintenanceScheduleId">
                 <option value="">{{ '::Select' | abpLocalization }}</option>
                 @for (s of schedules(); track s.id) {
@@ -56,14 +56,14 @@ import { CustomerService } from '../../proxy/sales/customer.service';
             </div>
           </div>
 
-          <h6 class="mt-4 mb-2">{{ 'MyERP::WorkItems' | abpLocalization }}</h6>
+          <h6 class="mt-4 mb-2">{{ 'DaemonNexus::WorkItems' | abpLocalization }}</h6>
           <div class="table-responsive">
             <table class="table table-sm table-bordered">
               <thead class="table-light">
                 <tr>
-                  <th>{{ 'MyERP::ItemName' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::WorkDone' | abpLocalization }} *</th>
-                  <th>{{ 'MyERP::Details' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::ItemName' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::WorkDone' | abpLocalization }} *</th>
+                  <th>{{ 'DaemonNexus::Details' | abpLocalization }}</th>
                   <th style="width: 50px;"></th>
                 </tr>
               </thead>
@@ -84,13 +84,13 @@ import { CustomerService } from '../../proxy/sales/customer.service';
             </table>
           </div>
           <button type="button" class="btn btn-sm btn-outline-secondary mb-3" (click)="addPurpose()">
-            <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::AddRow' | abpLocalization }}
+            <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::AddRow' | abpLocalization }}
           </button>
 
           <div class="d-flex justify-content-end gap-2">
-            <a routerLink=".." class="btn btn-secondary">{{ 'MyERP::Cancel' | abpLocalization }}</a>
+            <a routerLink=".." class="btn btn-secondary">{{ 'DaemonNexus::Cancel' | abpLocalization }}</a>
             <button type="submit" class="btn btn-primary" [disabled]="!form.valid || saving">
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -189,7 +189,7 @@ export class MaintenanceVisitFormComponent implements OnInit {
 
     action$.subscribe({
       next: () => {
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['../'], { relativeTo: this.route });
       },
       error: (err) => { this.saving = false; this.toaster.error(err?.error?.error?.message || '::FailedToSaveMaintenanceVisit'); },

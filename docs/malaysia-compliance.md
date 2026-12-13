@@ -1,8 +1,8 @@
-# MyERP — Malaysia Compliance Guide
+# Daemon Nexus — Malaysia Compliance Guide
 
 ## Overview
 
-MyERP is built with Malaysia regulatory compliance as a first-class requirement. This document covers all compliance features.
+Daemon Nexus is built with Malaysia regulatory compliance as a first-class requirement. This document covers all compliance features.
 
 ---
 
@@ -11,7 +11,7 @@ MyERP is built with Malaysia regulatory compliance as a first-class requirement.
 ### Architecture
 
 ```
-MyERP API → EInvoiceService → InvoiceDocumentBuilder (UBL 2.1 XML)
+Daemon Nexus API → EInvoiceService → InvoiceDocumentBuilder (UBL 2.1 XML)
                             → InvoiceDocumentSigner (XAdES, RSA-SHA256)
                             → LhdnApiClient (HTTPS to LHDN)
                             → EInvoiceSubmission (status tracking)
@@ -50,7 +50,7 @@ MyERP API → EInvoiceService → InvoiceDocumentBuilder (UBL 2.1 XML)
     "BaseUrl": "https://myinvois.hasil.gov.my",
     "ClientId": "YOUR_CLIENT_ID",
     "ClientSecret": "YOUR_CLIENT_SECRET",
-    "CertificatePath": "/certs/myerp-signing.pfx",
+    "CertificatePath": "/certs/daemon-nexus-signing.pfx",
     "CertificatePassword": "FROM_ENVIRONMENT_VARIABLE",
     "Environment": "Production"
   }
@@ -139,7 +139,7 @@ PayrollEngine.CalculateAsync(employee, month, year)
 
 ## Malaysian Chart of Accounts
 
-MyERP provides a seeded Malaysian Chart of Accounts template following standard Malaysian accounting practices:
+Daemon Nexus provides a seeded Malaysian Chart of Accounts template following standard Malaysian accounting practices:
 
 - **Assets** (1xxx): Current assets, fixed assets, investments
 - **Liabilities** (2xxx): Current liabilities, long-term liabilities

@@ -19,10 +19,10 @@ import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">
-          <i class="bi bi-bank me-2"></i>{{ 'MyERP::BankAccounts' | abpLocalization }}
+          <i class="bi bi-bank me-2"></i>{{ 'DaemonNexus::BankAccounts' | abpLocalization }}
         </h5>
         <a routerLink="new" class="btn btn-primary btn-sm">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::NewBankAccount' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::NewBankAccount' | abpLocalization }}
         </a>
       </div>
       <div class="card-body">
@@ -30,7 +30,7 @@ import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
           <div class="col-md-4">
             <input type="text" class="form-control form-control-sm"
               [(ngModel)]="searchTerm" (keyup.enter)="loadData()"
-              [placeholder]="'MyERP::Search' | abpLocalization" />
+              [placeholder]="'DaemonNexus::Search' | abpLocalization" />
           </div>
         </div>
 
@@ -38,12 +38,12 @@ import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
           <table class="table table-hover align-middle">
             <thead class="table-light">
               <tr>
-                <th>{{ 'MyERP::AccountName' | abpLocalization }}</th>
-                <th>{{ 'MyERP::BankName' | abpLocalization }}</th>
-                <th>{{ 'MyERP::BankAccountNo' | abpLocalization }}</th>
-                <th>{{ 'MyERP::Currency' | abpLocalization }}</th>
-                <th class="text-center">{{ 'MyERP::Default' | abpLocalization }}</th>
-                <th class="text-center">{{ 'MyERP::Status' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::AccountName' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::BankName' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::BankAccountNo' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::Currency' | abpLocalization }}</th>
+                <th class="text-center">{{ 'DaemonNexus::Default' | abpLocalization }}</th>
+                <th class="text-center">{{ 'DaemonNexus::Status' | abpLocalization }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -68,26 +68,26 @@ import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
                   </td>
                   <td class="text-center">
                     @if (account.isDisabled) {
-                      <span class="badge bg-secondary">{{ 'MyERP::Disabled' | abpLocalization }}</span>
+                      <span class="badge bg-secondary">{{ 'DaemonNexus::Disabled' | abpLocalization }}</span>
                     } @else {
-                      <span class="badge bg-success">{{ 'MyERP::Active' | abpLocalization }}</span>
+                      <span class="badge bg-success">{{ 'DaemonNexus::Active' | abpLocalization }}</span>
                     }
                   </td>
                   <td class="text-end">
                     <div class="btn-group btn-group-sm">
                       @if (!account.isDefault && !account.isDisabled) {
-                        <button class="btn btn-outline-warning" [title]="'MyERP::SetAsDefault' | abpLocalization"
+                        <button class="btn btn-outline-warning" [title]="'DaemonNexus::SetAsDefault' | abpLocalization"
                           (click)="setDefault(account.id!)">
                           <i class="bi bi-star"></i>
                         </button>
                       }
                       @if (!account.isDisabled) {
-                        <button class="btn btn-outline-danger" [title]="'MyERP::Disable' | abpLocalization"
+                        <button class="btn btn-outline-danger" [title]="'DaemonNexus::Disable' | abpLocalization"
                           (click)="disable(account.id!)">
                           <i class="bi bi-x-circle"></i>
                         </button>
                       }
-                      <a [routerLink]="[account.id, 'edit']" class="btn btn-outline-primary" [title]="'MyERP::Edit' | abpLocalization">
+                      <a [routerLink]="[account.id, 'edit']" class="btn btn-outline-primary" [title]="'DaemonNexus::Edit' | abpLocalization">
                         <i class="bi bi-pencil"></i>
                       </a>
                     </div>
@@ -97,7 +97,7 @@ import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
                 <tr>
                   <td colspan="7" class="text-center text-muted py-4">
                     <i class="bi bi-bank fa-2x mb-2 d-block"></i>
-                    {{ 'MyERP::NoRecordsFound' | abpLocalization }}
+                    {{ 'DaemonNexus::NoRecordsFound' | abpLocalization }}
                   </td>
                 </tr>
               }
@@ -147,18 +147,18 @@ export class BankAccountListComponent implements OnInit {
   setDefault(id: string) {
     this.service.setAsDefault(id).subscribe({
       next: () => {
-        this.toaster.success('MyERP::SuccessfullyUpdated');
+        this.toaster.success('DaemonNexus::SuccessfullyUpdated');
         this.loadData();
       },
     });
   }
 
   disable(id: string) {
-    this.confirmation.warn('MyERP::AreYouSure', 'MyERP::AreYouSure').subscribe((status) => {
+    this.confirmation.warn('DaemonNexus::AreYouSure', 'DaemonNexus::AreYouSure').subscribe((status) => {
       if (status === Confirmation.Status.confirm) {
         this.service.disable(id).subscribe({
           next: () => {
-            this.toaster.success('MyERP::SuccessfullyUpdated');
+            this.toaster.success('DaemonNexus::SuccessfullyUpdated');
             this.loadData();
           },
         });

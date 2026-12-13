@@ -17,32 +17,32 @@ import { ToasterService } from '@abp/ng.theme.shared';
       <div class="card-header">
         <h5 class="mb-0">
           <i class="bi bi-tag me-2"></i>
-          {{ (isEditMode ? 'MyERP::EditCustomsTariffNumber' : 'MyERP::NewCustomsTariffNumber') | abpLocalization }}
+          {{ (isEditMode ? 'DaemonNexus::EditCustomsTariffNumber' : 'DaemonNexus::NewCustomsTariffNumber') | abpLocalization }}
         </h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::TariffNumber' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::TariffNumber' | abpLocalization }} *</label>
               <input type="text" class="form-control font-monospace" formControlName="tariffNumber"
                 [placeholder]="'::Placeholder:CustomsTariffCodeExample' | abpLocalization" />
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::Description' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Description' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="description" />
             </div>
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a routerLink=".." class="btn btn-secondary btn-sm">
-              {{ 'MyERP::Cancel' | abpLocalization }}
+              {{ 'DaemonNexus::Cancel' | abpLocalization }}
             </a>
             <button type="submit" class="btn btn-primary btn-sm" [disabled]="form.invalid || isSaving">
               @if (isSaving) {
                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               }
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -101,7 +101,7 @@ export class CustomsTariffNumberFormComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.isSaving = false;
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['..'], { relativeTo: this.route });
       },
       error: (err) => {

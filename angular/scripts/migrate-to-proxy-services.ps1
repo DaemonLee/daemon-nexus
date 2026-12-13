@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
     Migrates all HttpClient/RestService API calls to proxy service calls.
-    Run from MyERP/angular/ directory.
+    Run from daemon-nexus/angular/ directory.
 #>
 $ErrorActionPreference = 'Continue'
 $root = Join-Path $PSScriptRoot ".." "src" "app"

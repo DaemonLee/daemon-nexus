@@ -78,27 +78,27 @@ export class PurchaseInvoiceDetailComponent implements OnInit {
   blockReleaseDate = signal('');
 
   canEdit(): boolean {
-    return this.permissionService.getGrantedPolicy('MyERP.PurchaseInvoices.Edit');
+    return this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseInvoices.Edit');
   }
 
   canDelete(): boolean {
-    return this.permissionService.getGrantedPolicy('MyERP.PurchaseInvoices.Delete');
+    return this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseInvoices.Delete');
   }
 
   canCreate(): boolean {
-    return this.permissionService.getGrantedPolicy('MyERP.PurchaseInvoices.Create');
+    return this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseInvoices.Create');
   }
 
   get workflowActions(): WorkflowAction[] {
     if (!this.invoice) return [];
     const actions: WorkflowAction[] = [];
-    const canCreatePurchaseInvoice = this.permissionService.getGrantedPolicy('MyERP.PurchaseInvoices.Create');
-    const canEditPurchaseInvoice = this.permissionService.getGrantedPolicy('MyERP.PurchaseInvoices.Edit');
-    const canSubmitPI = this.permissionService.getGrantedPolicy('MyERP.PurchaseInvoices.Submit');
-    const canCancelPI = this.permissionService.getGrantedPolicy('MyERP.PurchaseInvoices.Cancel');
-    const canCreateSalesInvoice = this.permissionService.getGrantedPolicy('MyERP.SalesInvoices.Create');
-    const canCreatePurchaseReceipt = this.permissionService.getGrantedPolicy('MyERP.PurchaseReceipts.Create');
-    const canCreateLCV = this.permissionService.getGrantedPolicy('MyERP.LandedCostVouchers.Create');
+    const canCreatePurchaseInvoice = this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseInvoices.Create');
+    const canEditPurchaseInvoice = this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseInvoices.Edit');
+    const canSubmitPI = this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseInvoices.Submit');
+    const canCancelPI = this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseInvoices.Cancel');
+    const canCreateSalesInvoice = this.permissionService.getGrantedPolicy('DaemonNexus.SalesInvoices.Create');
+    const canCreatePurchaseReceipt = this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseReceipts.Create');
+    const canCreateLCV = this.permissionService.getGrantedPolicy('DaemonNexus.LandedCostVouchers.Create');
 
     if (this.invoice.status === 'Draft') {
       if (canSubmitPI) {

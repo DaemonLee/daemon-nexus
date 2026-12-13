@@ -17,13 +17,13 @@ import { ToasterService } from '@abp/ng.theme.shared';
   template: `
     <div class="card">
       <div class="card-header">
-        <h5 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>{{ 'MyERP::NewLeaveAllocation' | abpLocalization }}</h5>
+        <h5 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>{{ 'DaemonNexus::NewLeaveAllocation' | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::Employee' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Employee' | abpLocalization }} *</label>
               <select class="form-select" formControlName="employeeId">
                 <option value="">-- Select Employee --</option>
                 @for (emp of employees(); track emp.id) {
@@ -32,7 +32,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::LeaveType' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::LeaveType' | abpLocalization }} *</label>
               <select class="form-select" formControlName="leaveTypeId">
                 <option value="">-- Select Leave Type --</option>
                 @for (lt of leaveTypes(); track lt.id) {
@@ -44,31 +44,31 @@ import { ToasterService } from '@abp/ng.theme.shared';
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::FromDate' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::FromDate' | abpLocalization }} *</label>
               <input type="date" class="form-control" formControlName="fromDate" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::ToDate' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::ToDate' | abpLocalization }} *</label>
               <input type="date" class="form-control" formControlName="toDate" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::TotalLeaves' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::TotalLeaves' | abpLocalization }} *</label>
               <input type="number" class="form-control" formControlName="totalLeavesAllocated" min="0" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::CarryForwardDays' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::CarryForwardDays' | abpLocalization }}</label>
               <input type="number" class="form-control" formControlName="carryForwardDays" min="0" />
               <small class="text-muted">Days carried from previous period</small>
             </div>
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
-            <a routerLink=".." class="btn btn-secondary">{{ 'MyERP::Cancel' | abpLocalization }}</a>
+            <a routerLink=".." class="btn btn-secondary">{{ 'DaemonNexus::Cancel' | abpLocalization }}</a>
             <button type="submit" class="btn btn-primary" [disabled]="!form.valid || saving">
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -119,7 +119,7 @@ export class LeaveAllocationFormComponent implements OnInit {
     const payload = { ...this.form.value, companyId: this.companyContext.currentCompanyId() };
     this.service.create(payload).subscribe({
       next: () => {
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['/hr/leave-allocations']);
       },
       error: (err) => { this.saving = false; this.toaster.error(err?.error?.error?.message || '::FailedToSaveLeaveAllocation'); },

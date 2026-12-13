@@ -1,13 +1,15 @@
-# MyERP — Self-Hosting Guide
+# Daemon Nexus — Self-Hosting Guide
 
-Deploy MyERP on your own server in minutes. Similar to ERPNext's self-hosted deployment, MyERP runs entirely in Docker containers.
+Deploy Daemon Nexus on your own server in minutes. Similar to ERPNext's self-hosted deployment, Daemon Nexus runs entirely in Docker containers.
+
+> **Upstream attribution**: Daemon Nexus is an independent derivative of the MIT-licensed [MyERP](https://github.com/amerfathullah/MyERP) project. The PostgreSQL database name is `DaemonNexus` and the default database user is `daemonnexus`.
 
 ---
 
 ## Quick Install (One Command)
 
 ```bash
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/install.sh | bash
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/install.sh | bash
 ```
 
 This will:
@@ -19,6 +21,8 @@ This will:
 
 **Default login:** `admin` / `1q2w3E*`
 
+> `daemon-nexus` (GitHub) and `daemonnexus` (Docker Hub) are placeholder organization/namespace names. Replace them with your actual repository and registry namespaces before publishing.
+
 ---
 
 ## Manual Install
@@ -26,14 +30,14 @@ This will:
 ### 1. Create a directory
 
 ```bash
-mkdir myerp && cd myerp
+mkdir daemon-nexus && cd daemon-nexus
 ```
 
 ### 2. Download the compose file
 
 ```bash
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/docker-compose.yml -o docker-compose.yml
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/.env.example -o .env
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.yml -o docker-compose.yml
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/.env.example -o .env
 ```
 
 ### 3. Configure
@@ -51,7 +55,7 @@ Key settings:
 | `APP_URL` | Public API URL | `http://localhost:5000` |
 | `WEB_URL` | Public web URL | `http://localhost` |
 | `HTTP_PORT` | Port for the web app | `80` |
-| `MYERP_VERSION` | Image version tag | `latest` |
+| `DAEMON_NEXUS_VERSION` | Image version tag | `latest` |
 
 ### 4. Start
 
@@ -95,16 +99,16 @@ docker compose up -d
 **Images (Docker Hub):**
 | Image | Purpose | Size |
 |-------|---------|------|
-| `amerfathullah/myerp-api` | .NET 10 API server | ~200MB |
-| `amerfathullah/myerp-web` | Angular app on Nginx | ~30MB |
-| `amerfathullah/myerp-migrator` | Database migrations & seed | ~180MB |
+| `daemonnexus/daemon-nexus-api` | .NET 10 API server | ~200MB |
+| `daemonnexus/daemon-nexus-web` | Angular app on Nginx | ~30MB |
+| `daemonnexus/daemon-nexus-migrator` | Database migrations & seed | ~180MB |
 
 ---
 
 ## Updates
 
 ```bash
-cd myerp
+cd daemon-nexus
 
 # Pull latest images
 docker compose pull
@@ -116,7 +120,7 @@ docker compose up -d
 To pin a specific version:
 ```bash
 # In .env
-MYERP_VERSION=1.2.0
+DAEMON_NEXUS_VERSION=1.2.0
 ```
 
 ---
@@ -127,24 +131,24 @@ MYERP_VERSION=1.2.0
 
 ```bash
 # Database
-docker compose exec db pg_dump -U myerp MyERP | gzip > backup_$(date +%Y%m%d).sql.gz
+docker compose exec db pg_dump -U daemonnexus DaemonNexus | gzip > backup_$(date +%Y%m%d).sql.gz
 
 # Full data volumes
-docker run --rm -v myerp_myerp_pgdata:/data -v $(pwd):/backup alpine tar czf /backup/pgdata.tar.gz -C /data .
+docker run --rm -v daemon-nexus_daemon_nexus_pgdata:/data -v $(pwd):/backup alpine tar czf /backup/pgdata.tar.gz -C /data .
 ```
 
 ### Restore
 
 ```bash
 # Database
-gunzip < backup_20260709.sql.gz | docker compose exec -T db psql -U myerp MyERP
+gunzip < backup_20260709.sql.gz | docker compose exec -T db psql -U daemonnexus DaemonNexus
 ```
 
 ### Automated Daily Backup
 
 ```bash
 # Add to crontab (crontab -e)
-0 2 * * * cd /path/to/myerp && docker compose exec -T db pg_dump -U myerp MyERP | gzip > backups/daily_$(date +\%Y\%m\%d).sql.gz
+0 2 * * * cd /path/to/daemon-nexus && docker compose exec -T db pg_dump -U daemonnexus DaemonNexus | gzip > backups/daily_$(date +\%Y\%m\%d).sql.gz
 ```
 
 ---
@@ -153,23 +157,23 @@ gunzip < backup_20260709.sql.gz | docker compose exec -T db psql -U myerp MyERP
 
 ### Option A: Reverse Proxy (Recommended)
 
-Put MyERP behind Nginx, Caddy, or Traefik on your host:
+Put Daemon Nexus behind Nginx, Caddy, or Traefik on your host:
 
 ```bash
 # .env
-APP_URL=https://api.myerp.yourdomain.com
-WEB_URL=https://myerp.yourdomain.com
+APP_URL=https://api.daemon-nexus.yourdomain.com
+WEB_URL=https://daemon-nexus.yourdomain.com
 REQUIRE_HTTPS=true
 HTTP_PORT=8080  # Internal port, reverse proxy handles 443
 ```
 
 **Caddy example** (`/etc/caddy/Caddyfile`):
 ```
-myerp.yourdomain.com {
+daemon-nexus.yourdomain.com {
     reverse_proxy localhost:8080
 }
 
-api.myerp.yourdomain.com {
+api.daemon-nexus.yourdomain.com {
     reverse_proxy localhost:5000
 }
 ```
@@ -204,10 +208,10 @@ DB_PASSWORD=...  # Not used when overriding connection string
 services:
   api:
     environment:
-      ConnectionStrings__Default: "Host=your-rds-endpoint.amazonaws.com;Port=5432;Database=MyERP;Username=myerp;Password=YOUR_PASSWORD"
+      ConnectionStrings__Default: "Host=your-rds-endpoint.amazonaws.com;Port=5432;Database=DaemonNexus;Username=daemonnexus;Password=YOUR_PASSWORD"
   migrator:
     environment:
-      ConnectionStrings__Default: "Host=your-rds-endpoint.amazonaws.com;Port=5432;Database=MyERP;Username=myerp;Password=YOUR_PASSWORD"
+      ConnectionStrings__Default: "Host=your-rds-endpoint.amazonaws.com;Port=5432;Database=DaemonNexus;Username=daemonnexus;Password=YOUR_PASSWORD"
   db:
     profiles: ["disabled"]  # Don't start local DB
 ```
@@ -286,7 +290,7 @@ docker compose up -d    # Fresh start
 
 ## Comparison with ERPNext
 
-| Feature | MyERP | ERPNext |
+| Feature | Daemon Nexus | ERPNext |
 |---------|-------|---------|
 | Install method | `docker compose up` | bench/Docker |
 | Backend | .NET 10 (compiled, fast) | Python/Frappe |

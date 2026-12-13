@@ -32,11 +32,11 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: src/MyERP.HttpApi.Host/Dockerfile
+          file: src/DaemonNexus.HttpApi.Host/Dockerfile
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/myerp-api:${{ steps.version.outputs.VERSION }}
-            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/myerp-api:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/daemon-nexus-api:${{ steps.version.outputs.VERSION }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/daemon-nexus-api:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -44,11 +44,11 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: src/MyERP.DbMigrator/Dockerfile
+          file: src/DaemonNexus.DbMigrator/Dockerfile
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/myerp-migrator:${{ steps.version.outputs.VERSION }}
-            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/myerp-migrator:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/daemon-nexus-migrator:${{ steps.version.outputs.VERSION }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/daemon-nexus-migrator:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -59,8 +59,8 @@ jobs:
           file: angular/Dockerfile
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/myerp-web:${{ steps.version.outputs.VERSION }}
-            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/myerp-web:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/daemon-nexus-web:${{ steps.version.outputs.VERSION }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/daemon-nexus-web:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -79,7 +79,7 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_KEY }}
           script: |
-            cd /opt/myerp
+            cd /opt/daemon-nexus
             docker compose pull
             docker compose up -d --remove-orphans
             docker image prune -f

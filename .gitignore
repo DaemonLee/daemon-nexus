@@ -263,17 +263,17 @@ paket-files/
 !.vscode/extensions.json
 *.code-workspace
 
-# MyERP
-src/MyERP.Web/Logs/*
-src/MyERP.Web.Host/Logs/*
-src/MyERP.Web.Public/Logs/*
-src/MyERP.Web.Public.Host/Logs/*
-src/MyERP.AuthServer/Logs/*
-src/MyERP.HttpApi.Host/Logs/*
-src/MyERP.HttpApi.Host/Logs/*
-src/MyERP.DbMigrator/Logs/*
-src/MyERP.Blazor.Server/Logs/*
-src/MyERP.Blazor.Server.Tiered/Logs/*
+# DaemonNexus
+src/DaemonNexus.Web/Logs/*
+src/DaemonNexus.Web.Host/Logs/*
+src/DaemonNexus.Web.Public/Logs/*
+src/DaemonNexus.Web.Public.Host/Logs/*
+src/DaemonNexus.AuthServer/Logs/*
+src/DaemonNexus.HttpApi.Host/Logs/*
+src/DaemonNexus.HttpApi.Host/Logs/*
+src/DaemonNexus.DbMigrator/Logs/*
+src/DaemonNexus.Blazor.Server/Logs/*
+src/DaemonNexus.Blazor.Server.Tiered/Logs/*
 
 # Environment files (contain secrets)
 .env

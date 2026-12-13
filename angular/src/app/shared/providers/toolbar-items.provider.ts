@@ -13,7 +13,7 @@ export const TOOLBAR_ITEMS_PROVIDER: Provider = {
     // Add Global Search to the navbar (order 90 = before user menu)
     navItems.addItems([
       new NavItem({
-        id: 'MyERP.GlobalSearch',
+        id: 'DaemonNexus.GlobalSearch',
         component: GlobalSearchComponent,
         order: 90,
       }),
@@ -22,7 +22,7 @@ export const TOOLBAR_ITEMS_PROVIDER: Provider = {
     // Add Company Selector to the navbar (order 80 = before search)
     navItems.addItems([
       new NavItem({
-        id: 'MyERP.CompanySelector',
+        id: 'DaemonNexus.CompanySelector',
         component: CompanySelectorComponent,
         order: 80,
       }),

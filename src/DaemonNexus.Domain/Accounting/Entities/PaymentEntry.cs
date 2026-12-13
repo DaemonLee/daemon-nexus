@@ -1,0 +1,577 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DaemonNexus.Accounting.DomainServices;
+using DaemonNexus.Core;
+using Volo.Abp;
+using Volo.Abp.Domain.Entities.Auditing;
+using Volo.Abp.MultiTenancy;
+
+namespace DaemonNexus.Accounting.Entities;
+
+/// <summary>
+/// Payment Entry — records payments received from customers or paid to suppliers.
+/// Maps to ERPNext accounts/doctype/payment_entry.
+/// </summary>
+public class PaymentEntry : FullAuditedAggregateRoot<Guid>, IMultiTenant, IAccountableDocument
+{
+    public Guid? TenantId { get; set; }
+    public Guid CompanyId { get; set; }
+
+    public string? PaymentNumber { get; set; }
+    public Guid? AmendedFromId { get; set; }
+    public int AmendmentIndex { get; set; }
+    public PaymentType PaymentType { get; set; }
+    public DateTime PostingDate { get; set; }
+
+    /// <summary>Mode: Cash, Bank Transfer, Cheque, Online, etc.</summary>
+    public string? ModeOfPayment { get; set; }
+
+    // Party
+    public string? PartyType { get; set; } // "Customer" or "Supplier"
+    public Guid? PartyId { get; set; }
+
+    // Accounts
+    public Guid PaidFromAccountId { get; set; }
+    public Guid PaidToAccountId { get; set; }
+
+    /// <summary>
+    /// Bank account linked to PaidFromAccountId for Internal Transfer payment entries.
+    /// Maps to ERPNext accounts/doctype/payment_entry paid_from_bank_account.
+    /// </summary>
+    public Guid? PaidFromBankAccountId { get; set; }
+
+    /// <summary>
+    /// Bank account linked to PaidToAccountId for Internal Transfer payment entries.
+    /// Maps to ERPNext accounts/doctype/payment_entry paid_to_bank_account.
+    /// </summary>
+    public Guid? PaidToBankAccountId { get; set; }
+
+    /// <summary>Mode of payment (Cash, Bank Transfer, Cheque, etc.).</summary>
+    public Guid? ModeOfPaymentId { get; set; }
+
+    /// <summary>Cost center for departmental GL reporting. Propagated to exchange gain/loss JE.</summary>
+    public Guid? CostCenterId { get; set; }
+
+    /// <summary>Project for project-wise reporting. Propagated to exchange gain/loss JE.</summary>
+    public Guid? ProjectId { get; set; }
+
+    public string CurrencyCode { get; set; } = "MYR";
+    public decimal PaidAmount { get; set; }
+
+    /// <summary>Exchange rate of payment currency to company base currency.</summary>
+    public decimal ExchangeRate { get; set; } = 1m;
+
+    /// <summary>Exchange rate of the source invoice (for gain/loss calculation).</summary>
+    public decimal SourceExchangeRate { get; set; } = 1m;
+
+    /// <summary>
+    /// Target exchange rate — used when payment is received in different currency than paid.
+    /// Per ERPNext PE set_amounts: received_amount = paid_amount / source_exchange_rate × target_exchange_rate.
+    /// Same-currency: TargetExchangeRate = ExchangeRate (no conversion needed).
+    /// </summary>
+    public decimal TargetExchangeRate { get; set; } = 1m;
+
+    /// <summary>
+    /// Received amount in target party currency. Per ERPNext set_amounts:
+    /// - Same currency: ReceivedAmount = PaidAmount
+    /// - Cross-currency (Receive type): ReceivedAmount = PaidAmount / SourceExchangeRate × TargetExchangeRate
+    /// - Cross-currency (Pay type): PaidAmount is the amount going out
+    /// </summary>
+    public decimal ReceivedAmount { get; set; }
+
+    /// <summary>
+    /// Effective source exchange rate for paid-side base conversions.
+    /// Falls back to ExchangeRate only when neither source nor target rate is explicitly set.
+    /// </summary>
+    public decimal EffectiveSourceExchangeRate =>
+        SourceExchangeRate > 0m && (SourceExchangeRate != 1m || TargetExchangeRate != 1m)
+            ? SourceExchangeRate
+            : (ExchangeRate > 0m ? ExchangeRate : 1m);
+
+    /// <summary>
+    /// Effective target exchange rate for received-side base conversions.
+    /// Falls back to ExchangeRate only when neither source nor target rate is explicitly set.
+    /// </summary>
+    public decimal EffectiveTargetExchangeRate =>
+        TargetExchangeRate > 0m && (TargetExchangeRate != 1m || SourceExchangeRate != 1m)
+            ? TargetExchangeRate
+            : (ExchangeRate > 0m ? ExchangeRate : 1m);
+
+    /// <summary>Base currency amount (PaidAmount × ExchangeRate).</summary>
+    public decimal BaseAmount => PaidAmount * ExchangeRate;
+
+    /// <summary>Base paid amount in company currency using EffectiveSourceExchangeRate, rounded to 2 decimals.</summary>
+    public decimal BasePaidAmount => Math.Round(PaidAmount * EffectiveSourceExchangeRate, 2);
+
+    /// <summary>
+    /// Base received amount in company currency.
+    /// Per ERPNext: base_received_amount = received_amount × target_exchange_rate.
+    /// </summary>
+    public decimal BaseReceivedAmount => ReceivedAmount * TargetExchangeRate;
+
+    /// <summary>
+    /// Exchange gain/loss:
+    /// - For Receive/Pay: PaidAmount × (ExchangeRate - SourceExchangeRate)
+    /// - For InternalTransfer: (PaidAmount × SourceExchangeRate) - (ReceivedAmount × TargetExchangeRate) - OtherDeductions
+    ///   where OtherDeductions is the sum of non-FX deductions (e.g. Bank Charges)
+    /// </summary>
+    public decimal ExchangeGainLoss
+    {
+        get
+        {
+            if (PaymentType == PaymentType.InternalTransfer)
+            {
+                var otherDeductions = Taxes
+                    .Where(t => !t.IsExchangeGainLoss && t.AddDeductTax == TaxAddDeduct.Deduct)
+                    .Sum(t => t.TaxAmount);
+                var basePaid = PaidAmount * (SourceExchangeRate > 0 ? SourceExchangeRate : ExchangeRate);
+                var baseReceived = ReceivedAmount * (TargetExchangeRate > 0 ? TargetExchangeRate : ExchangeRate);
+                return Math.Round(basePaid - baseReceived - otherDeductions, 2);
+            }
+            return PaidAmount * (ExchangeRate - SourceExchangeRate);
+        }
+    }
+
+    /// <summary>Bank reference / cheque number.</summary>
+    public string? ReferenceNumber { get; set; }
+
+    /// <summary>Bank reference / cheque date. Mandatory with the reference number for bank payments (ERPNext reference_date).</summary>
+    public DateTime? ReferenceDate { get; set; }
+
+    /// <summary>
+    /// Date the bank confirmed this payment cleared (from Bank Clearance / Bank Reconciliation).
+    /// Null = outstanding (not yet cleared at the bank). Drives the Bank Reconciliation Statement.
+    /// Maps to ERPNext accounts/doctype/bank_clearance clearance_date.
+    /// </summary>
+    public DateTime? ClearanceDate { get; private set; }
+
+    public string? Notes { get; set; }
+    public string? Remarks { get; set; }
+
+    // Linked invoice (optional — can allocate to multiple invoices in future)
+    public Guid? AgainstInvoiceId { get; set; }
+    public string? AgainstInvoiceType { get; set; } // "SalesInvoice" or "PurchaseInvoice"
+
+    // Advance payment against order (when no invoice exists yet)
+    /// <summary>Linked Sales Order or Purchase Order for advance payments.</summary>
+    public Guid? AgainstOrderId { get; set; }
+    /// <summary>"SalesOrder" or "PurchaseOrder".</summary>
+    public string? AgainstOrderType { get; set; }
+
+    /// <summary>Whether this is an advance/deposit payment (before invoice).</summary>
+    public bool IsAdvance => AgainstOrderId.HasValue && !AgainstInvoiceId.HasValue;
+
+    /// <summary>
+    /// Multi-invoice allocation references. Enables split payments where one PE
+    /// allocates amounts across multiple invoices/orders.
+    /// When populated, these take priority over the legacy AgainstInvoiceId field.
+    /// </summary>
+    public ICollection<PaymentEntryReference> References { get; private set; } = new List<PaymentEntryReference>();
+
+    /// <summary>
+    /// Tax/charge rows on this payment entry. PE has its own tax engine separate from SI/PI.
+    /// Per ERPNext: "On Paid Amount" charge type, direction-dependent GL posting.
+    /// Per DO-NOT: "Reuse Sales/Purchase Invoice tax engine for PE — PE has its own"
+    /// </summary>
+    public ICollection<PaymentEntryTax> Taxes { get; private set; } = new List<PaymentEntryTax>();
+
+    /// <summary>
+    /// Total tax amount across all non-exchange-gain-loss tax rows.
+    /// Excludes exchange G/L entries per gotcha #437.
+    /// </summary>
+    public decimal TotalTaxes => Taxes.Where(t => !t.IsExchangeGainLoss).Sum(t => t.TaxAmount);
+
+    /// <summary>
+    /// Total taxes included in the paid amount (deducted from party's share).
+    /// </summary>
+    public decimal TotalIncludedTaxes => Taxes.Where(t => t.IncludedInPaidAmount && !t.IsExchangeGainLoss).Sum(t => t.TaxAmount);
+
+    /// <summary>
+    /// Signed total of taxes included in the paid amount (Add = +, Deduct = -) per ERPNext get_included_taxes (PR #70338).
+    /// </summary>
+    public decimal SignedIncludedTaxes => Taxes
+        .Where(t => t.IncludedInPaidAmount && !t.IsExchangeGainLoss)
+        .Sum(t => t.AddDeductTax == TaxAddDeduct.Deduct ? -t.TaxAmount : t.TaxAmount);
+
+    /// <summary>
+    /// Signed total of included taxes in company base currency per ERPNext get_included_taxes (PR #70338).
+    /// </summary>
+    public decimal BaseSignedIncludedTaxes => Taxes
+        .Where(t => t.IncludedInPaidAmount && !t.IsExchangeGainLoss)
+        .Sum(t =>
+        {
+            var baseTax = t.BaseTaxAmount != 0m ? t.BaseTaxAmount : t.TaxAmount * EffectiveSourceExchangeRate;
+            return t.AddDeductTax == TaxAddDeduct.Deduct ? -baseTax : baseTax;
+        });
+
+    /// <summary>
+    /// Total non-exchange deductions (e.g. bank charges, withholding, discounts).
+    /// Per ERPNext PR #58437 / commit dbe153a15e.
+    /// </summary>
+    public decimal TotalDeductions => Taxes
+        .Where(t => !t.IsExchangeGainLoss && t.AddDeductTax == TaxAddDeduct.Deduct)
+        .Sum(t => t.TaxAmount);
+
+    /// <summary>
+    /// Net non-included taxes/charges in payment source currency (backward-compatible view).
+    /// </summary>
+    public decimal ApplicableTaxes => Taxes
+        .Where(t => !t.IncludedInPaidAmount && !t.IsExchangeGainLoss)
+        .Sum(t => t.AddDeductTax == TaxAddDeduct.Deduct ? -t.TaxAmount : t.TaxAmount);
+
+    /// <summary>
+    /// Net non-included taxes/charges in company base currency.
+    /// Per ERPNext set_amounts_after_tax (PR #65786): accumulate base_tax_amount in company currency,
+    /// then convert via source_exchange_rate / target_exchange_rate for foreign-currency legs.
+    /// </summary>
+    public decimal BaseApplicableTaxes => Taxes
+        .Where(t => !t.IncludedInPaidAmount && !t.IsExchangeGainLoss)
+        .Sum(t =>
+        {
+            var baseTax = t.BaseTaxAmount != 0m ? t.BaseTaxAmount : t.TaxAmount * EffectiveSourceExchangeRate;
+            return t.AddDeductTax == TaxAddDeduct.Deduct ? -baseTax : baseTax;
+        });
+
+    /// <summary>
+    /// Paid amount after non-included taxes and charges (in PaidFrom currency).
+    /// Per ERPNext set_amounts_after_tax (PR #65786): paid_amount + (base_applicable_tax / source_exchange_rate).
+    /// </summary>
+    public decimal PaidAmountAfterTax => Math.Round(PaidAmount + (BaseApplicableTaxes / EffectiveSourceExchangeRate), 2);
+
+    /// <summary>
+    /// Base paid amount after non-included taxes and charges (in company currency).
+    /// Per ERPNext set_amounts_after_tax: base_paid_amount + base_applicable_tax.
+    /// </summary>
+    public decimal BasePaidAmountAfterTax => Math.Round(BasePaidAmount + BaseApplicableTaxes, 2);
+
+    /// <summary>
+    /// Received amount after non-included taxes and charges (in PaidTo currency).
+    /// Per ERPNext set_amounts_after_tax (PR #65786): received_amount + (base_applicable_tax / target_exchange_rate).
+    /// </summary>
+    public decimal ReceivedAmountAfterTax => Math.Round(
+        (ReceivedAmount != 0m ? ReceivedAmount : PaidAmount) + (BaseApplicableTaxes / EffectiveTargetExchangeRate), 2);
+
+    /// <summary>
+    /// Base received amount after non-included taxes and charges (in company currency).
+    /// Per ERPNext set_amounts_after_tax: base_received_amount + base_applicable_tax.
+    /// </summary>
+    public decimal BaseReceivedAmountAfterTax => Math.Round(
+        ((ReceivedAmount != 0m ? ReceivedAmount : PaidAmount) * EffectiveTargetExchangeRate) + BaseApplicableTaxes, 2);
+
+    /// <summary>
+    /// Returns the effective amount that reaches the bank account in that bank's currency.
+    /// For deposits (money received): ReceivedAmountAfterTax.
+    /// For withdrawals (money paid): PaidAmountAfterTax.
+    /// Per ERPNext PR #57740.
+    /// </summary>
+    public decimal GetBankSideAmount(bool isDeposit) => isDeposit ? ReceivedAmountAfterTax : PaidAmountAfterTax;
+
+    /// <summary>
+    /// Total settled base amount including non-exchange deductions.
+    /// Per ERPNext PR #58437 / commit dbe153a15e: includes payment deductions in ledger settlement balance.
+    /// </summary>
+    public decimal TotalSettledBaseAmount
+    {
+        get
+        {
+            var effectiveRate = PaymentType == PaymentType.Receive ? SourceExchangeRate : TargetExchangeRate;
+            if (effectiveRate <= 0) effectiveRate = ExchangeRate > 0 ? ExchangeRate : 1m;
+            return BaseAmount + (TotalDeductions / effectiveRate);
+        }
+    }
+
+    /// <summary>
+    /// Total outstanding amount across reference rows per ERPNext PR #69626 (<c>total_outstanding_amount</c>).
+    /// </summary>
+    public decimal TotalOutstandingAmount => Math.Round(References.Sum(r => r.OutstandingAmount), 2);
+
+    /// <summary>
+    /// Total amount allocated across reference lines (rounded per ERPNext PR #52997).
+    /// </summary>
+    public decimal TotalAllocatedAmount => Math.Round(Math.Abs(References.Sum(r => r.AllocatedAmount)), 2);
+
+    /// <summary>
+    /// Removes zero-allocated reference rows from <see cref="References"/> per ERPNext PR #69626
+    /// (<c>remove_unallocated_references</c>) and returns the number of removed rows.
+    /// </summary>
+    public int RemoveUnallocatedReferences()
+    {
+        var toRemove = References.Where(r => r.AllocatedAmount == 0m).ToList();
+        foreach (var row in toRemove)
+        {
+            References.Remove(row);
+        }
+
+        return toRemove.Count;
+    }
+
+    /// <summary>
+    /// Amount not allocated to any invoice/order. 
+    /// UnallocatedAmount = PaidAmount - sum(References.AllocatedAmount) - SignedIncludedTaxes.
+    /// Positive value means excess payment (advance/on-account).
+    /// Per gotcha #437: exchange gain/loss deductions excluded.
+    /// Per PR #52188: rounded to 2 decimal places.
+    /// Per PR #70338: deducts included-in-paid-amount taxes from the party share.
+    /// </summary>
+    public decimal UnallocatedAmount
+    {
+        get
+        {
+            var allocated = References.Sum(r => r.AllocatedAmount);
+            if (allocated == 0 && AgainstInvoiceId.HasValue)
+                allocated = PaidAmount; // Legacy single-invoice: fully allocated
+            return Math.Round(Math.Max(0, PaidAmount - allocated - SignedIncludedTaxes), 2);
+        }
+    }
+
+    public DocumentStatus Status { get; private set; } = DocumentStatus.Draft;
+
+    // IAccountableDocument
+    string IAccountableDocument.DocumentType => "PaymentEntry";
+    decimal IAccountableDocument.NetTotal => PaidAmount;
+    decimal IAccountableDocument.GrandTotal => PaidAmount + TotalTaxes - TotalIncludedTaxes;
+    decimal IAccountableDocument.TaxAmount => TotalTaxes;
+    Guid? IAccountableDocument.CustomerId => PartyType == "Customer" ? PartyId : null;
+    Guid? IAccountableDocument.SupplierId => PartyType == "Supplier" ? PartyId : null;
+
+    protected PaymentEntry() { }
+
+    public PaymentEntry(
+        Guid id, Guid companyId, PaymentType paymentType, DateTime postingDate,
+        decimal paidAmount, Guid paidFromAccountId, Guid paidToAccountId, Guid? tenantId = null)
+        : base(id)
+    {
+        CompanyId = Check.NotDefaultOrNull<Guid>(companyId, nameof(companyId));
+        PaymentType = paymentType;
+        PostingDate = postingDate;
+        PaidAmount = paidAmount;
+        PaidFromAccountId = Check.NotDefaultOrNull<Guid>(paidFromAccountId, nameof(paidFromAccountId));
+        PaidToAccountId = Check.NotDefaultOrNull<Guid>(paidToAccountId, nameof(paidToAccountId));
+        TenantId = tenantId;
+        ValidateInternalTransferAccounts();
+    }
+
+    public void Submit()
+    {
+        if (Status != DocumentStatus.Draft)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.InvalidStatusTransition);
+
+        if (ReceivedAmount == 0)
+        {
+            SetAmounts();
+        }
+        else
+        {
+            // Per ERPNext PR #70338: recompute taxes (including included_in_paid_amount) on submit
+            // even when ReceivedAmount is already populated so unallocated/GL amounts update in one pass.
+            RecalculateTaxes();
+        }
+
+        RemoveUnallocatedReferences();
+        ValidateMandatoryAmounts();
+        ValidateInternalTransferAccounts();
+        ValidatePaymentTypeWithOutstanding();
+
+        Status = DocumentStatus.Submitted;
+        AddLocalEvent(new PaymentEntrySubmittedEvent(this));
+    }
+
+    /// <summary>
+    /// Validates mandatory amounts and exchange rates per ERPNext PR #61273.
+    /// Rejects non-positive paid amount, received amount, and exchange rates.
+    /// </summary>
+    public void ValidateMandatoryAmounts()
+    {
+        if (PaidAmount <= 0)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.AmountMustBePositive)
+                .WithData("field", nameof(PaidAmount));
+
+        if (ReceivedAmount <= 0)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.AmountMustBePositive)
+                .WithData("field", nameof(ReceivedAmount));
+
+        if (SourceExchangeRate <= 0)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.AmountMustBePositive)
+                .WithData("field", nameof(SourceExchangeRate));
+
+        if (TargetExchangeRate <= 0)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.AmountMustBePositive)
+                .WithData("field", nameof(TargetExchangeRate));
+    }
+
+    /// <summary>
+    /// Validates that Paid From and Paid To accounts are different for an Internal Transfer (ERPNext PR #58529).
+    /// </summary>
+    public void ValidateInternalTransferAccounts()
+    {
+        if (PaymentType == PaymentType.InternalTransfer &&
+            PaidFromAccountId != Guid.Empty &&
+            PaidToAccountId != Guid.Empty &&
+            PaidFromAccountId == PaidToAccountId)
+        {
+            throw new BusinessException(DaemonNexusDomainErrorCodes.SameAccountInternalTransfer);
+        }
+    }
+
+    /// <summary>
+    /// Validates that Receive payments against Customer and Pay payments against Payable party types
+    /// (Supplier, Employee) do not have a net negative total allocated amount
+    /// (gotcha #197, ERPNext PR #70340).
+    /// </summary>
+    public void ValidatePaymentTypeWithOutstanding()
+    {
+        if (References.Count == 0)
+        {
+            return;
+        }
+
+        var totalAllocated = References.Sum(r => r.AllocatedAmount);
+        if (totalAllocated >= 0m)
+        {
+            return;
+        }
+
+        if (PaymentType == PaymentType.Receive && string.Equals(PartyType, "Customer", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new BusinessException(DaemonNexusDomainErrorCodes.ValidationFailed)
+                .WithData("title", "Incorrect Payment Type")
+                .WithData("detail", "Cannot receive payment from Customer with negative total allocated amount.");
+        }
+
+        // Per ERPNext PR #70340: for Payable party types (Supplier, Employee), net negative references
+        // mean the party owes the company, so money must be received rather than paid.
+        if (PaymentType == PaymentType.Pay && IsPayablePartyType(PartyType))
+        {
+            throw new BusinessException(DaemonNexusDomainErrorCodes.ValidationFailed)
+                .WithData("title", "Incorrect Payment Type")
+                .WithData("detail", $"Cannot pay {PartyType} against a net negative outstanding. Receive the balance against the negative documents on their own.");
+        }
+    }
+
+    /// <summary>
+    /// Returns true for party types whose ledger account type is Payable (Supplier, Employee).
+    /// </summary>
+    public static bool IsPayablePartyType(string? partyType) =>
+        string.Equals(partyType, "Supplier", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(partyType, "Employee", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Adds a tax row to this payment entry. Only allowed in Draft status.
+    /// Per DO-NOT: "PE tax account currency MUST equal company currency"
+    /// </summary>
+    public void AddTax(PaymentEntryTax tax)
+    {
+        if (Status != DocumentStatus.Draft)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.InvalidStatusTransition);
+        Taxes.Add(tax);
+    }
+
+    /// <summary>
+    /// Calculates all tax amounts based on current PaidAmount and ExchangeRate.
+    /// Called before posting to ensure tax amounts are current.
+    /// </summary>
+    public void RecalculateTaxes()
+    {
+        var rate = EffectiveSourceExchangeRate;
+        foreach (var tax in Taxes)
+        {
+            tax.Calculate(PaidAmount, rate);
+        }
+    }
+
+    /// <summary>
+    /// Per ERPNext payment_entry.py `set_amounts()`: computes received amount based on exchange rates.
+    /// Must be called after PaidAmount, ExchangeRate, SourceExchangeRate, TargetExchangeRate are set.
+    /// Algorithm:
+    ///   - Same-currency (source=target=company): received = paid (no conversion)
+    ///   - Receive type: received = paid (what we got), base_paid = paid × source_rate, base_received = received × target_rate
+    ///   - Pay type: paid = what goes out, received = paid / source × target (cross-rate)
+    /// Per ERPNext: `received_amount = paid_amount / source_exchange_rate * target_exchange_rate` for cross-currency
+    /// </summary>
+    public void SetAmounts()
+    {
+        // Per ERPNext: same currency → received = paid, rates all = ExchangeRate
+        if (SourceExchangeRate == TargetExchangeRate || TargetExchangeRate == 0)
+        {
+            ReceivedAmount = PaidAmount;
+            TargetExchangeRate = ExchangeRate;
+        }
+        else
+        {
+            // Cross-currency: per ERPNext set_amounts 6-step chain
+            // received_amount = paid_amount / source_exchange_rate * target_exchange_rate
+            ReceivedAmount = SourceExchangeRate > 0
+                ? Math.Round(PaidAmount / SourceExchangeRate * TargetExchangeRate, 2)
+                : PaidAmount;
+        }
+
+        // Recalculate taxes with current amounts
+        RecalculateTaxes();
+    }
+
+    public void Post()
+    {
+        if (Status != DocumentStatus.Submitted)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.InvalidStatusTransition);
+
+        if (ReceivedAmount == 0)
+        {
+            SetAmounts();
+        }
+
+        ValidateMandatoryAmounts();
+
+        // Per DO-NOT: "Allow duplicate (doctype, name, payment_term, payment_request) in Payment Entry references"
+        if (References.Count > 1)
+        {
+            var duplicateKeys = References
+                .GroupBy(r => new { r.ReferenceType, r.ReferenceId })
+                .Where(g => g.Count() > 1)
+                .ToList();
+            if (duplicateKeys.Any())
+            {
+                var first = duplicateKeys.First().Key;
+                throw new BusinessException(DaemonNexusDomainErrorCodes.DuplicatePaymentReference)
+                    .WithData("referenceType", first.ReferenceType)
+                    .WithData("referenceId", first.ReferenceId);
+            }
+        }
+
+        Status = DocumentStatus.Posted;
+        AddLocalEvent(new PaymentEntryPostedEvent(this));
+    }
+
+    public void Cancel()
+    {
+        if (Status != DocumentStatus.Posted)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.InvalidStatusTransition);
+        Status = DocumentStatus.Cancelled;
+        AddLocalEvent(new PaymentEntryCancelledEvent(this));
+    }
+
+    /// <summary>
+    /// Sets or clears the bank clearance date. Pass null to un-clear (reversible).
+    /// Per ERPNext bank_clearance.py / PR #61267 (commit 96be98d7d6):
+    /// clearance_date must not be earlier than PostingDate, nor earlier than ReferenceDate (cheque_date).
+    /// </summary>
+    public void SetClearanceDate(DateTime? clearanceDate)
+    {
+        if (clearanceDate.HasValue && clearanceDate.Value.Date < PostingDate.Date)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.ClearanceDateBeforePostingDate)
+                .WithData("clearanceDate", clearanceDate.Value)
+                .WithData("postingDate", PostingDate);
+
+        if (clearanceDate.HasValue && ReferenceDate.HasValue && clearanceDate.Value.Date < ReferenceDate.Value.Date)
+            throw new BusinessException(DaemonNexusDomainErrorCodes.ClearanceDateBeforeChequeDate)
+                .WithData("clearanceDate", clearanceDate.Value)
+                .WithData("referenceDate", ReferenceDate.Value);
+
+        ClearanceDate = clearanceDate;
+    }
+}
+
+// Domain Events
+public record PaymentEntrySubmittedEvent(PaymentEntry PaymentEntry);
+public record PaymentEntryPostedEvent(PaymentEntry PaymentEntry);
+public record PaymentEntryCancelledEvent(PaymentEntry PaymentEntry);

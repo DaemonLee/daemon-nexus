@@ -23,13 +23,13 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
     <app-breadcrumb />
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">{{ 'MyERP::NewSubcontractingInwardOrder' | abpLocalization }}</h5>
+        <h5 class="mb-0">{{ 'DaemonNexus::NewSubcontractingInwardOrder' | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Supplier' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Supplier' | abpLocalization }} *</label>
               <select class="form-select" formControlName="supplierId">
                 <option value="">{{ '::SelectSupplier' | abpLocalization }}</option>
                 @for (s of suppliers(); track s.id) {
@@ -41,21 +41,21 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
               }
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::OrderDate' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::OrderDate' | abpLocalization }} *</label>
               <input type="date" class="form-control" formControlName="orderDate" />
               @if (form.get('orderDate')?.invalid && form.get('orderDate')?.touched) {
                 <div class="text-danger small mt-1">{{ '::RequiredField' | abpLocalization }}</div>
               }
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Currency' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Currency' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="currencyCode" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::SalesOrder' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::SalesOrder' | abpLocalization }}</label>
               <div class="input-group">
                 <select class="form-select" formControlName="salesOrderId">
                   <option value="">{{ '::SelectSalesOrder' | abpLocalization }}</option>
@@ -70,9 +70,9 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
               </div>
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::SubcontractingOrder' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::SubcontractingOrder' | abpLocalization }}</label>
               <select class="form-select" formControlName="subcontractingOrderId">
-                <option value="">-- {{ 'MyERP::SubcontractingOrder' | abpLocalization }} --</option>
+                <option value="">-- {{ 'DaemonNexus::SubcontractingOrder' | abpLocalization }} --</option>
                 @for (sco of subcontractingOrders(); track sco.id) {
                   <option [value]="sco.id">{{ sco.orderNumber }}{{ sco.supplierName ? (' — ' + sco.supplierName) : '' }}</option>
                 }
@@ -81,7 +81,7 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
           </div>
 
           <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-            <h6 class="mb-0">{{ 'MyERP::Items' | abpLocalization }}</h6>
+            <h6 class="mb-0">{{ 'DaemonNexus::Items' | abpLocalization }}</h6>
             <button type="button" class="btn btn-outline-primary btn-sm" (click)="addItem()">
               <i class="fa fa-plus me-1"></i> {{ '::AddRow' | abpLocalization }}
             </button>

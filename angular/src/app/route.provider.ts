@@ -20,7 +20,7 @@ function configureRoutes() {
         iconClass: 'fas fa-building',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Companies',
+        requiredPolicy: 'DaemonNexus.Companies',
       },
       {
         path: '/customers',
@@ -28,7 +28,7 @@ function configureRoutes() {
         iconClass: 'fas fa-users',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Customers',
+        requiredPolicy: 'DaemonNexus.Customers',
       },
       {
         path: '/sales',
@@ -44,7 +44,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-lines',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Quotations',
+        requiredPolicy: 'DaemonNexus.Quotations',
       },
       {
         path: '/sales/orders',
@@ -53,7 +53,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/tracking-board',
@@ -62,7 +62,7 @@ function configureRoutes() {
         iconClass: 'fas fa-columns',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/invoices',
@@ -71,7 +71,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-invoice-dollar',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/delivery-notes',
@@ -80,7 +80,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-fast',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.DeliveryNotes',
+        requiredPolicy: 'DaemonNexus.DeliveryNotes',
       },
       {
         path: '/sales/pos',
@@ -89,7 +89,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cash-register',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices.Create',
+        requiredPolicy: 'DaemonNexus.SalesInvoices.Create',
       },
       {
         path: '/sales/pos-closing',
@@ -98,7 +98,7 @@ function configureRoutes() {
         iconClass: 'fas fa-register',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/pos-opening',
@@ -107,7 +107,7 @@ function configureRoutes() {
         iconClass: 'fas fa-door-open',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/product-bundles',
@@ -116,7 +116,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cubes',
         order: 13,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/sales/loyalty-programs',
@@ -125,7 +125,7 @@ function configureRoutes() {
         iconClass: 'fas fa-gift',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.LoyaltyPrograms',
+        requiredPolicy: 'DaemonNexus.LoyaltyPrograms',
       },
       {
         path: '/sales/coupon-codes',
@@ -134,7 +134,7 @@ function configureRoutes() {
         iconClass: 'fas fa-ticket',
         order: 13,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/party-specific-items',
@@ -143,7 +143,7 @@ function configureRoutes() {
         iconClass: 'fas fa-filter',
         order: 14,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PartySpecificItems',
+        requiredPolicy: 'DaemonNexus.PartySpecificItems',
       },
       {
         path: '/sales/packing-slips',
@@ -152,7 +152,7 @@ function configureRoutes() {
         iconClass: 'fas fa-box',
         order: 14,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.DeliveryNotes',
+        requiredPolicy: 'DaemonNexus.DeliveryNotes',
       },
       {
         path: '/sales/shipping-rules',
@@ -161,7 +161,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-fast',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ShippingRules',
+        requiredPolicy: 'DaemonNexus.ShippingRules',
       },
       {
         path: '/sales/shipments',
@@ -170,7 +170,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck',
         order: 16,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/sales-persons',
@@ -179,7 +179,7 @@ function configureRoutes() {
         iconClass: 'fas fa-user-tie',
         order: 14,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesPersons',
+        requiredPolicy: 'DaemonNexus.SalesPersons',
       },
       {
         path: '/sales/sales-partners',
@@ -188,7 +188,7 @@ function configureRoutes() {
         iconClass: 'fas fa-handshake',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesPartners',
+        requiredPolicy: 'DaemonNexus.SalesPartners',
       },
       {
         path: '/sales/sales-partner-types',
@@ -197,7 +197,7 @@ function configureRoutes() {
         iconClass: 'fas fa-tags',
         order: 16,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesPartnerTypes',
+        requiredPolicy: 'DaemonNexus.SalesPartnerTypes',
       },
       {
         path: '/maintenance/warranty-claims',
@@ -206,7 +206,7 @@ function configureRoutes() {
         iconClass: 'fas fa-shield-halved',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.WarrantyClaims',
+        requiredPolicy: 'DaemonNexus.WarrantyClaims',
       },
       {
         path: '/suppliers',
@@ -214,7 +214,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck',
         order: 5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Suppliers',
+        requiredPolicy: 'DaemonNexus.Suppliers',
       },
       {
         path: '/e-invoice',
@@ -230,7 +230,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-pie',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/e-invoice/logs',
@@ -239,7 +239,7 @@ function configureRoutes() {
         iconClass: 'fas fa-list-check',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/e-invoice/reports',
@@ -248,7 +248,7 @@ function configureRoutes() {
         iconClass: 'fas fa-table-list',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/purchasing',
@@ -264,7 +264,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/incoterms',
@@ -273,7 +273,7 @@ function configureRoutes() {
         iconClass: 'fas fa-ship',
         order: 90,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/invoices',
@@ -282,7 +282,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-invoice',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseInvoices',
+        requiredPolicy: 'DaemonNexus.PurchaseInvoices',
       },
       {
         path: '/purchasing/receipts',
@@ -291,7 +291,7 @@ function configureRoutes() {
         iconClass: 'fas fa-box-open',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseReceipts',
+        requiredPolicy: 'DaemonNexus.PurchaseReceipts',
       },
       {
         path: '/purchasing/dashboard',
@@ -300,7 +300,7 @@ function configureRoutes() {
         iconClass: 'fas fa-gauge-high',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/tracking-board',
@@ -309,7 +309,7 @@ function configureRoutes() {
         iconClass: 'fas fa-columns',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/material-requests',
@@ -318,7 +318,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.MaterialRequests',
+        requiredPolicy: 'DaemonNexus.MaterialRequests',
       },
       {
         path: '/purchasing/subcontracting',
@@ -327,7 +327,7 @@ function configureRoutes() {
         iconClass: 'fas fa-industry',
         order: 5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/subcontracting-inward',
@@ -336,7 +336,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-ramp-box',
         order: 6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/subcontracting-boms',
@@ -345,7 +345,7 @@ function configureRoutes() {
         iconClass: 'fas fa-diagram-project',
         order: 7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/scorecards',
@@ -354,7 +354,7 @@ function configureRoutes() {
         iconClass: 'fas fa-star-half-stroke',
         order: 7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SupplierScorecards',
+        requiredPolicy: 'DaemonNexus.SupplierScorecards',
       },
       {
         path: '/purchasing/scorecard-variables',
@@ -363,7 +363,7 @@ function configureRoutes() {
         iconClass: 'fas fa-code',
         order: 7.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SupplierScorecardVariables',
+        requiredPolicy: 'DaemonNexus.SupplierScorecardVariables',
       },
       {
         path: '/purchasing/reports/upcoming-payments',
@@ -372,7 +372,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calendar-days',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseInvoices',
+        requiredPolicy: 'DaemonNexus.PurchaseInvoices',
       },
       {
         path: '/purchasing/reports/supplier-payment-summary',
@@ -381,7 +381,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-pie',
         order: 16,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseInvoices',
+        requiredPolicy: 'DaemonNexus.PurchaseInvoices',
       },
       {
         path: '/purchasing/reports/delivery-performance',
@@ -390,7 +390,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-clock',
         order: 17,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/analytics',
@@ -399,7 +399,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-bar',
         order: 18,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseInvoices',
+        requiredPolicy: 'DaemonNexus.PurchaseInvoices',
       },
       {
         path: '/purchasing/reports/fulfillment',
@@ -408,7 +408,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-check',
         order: 19,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/subcontracted-item-to-be-received',
@@ -417,7 +417,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-packing',
         order: 20,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/subcontracted-raw-materials-to-be-transferred',
@@ -426,7 +426,7 @@ function configureRoutes() {
         iconClass: 'fas fa-dolly-flatbed',
         order: 20.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/subcontract-order-summary',
@@ -435,7 +435,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 20.7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/procurement-tracker',
@@ -444,7 +444,7 @@ function configureRoutes() {
         iconClass: 'fas fa-route',
         order: 21,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/purchase-order-analysis',
@@ -453,7 +453,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-bar',
         order: 22,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/item-wise-purchase-history',
@@ -462,7 +462,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-stacked',
         order: 23,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/purchase-order-trends',
@@ -471,7 +471,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-line',
         order: 24,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/supplier-quotation-comparison',
@@ -480,7 +480,7 @@ function configureRoutes() {
         iconClass: 'fas fa-code-compare',
         order: 25,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/requested-items-to-order-and-receive',
@@ -489,7 +489,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-packing',
         order: 26,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/reports/purchase-receipt-trends',
@@ -498,7 +498,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-packing',
         order: 27,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseReceipts',
+        requiredPolicy: 'DaemonNexus.PurchaseReceipts',
       },
       {
         path: '/purchasing/reports/received-items-to-be-billed',
@@ -507,7 +507,7 @@ function configureRoutes() {
         iconClass: 'fas fa-receipt',
         order: 27.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseReceipts',
+        requiredPolicy: 'DaemonNexus.PurchaseReceipts',
       },
       {
         path: '/purchasing/reports/billed-items-to-be-received',
@@ -516,7 +516,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-packing',
         order: 27.55,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseInvoices',
+        requiredPolicy: 'DaemonNexus.PurchaseInvoices',
       },
       {
         path: '/purchasing/reports/purchase-invoice-trends',
@@ -525,7 +525,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-line',
         order: 27.6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseInvoices',
+        requiredPolicy: 'DaemonNexus.PurchaseInvoices',
       },
       {
         path: '/purchasing/reports/supplier-ledger-summary',
@@ -534,7 +534,7 @@ function configureRoutes() {
         iconClass: 'fas fa-book-open',
         order: 27.65,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseInvoices',
+        requiredPolicy: 'DaemonNexus.PurchaseInvoices',
       },
       {
         path: '/purchasing/reports/material-requests-without-supplier-quotations',
@@ -543,7 +543,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-circle-question',
         order: 28,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.MaterialRequests',
+        requiredPolicy: 'DaemonNexus.MaterialRequests',
       },
       {
         path: '/accounting',
@@ -559,7 +559,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sitemap',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/journal-entries/new',
@@ -568,7 +568,7 @@ function configureRoutes() {
         iconClass: 'fas fa-book',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.JournalEntries.Create',
+        requiredPolicy: 'DaemonNexus.JournalEntries.Create',
       },
       {
         path: '/accounting/payments/new',
@@ -577,7 +577,7 @@ function configureRoutes() {
         iconClass: 'fas fa-money-bill-transfer',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries.Create',
+        requiredPolicy: 'DaemonNexus.PaymentEntries.Create',
       },
       {
         path: '/accounting/bank-guarantees',
@@ -586,7 +586,7 @@ function configureRoutes() {
         iconClass: 'fas fa-shield-halved',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.BankGuarantees',
+        requiredPolicy: 'DaemonNexus.BankGuarantees',
       },
       {
         path: '/accounting/reports/trial-balance',
@@ -595,7 +595,7 @@ function configureRoutes() {
         iconClass: 'fas fa-balance-scale',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/trial-balance-for-party',
@@ -604,7 +604,7 @@ function configureRoutes() {
         iconClass: 'fas fa-users',
         order: 10.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/profit-loss',
@@ -613,7 +613,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-line',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/pl-by-cost-center',
@@ -622,7 +622,7 @@ function configureRoutes() {
         iconClass: 'fas fa-diagram-project',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/monthly-profit-loss',
@@ -631,7 +631,7 @@ function configureRoutes() {
         iconClass: 'fas fa-table-columns',
         order: 13,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/gross-and-net-profit',
@@ -640,7 +640,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sack-dollar',
         order: 13.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/consolidated-financial-statement',
@@ -649,7 +649,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sitemap',
         order: 13.8,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/sales-partners-commission',
@@ -658,7 +658,7 @@ function configureRoutes() {
         iconClass: 'fas fa-handshake',
         order: 13.9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/balance-sheet',
@@ -667,7 +667,7 @@ function configureRoutes() {
         iconClass: 'fas fa-scale-balanced',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/financial-ratios',
@@ -676,7 +676,7 @@ function configureRoutes() {
         iconClass: 'fas fa-percent',
         order: 14,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/profitability-analysis',
@@ -685,7 +685,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-pie',
         order: 14.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/general-payment-ledger-comparison',
@@ -694,7 +694,7 @@ function configureRoutes() {
         iconClass: 'fas fa-code-compare',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/day-book',
@@ -703,7 +703,7 @@ function configureRoutes() {
         iconClass: 'fas fa-book-open',
         order: 15.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/voucher-wise-balance',
@@ -712,7 +712,7 @@ function configureRoutes() {
         iconClass: 'fas fa-balance-scale-right',
         order: 15.7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/payment-period-based-on-invoice-date',
@@ -721,7 +721,7 @@ function configureRoutes() {
         iconClass: 'fas fa-hourglass-half',
         order: 15.9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/dimension-wise-accounts-balance',
@@ -730,7 +730,7 @@ function configureRoutes() {
         iconClass: 'fas fa-table-columns',
         order: 15.95,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/deferred-revenue-and-expense',
@@ -739,7 +739,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calendar-check',
         order: 15.97,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/invalid-ledger-entries',
@@ -748,7 +748,7 @@ function configureRoutes() {
         iconClass: 'fas fa-triangle-exclamation',
         order: 15.98,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/bank-reconciliation',
@@ -757,7 +757,7 @@ function configureRoutes() {
         iconClass: 'fas fa-building-columns',
         order: 20,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries',
+        requiredPolicy: 'DaemonNexus.PaymentEntries',
       },
       {
         path: '/accounting/bank-reconciliation-statement',
@@ -766,7 +766,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-lines',
         order: 21,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries',
+        requiredPolicy: 'DaemonNexus.PaymentEntries',
       },
       {
         path: '/accounting/bank-clearance',
@@ -775,7 +775,7 @@ function configureRoutes() {
         iconClass: 'fas fa-money-check-dollar',
         order: 22,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries',
+        requiredPolicy: 'DaemonNexus.PaymentEntries',
       },
       {
         path: '/accounting/reports/cheques-and-deposits-incorrectly-cleared',
@@ -784,7 +784,7 @@ function configureRoutes() {
         iconClass: 'fas fa-triangle-exclamation',
         order: 22.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries',
+        requiredPolicy: 'DaemonNexus.PaymentEntries',
       },
       {
         path: '/accounting/reports/bank-clearance-summary',
@@ -793,7 +793,7 @@ function configureRoutes() {
         iconClass: 'fas fa-list-check',
         order: 22.7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries',
+        requiredPolicy: 'DaemonNexus.PaymentEntries',
       },
       {
         path: '/accounting/payment-reconciliation',
@@ -802,7 +802,7 @@ function configureRoutes() {
         iconClass: 'fas fa-handshake',
         order: 21,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries',
+        requiredPolicy: 'DaemonNexus.PaymentEntries',
       },
       {
         path: '/accounting/budgets',
@@ -811,7 +811,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calculator',
         order: 21,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Budgets',
+        requiredPolicy: 'DaemonNexus.Budgets',
       },
       {
         path: '/accounting/monthly-distributions',
@@ -820,7 +820,7 @@ function configureRoutes() {
         iconClass: 'fas fa-bar-chart',
         order: 21,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Budgets',
+        requiredPolicy: 'DaemonNexus.Budgets',
       },
       {
         path: '/accounting/shareholders',
@@ -829,7 +829,7 @@ function configureRoutes() {
         iconClass: 'fas fa-users',
         order: 22,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ShareManagement',
+        requiredPolicy: 'DaemonNexus.ShareManagement',
       },
       {
         path: '/accounting/share-transfers',
@@ -838,7 +838,7 @@ function configureRoutes() {
         iconClass: 'fas fa-right-left',
         order: 23,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ShareManagement',
+        requiredPolicy: 'DaemonNexus.ShareManagement',
       },
       {
         path: '/accounting/reports/share-balance',
@@ -847,7 +847,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-pie',
         order: 23.1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ShareManagement',
+        requiredPolicy: 'DaemonNexus.ShareManagement',
       },
       {
         path: '/accounting/reports/share-ledger',
@@ -856,7 +856,7 @@ function configureRoutes() {
         iconClass: 'fas fa-book',
         order: 23.2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ShareManagement',
+        requiredPolicy: 'DaemonNexus.ShareManagement',
       },
       {
         path: '/inventory',
@@ -872,7 +872,7 @@ function configureRoutes() {
         iconClass: 'fas fa-box',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/item-lead-times',
@@ -881,7 +881,7 @@ function configureRoutes() {
         iconClass: 'fas fa-stopwatch',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ItemLeadTimes',
+        requiredPolicy: 'DaemonNexus.ItemLeadTimes',
       },
       {
         path: '/inventory/brands',
@@ -890,7 +890,7 @@ function configureRoutes() {
         iconClass: 'fas fa-certificate',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/uom-categories',
@@ -899,7 +899,7 @@ function configureRoutes() {
         iconClass: 'fas fa-ruler',
         order: 90,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/warehouses',
@@ -908,7 +908,7 @@ function configureRoutes() {
         iconClass: 'fas fa-building-columns',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Warehouses',
+        requiredPolicy: 'DaemonNexus.Warehouses',
       },
       {
         path: '/inventory/stock-entries',
@@ -917,7 +917,7 @@ function configureRoutes() {
         iconClass: 'fas fa-right-left',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-ledger',
@@ -926,7 +926,7 @@ function configureRoutes() {
         iconClass: 'fas fa-scroll',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/reports/stock-balance',
@@ -935,7 +935,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cubes',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/quality-inspections',
@@ -944,7 +944,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-check',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityInspections',
+        requiredPolicy: 'DaemonNexus.QualityInspections',
       },
       {
         path: '/inventory/quality-goals',
@@ -953,7 +953,7 @@ function configureRoutes() {
         iconClass: 'fas fa-bullseye',
         order: 5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityGoals',
+        requiredPolicy: 'DaemonNexus.QualityGoals',
       },
       {
         path: '/inventory/quality-reviews',
@@ -962,7 +962,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityReviews',
+        requiredPolicy: 'DaemonNexus.QualityReviews',
       },
       {
         path: '/inventory/quality-procedures',
@@ -971,7 +971,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sitemap',
         order: 7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityProcedures',
+        requiredPolicy: 'DaemonNexus.QualityProcedures',
       },
       {
         path: '/inventory/quality-actions',
@@ -980,7 +980,7 @@ function configureRoutes() {
         iconClass: 'fas fa-tasks',
         order: 8,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityActions',
+        requiredPolicy: 'DaemonNexus.QualityActions',
       },
       {
         path: '/inventory/non-conformances',
@@ -989,7 +989,7 @@ function configureRoutes() {
         iconClass: 'fas fa-triangle-exclamation',
         order: 9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.NonConformances',
+        requiredPolicy: 'DaemonNexus.NonConformances',
       },
       {
         path: '/inventory/quality-meetings',
@@ -998,7 +998,7 @@ function configureRoutes() {
         iconClass: 'fas fa-people-group',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityMeetings',
+        requiredPolicy: 'DaemonNexus.QualityMeetings',
       },
       {
         path: '/inventory/quality-inspection-templates',
@@ -1007,7 +1007,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityInspections',
+        requiredPolicy: 'DaemonNexus.QualityInspections',
       },
       {
         path: '/inventory/quality-inspection-parameter-groups',
@@ -1016,7 +1016,7 @@ function configureRoutes() {
         iconClass: 'fas fa-layer-group',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityInspectionParameterGroups',
+        requiredPolicy: 'DaemonNexus.QualityInspectionParameterGroups',
       },
       {
         path: '/inventory/quality-feedback',
@@ -1025,7 +1025,7 @@ function configureRoutes() {
         iconClass: 'fas fa-comment-dots',
         order: 13,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityFeedbacks',
+        requiredPolicy: 'DaemonNexus.QualityFeedbacks',
       },
       {
         path: '/inventory/stock-reconciliations',
@@ -1034,7 +1034,7 @@ function configureRoutes() {
         iconClass: 'fas fa-scale-balanced',
         order: 5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockReconciliations',
+        requiredPolicy: 'DaemonNexus.StockReconciliations',
       },
       {
         path: '/inventory/landed-costs',
@@ -1043,7 +1043,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-ramp-box',
         order: 6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.LandedCostVouchers',
+        requiredPolicy: 'DaemonNexus.LandedCostVouchers',
       },
       {
         path: '/inventory/stock-reservations',
@@ -1052,7 +1052,7 @@ function configureRoutes() {
         iconClass: 'fas fa-lock',
         order: 7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/pick-lists',
@@ -1061,7 +1061,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 8,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/transit-transfers',
@@ -1070,7 +1070,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-moving',
         order: 9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/standard-costs',
@@ -1079,7 +1079,7 @@ function configureRoutes() {
         iconClass: 'fas fa-tag',
         order: 9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/item-prices',
@@ -1088,7 +1088,7 @@ function configureRoutes() {
         iconClass: 'fas fa-tags',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/customs-tariff-numbers',
@@ -1097,7 +1097,7 @@ function configureRoutes() {
         iconClass: 'fas fa-tag',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.CustomsTariffNumbers',
+        requiredPolicy: 'DaemonNexus.CustomsTariffNumbers',
       },
       {
         path: '/inventory/manufacturers',
@@ -1106,7 +1106,7 @@ function configureRoutes() {
         iconClass: 'fas fa-industry',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturers',
+        requiredPolicy: 'DaemonNexus.Manufacturers',
       },
       {
         path: '/inventory/item-manufacturers',
@@ -1115,7 +1115,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cogs',
         order: 11.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ItemManufacturers',
+        requiredPolicy: 'DaemonNexus.ItemManufacturers',
       },
       {
         path: '/inventory/serial-and-batch-bundles',
@@ -1124,7 +1124,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes',
         order: 11.6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/item-alternatives',
@@ -1133,7 +1133,7 @@ function configureRoutes() {
         iconClass: 'fas fa-shuffle',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ItemAlternatives',
+        requiredPolicy: 'DaemonNexus.ItemAlternatives',
       },
       {
         path: '/inventory/delivery-trips',
@@ -1142,7 +1142,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-fast',
         order: 13,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.DeliveryTrips',
+        requiredPolicy: 'DaemonNexus.DeliveryTrips',
       },
       {
         path: '/inventory/shipment-parcel-templates',
@@ -1151,7 +1151,7 @@ function configureRoutes() {
         iconClass: 'fas fa-box-open',
         order: 14,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ShipmentParcelTemplates',
+        requiredPolicy: 'DaemonNexus.ShipmentParcelTemplates',
       },
       {
         path: '/inventory/repost-valuation',
@@ -1160,7 +1160,7 @@ function configureRoutes() {
         iconClass: 'fas fa-rotate',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/stock-closing',
@@ -1169,7 +1169,7 @@ function configureRoutes() {
         iconClass: 'fas fa-box-archive',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/stock-reorder',
@@ -1178,7 +1178,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cart-arrow-down',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/aging',
@@ -1187,7 +1187,7 @@ function configureRoutes() {
         iconClass: 'fas fa-hourglass-half',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/turnover',
@@ -1196,7 +1196,7 @@ function configureRoutes() {
         iconClass: 'fas fa-rotate',
         order: 13,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/reorder-suggestions',
@@ -1205,7 +1205,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-line',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/reports/batch-traceability',
@@ -1214,7 +1214,7 @@ function configureRoutes() {
         iconClass: 'fas fa-route',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/reports/stock-movement',
@@ -1223,7 +1223,7 @@ function configureRoutes() {
         iconClass: 'fas fa-exchange-alt',
         order: 14,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-gl-comparison',
@@ -1232,7 +1232,7 @@ function configureRoutes() {
         iconClass: 'fas fa-not-equal',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/reorder-point',
@@ -1241,7 +1241,7 @@ function configureRoutes() {
         iconClass: 'fas fa-bell-exclamation',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/batch-wise-balance',
@@ -1250,7 +1250,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-stacked',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/quality-inspection-summary',
@@ -1259,7 +1259,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-check',
         order: 16,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityInspections',
+        requiredPolicy: 'DaemonNexus.QualityInspections',
       },
       {
         path: '/inventory/reports/item-shortage',
@@ -1268,7 +1268,7 @@ function configureRoutes() {
         iconClass: 'fas fa-triangle-exclamation',
         order: 17,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/reports/item-where-used',
@@ -1277,7 +1277,7 @@ function configureRoutes() {
         iconClass: 'fas fa-diagram-project',
         order: 18,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/reports/batch-item-expiry-status',
@@ -1286,7 +1286,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calendar-xmark',
         order: 19,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/item-wise-consumption',
@@ -1295,7 +1295,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-pie',
         order: 20,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/cogs-by-item-group',
@@ -1304,7 +1304,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sitemap',
         order: 21,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/requested-items-to-transfer',
@@ -1313,7 +1313,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-moving',
         order: 22,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/itemwise-recommended-reorder-level',
@@ -1322,7 +1322,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calculator',
         order: 23,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/reports/warehouse-wise-stock-balance',
@@ -1331,7 +1331,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sitemap',
         order: 24,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Warehouses',
+        requiredPolicy: 'DaemonNexus.Warehouses',
       },
       {
         path: '/inventory/reports/product-bundle-balance',
@@ -1340,7 +1340,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-packing',
         order: 25,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockBalance',
+        requiredPolicy: 'DaemonNexus.StockBalance',
       },
       {
         path: '/inventory/reports/quick-stock-balance',
@@ -1349,7 +1349,7 @@ function configureRoutes() {
         iconClass: 'fas fa-bolt',
         order: 25.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/reports/items-to-be-requested',
@@ -1358,7 +1358,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 26,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.MaterialRequests',
+        requiredPolicy: 'DaemonNexus.MaterialRequests',
       },
       {
         path: '/inventory/reports/stock-analytics',
@@ -1367,7 +1367,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-line',
         order: 27,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/delayed-item-report',
@@ -1376,7 +1376,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clock',
         order: 28,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/total-stock-summary',
@@ -1385,7 +1385,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-stacked',
         order: 29,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-valuation-summary',
@@ -1394,7 +1394,7 @@ function configureRoutes() {
         iconClass: 'fas fa-coins',
         order: 29.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/warehouse-wise-item-balance-age-and-value',
@@ -1403,7 +1403,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cubes',
         order: 30,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/item-price-stock',
@@ -1412,7 +1412,7 @@ function configureRoutes() {
         iconClass: 'fas fa-tags',
         order: 31,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/available-batch',
@@ -1421,7 +1421,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-stacked',
         order: 32,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/batch-wise-balance',
@@ -1430,7 +1430,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cubes-stacked',
         order: 33,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/reserved-stock',
@@ -1439,7 +1439,7 @@ function configureRoutes() {
         iconClass: 'fas fa-lock',
         order: 34,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/item-variant-details',
@@ -1448,7 +1448,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cubes',
         order: 35,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/reports/negative-batch',
@@ -1457,7 +1457,7 @@ function configureRoutes() {
         iconClass: 'fas fa-exclamation-triangle',
         order: 36,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/batch-split-tree',
@@ -1466,7 +1466,7 @@ function configureRoutes() {
         iconClass: 'fas fa-code-branch',
         order: 37,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/serial-no-ledger',
@@ -1475,7 +1475,7 @@ function configureRoutes() {
         iconClass: 'fas fa-barcode',
         order: 38,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-qty-vs-serial-no-count',
@@ -1484,7 +1484,7 @@ function configureRoutes() {
         iconClass: 'fas fa-balance-scale',
         order: 39,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-qty-vs-batch-qty',
@@ -1493,7 +1493,7 @@ function configureRoutes() {
         iconClass: 'fas fa-layer-group',
         order: 39.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-projected-qty',
@@ -1502,7 +1502,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-line',
         order: 40,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-ledger-invariant-check',
@@ -1511,7 +1511,7 @@ function configureRoutes() {
         iconClass: 'fas fa-stethoscope',
         order: 41,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/incorrect-balance-qty-after-transaction',
@@ -1520,7 +1520,7 @@ function configureRoutes() {
         iconClass: 'fas fa-scale-unbalanced',
         order: 41.1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/incorrect-stock-value-report',
@@ -1529,7 +1529,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-circle-exclamation',
         order: 41.2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/incorrect-serial-no-valuation',
@@ -1538,7 +1538,7 @@ function configureRoutes() {
         iconClass: 'fas fa-barcode',
         order: 41.3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/incorrect-serial-and-batch-bundle',
@@ -1547,7 +1547,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-stacked',
         order: 41.4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/fifo-queue-vs-qty-comparison',
@@ -1556,7 +1556,7 @@ function configureRoutes() {
         iconClass: 'fas fa-layer-group',
         order: 41.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-valuation-comparison',
@@ -1565,7 +1565,7 @@ function configureRoutes() {
         iconClass: 'fas fa-scale-unbalanced',
         order: 41.6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/available-serial-no',
@@ -1574,7 +1574,7 @@ function configureRoutes() {
         iconClass: 'fas fa-barcode',
         order: 42,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/serial-no-warranty-expiry',
@@ -1583,7 +1583,7 @@ function configureRoutes() {
         iconClass: 'fas fa-shield-alt',
         order: 43,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/stock-ledger-entries-of-cancelled-vouchers',
@@ -1592,7 +1592,7 @@ function configureRoutes() {
         iconClass: 'fas fa-exclamation-triangle',
         order: 44,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/serial-and-batch-summary',
@@ -1601,7 +1601,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-stacked',
         order: 45,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/serial-no-and-batch-traceability',
@@ -1610,7 +1610,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sitemap',
         order: 46,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/landed-cost-report',
@@ -1619,7 +1619,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-invoice-dollar',
         order: 47,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.LandedCostVouchers',
+        requiredPolicy: 'DaemonNexus.LandedCostVouchers',
       },
       {
         path: '/inventory/reports/serial-and-batch-wise-stock-balance',
@@ -1628,7 +1628,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-stacked',
         order: 48,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/reports/batch-wise-balance-history',
@@ -1637,7 +1637,7 @@ function configureRoutes() {
         iconClass: 'fas fa-history',
         order: 49,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.StockEntries',
+        requiredPolicy: 'DaemonNexus.StockEntries',
       },
       {
         path: '/inventory/item-attributes',
@@ -1646,7 +1646,7 @@ function configureRoutes() {
         iconClass: 'fas fa-palette',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/qi-templates',
@@ -1655,7 +1655,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-check',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.QualityInspections',
+        requiredPolicy: 'DaemonNexus.QualityInspections',
       },
       {
         path: '/workflow',
@@ -1679,7 +1679,7 @@ function configureRoutes() {
         iconClass: 'fas fa-gears',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ApprovalWorkflows',
+        requiredPolicy: 'DaemonNexus.ApprovalWorkflows',
       },
       {
         path: '/import-export',
@@ -1687,7 +1687,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-import',
         order: 50,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ImportExport',
+        requiredPolicy: 'DaemonNexus.ImportExport',
       },
       {
         path: '/automation',
@@ -1695,7 +1695,7 @@ function configureRoutes() {
         iconClass: 'fas fa-robot',
         order: 45,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AutomationRules',
+        requiredPolicy: 'DaemonNexus.AutomationRules',
       },
       {
         path: '/hr',
@@ -1711,7 +1711,7 @@ function configureRoutes() {
         iconClass: 'fas fa-user-tie',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/designations',
@@ -1720,7 +1720,7 @@ function configureRoutes() {
         iconClass: 'fas fa-id-badge',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/departments',
@@ -1729,7 +1729,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sitemap',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/employee-groups',
@@ -1738,7 +1738,7 @@ function configureRoutes() {
         iconClass: 'fas fa-users-rectangle',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EmployeeGroups',
+        requiredPolicy: 'DaemonNexus.EmployeeGroups',
       },
       {
         path: '/hr/payroll',
@@ -1747,7 +1747,7 @@ function configureRoutes() {
         iconClass: 'fas fa-money-check-alt',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Payroll',
+        requiredPolicy: 'DaemonNexus.Payroll',
       },
       {
         path: '/tax/categories',
@@ -1755,7 +1755,7 @@ function configureRoutes() {
         iconClass: 'fas fa-percent',
         order: 55,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/tax/summary',
@@ -1763,7 +1763,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-invoice-dollar',
         order: 56,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/tax/sst02-filing',
@@ -1771,7 +1771,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-circle-check',
         order: 57,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/tax/templates',
@@ -1779,7 +1779,7 @@ function configureRoutes() {
         iconClass: 'fas fa-receipt',
         order: 58,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxTemplates',
+        requiredPolicy: 'DaemonNexus.TaxTemplates',
       },
       {
         path: '/tax/item-tax-templates',
@@ -1787,7 +1787,7 @@ function configureRoutes() {
         iconClass: 'fas fa-tags',
         order: 59,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/tax/tax-withholding-groups',
@@ -1795,7 +1795,7 @@ function configureRoutes() {
         iconClass: 'fas fa-users-cog',
         order: 59.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxWithholdingGroups',
+        requiredPolicy: 'DaemonNexus.TaxWithholdingGroups',
       },
       {
         path: '/tax/withholding-categories',
@@ -1803,7 +1803,7 @@ function configureRoutes() {
         iconClass: 'fas fa-percentage',
         order: 60,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/tax/lower-deduction-certificates',
@@ -1811,7 +1811,7 @@ function configureRoutes() {
         iconClass: 'fas fa-certificate',
         order: 61,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/tax/withholding-details',
@@ -1819,7 +1819,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-invoice',
         order: 61.2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/tax/tds-computation-summary',
@@ -1827,7 +1827,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calculator',
         order: 61.4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/tax/rules',
@@ -1835,7 +1835,7 @@ function configureRoutes() {
         iconClass: 'fas fa-gavel',
         order: 62,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaxCategories',
+        requiredPolicy: 'DaemonNexus.TaxCategories',
       },
       {
         path: '/crm',
@@ -1851,7 +1851,7 @@ function configureRoutes() {
         iconClass: 'fas fa-user-plus',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/opportunities',
@@ -1860,7 +1860,7 @@ function configureRoutes() {
         iconClass: 'fas fa-lightbulb',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Opportunities',
+        requiredPolicy: 'DaemonNexus.Opportunities',
       },
       {
         path: '/crm/sales-pipeline',
@@ -1869,7 +1869,7 @@ function configureRoutes() {
         iconClass: 'fas fa-filter',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Opportunities',
+        requiredPolicy: 'DaemonNexus.Opportunities',
       },
       {
         path: '/crm/prospects',
@@ -1878,7 +1878,7 @@ function configureRoutes() {
         iconClass: 'fas fa-building',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/contracts',
@@ -1887,7 +1887,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-contract',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/appointments',
@@ -1896,7 +1896,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calendar-check',
         order: 5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/campaigns',
@@ -1905,7 +1905,7 @@ function configureRoutes() {
         iconClass: 'fas fa-bullhorn',
         order: 6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/email-campaigns',
@@ -1914,7 +1914,7 @@ function configureRoutes() {
         iconClass: 'fas fa-envelope-open-text',
         order: 7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/contract-templates',
@@ -1923,7 +1923,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-signature',
         order: 8,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/competitors',
@@ -1932,7 +1932,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chess',
         order: 9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/market-segments',
@@ -1941,7 +1941,7 @@ function configureRoutes() {
         iconClass: 'fas fa-layer-group',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/industry-types',
@@ -1950,7 +1950,7 @@ function configureRoutes() {
         iconClass: 'fas fa-industry',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/sales-stages',
@@ -1959,7 +1959,7 @@ function configureRoutes() {
         iconClass: 'fas fa-diagram-successor',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/appointment-settings',
@@ -1968,7 +1968,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cog',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/opportunity-types',
@@ -1977,7 +1977,7 @@ function configureRoutes() {
         iconClass: 'fas fa-lightbulb',
         order: 12.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.OpportunityTypes',
+        requiredPolicy: 'DaemonNexus.OpportunityTypes',
       },
       {
         path: '/crm/opportunity-lost-reasons',
@@ -1986,7 +1986,7 @@ function configureRoutes() {
         iconClass: 'fas fa-ban',
         order: 13,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.OpportunityLostReasons',
+        requiredPolicy: 'DaemonNexus.OpportunityLostReasons',
       },
       {
         path: '/crm/settings',
@@ -1995,7 +1995,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cog',
         order: 14,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.CrmSettings',
+        requiredPolicy: 'DaemonNexus.CrmSettings',
       },
       {
         path: '/crm/reports/address-and-contacts',
@@ -2004,7 +2004,7 @@ function configureRoutes() {
         iconClass: 'fas fa-address-book',
         order: 15,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/reports/campaign-efficiency',
@@ -2013,7 +2013,7 @@ function configureRoutes() {
         iconClass: 'fas fa-bullhorn',
         order: 16,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/reports/lead-owner-efficiency',
@@ -2022,7 +2022,7 @@ function configureRoutes() {
         iconClass: 'fas fa-user-check',
         order: 16.5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/reports/opportunity-summary',
@@ -2031,7 +2031,7 @@ function configureRoutes() {
         iconClass: 'fas fa-layer-group',
         order: 17,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Opportunities',
+        requiredPolicy: 'DaemonNexus.Opportunities',
       },
       {
         path: '/crm/reports/first-response-time',
@@ -2040,7 +2040,7 @@ function configureRoutes() {
         iconClass: 'fas fa-stopwatch',
         order: 18,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Opportunities',
+        requiredPolicy: 'DaemonNexus.Opportunities',
       },
       {
         path: '/crm/reports/lost-opportunity',
@@ -2049,7 +2049,7 @@ function configureRoutes() {
         iconClass: 'fas fa-times-circle',
         order: 19,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Opportunities',
+        requiredPolicy: 'DaemonNexus.Opportunities',
       },
       {
         path: '/crm/reports/sales-funnel',
@@ -2058,7 +2058,7 @@ function configureRoutes() {
         iconClass: 'fas fa-filter',
         order: 20,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Opportunities',
+        requiredPolicy: 'DaemonNexus.Opportunities',
       },
       {
         path: '/crm/reports/lead-details',
@@ -2067,7 +2067,7 @@ function configureRoutes() {
         iconClass: 'fas fa-id-card',
         order: 21,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/reports/lead-conversion-time',
@@ -2076,7 +2076,7 @@ function configureRoutes() {
         iconClass: 'fas fa-hourglass-half',
         order: 22,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/reports/prospects-engaged',
@@ -2085,7 +2085,7 @@ function configureRoutes() {
         iconClass: 'fas fa-user-clock',
         order: 23,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Leads',
+        requiredPolicy: 'DaemonNexus.Leads',
       },
       {
         path: '/crm/reports/sales-pipeline-analytics',
@@ -2094,7 +2094,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-bar',
         order: 24,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Opportunities',
+        requiredPolicy: 'DaemonNexus.Opportunities',
       },
       {
         path: '',
@@ -2102,7 +2102,7 @@ function configureRoutes() {
         iconClass: 'fas fa-project-diagram',
         order: 9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects',
@@ -2111,7 +2111,7 @@ function configureRoutes() {
         order: 1,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/assets',
@@ -2119,7 +2119,7 @@ function configureRoutes() {
         iconClass: 'fas fa-building',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Assets',
+        requiredPolicy: 'DaemonNexus.Assets',
       },
       {
         path: '/manufacturing/work-orders',
@@ -2127,7 +2127,7 @@ function configureRoutes() {
         iconClass: 'fas fa-industry',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/dashboard',
@@ -2136,7 +2136,7 @@ function configureRoutes() {
         order: 1,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/production-plans',
@@ -2145,7 +2145,7 @@ function configureRoutes() {
         order: 12,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ProductionPlans',
+        requiredPolicy: 'DaemonNexus.ProductionPlans',
       },
       {
         path: '/manufacturing/bom',
@@ -2154,7 +2154,7 @@ function configureRoutes() {
         order: 13,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/bom-update-tool',
@@ -2163,7 +2163,7 @@ function configureRoutes() {
         order: 13.5,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing.Edit',
+        requiredPolicy: 'DaemonNexus.Manufacturing.Edit',
       },
       {
         path: '/manufacturing/bom-comparison-tool',
@@ -2172,7 +2172,7 @@ function configureRoutes() {
         order: 13.6,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/settings',
@@ -2181,7 +2181,7 @@ function configureRoutes() {
         order: 14,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/sales/installation-notes',
@@ -2190,7 +2190,7 @@ function configureRoutes() {
         order: 15,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.DeliveryNotes',
+        requiredPolicy: 'DaemonNexus.DeliveryNotes',
       },
       {
         path: '/settings',
@@ -2206,7 +2206,7 @@ function configureRoutes() {
         order: 3,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ApprovalWorkflows',
+        requiredPolicy: 'DaemonNexus.ApprovalWorkflows',
       },
       {
         path: '/settings/notification-logs',
@@ -2215,7 +2215,7 @@ function configureRoutes() {
         order: 4,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AutomationRules',
+        requiredPolicy: 'DaemonNexus.AutomationRules',
       },
       {
         path: '/settings/email-templates',
@@ -2224,7 +2224,7 @@ function configureRoutes() {
         order: 5,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AutomationRules',
+        requiredPolicy: 'DaemonNexus.AutomationRules',
       },
       {
         path: '/settings/auto-repeat',
@@ -2233,7 +2233,7 @@ function configureRoutes() {
         order: 7,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AutomationRules',
+        requiredPolicy: 'DaemonNexus.AutomationRules',
       },
       {
         path: '/automation/bulk-transactions',
@@ -2242,7 +2242,7 @@ function configureRoutes() {
         order: 7.5,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.BulkTransactionLogs',
+        requiredPolicy: 'DaemonNexus.BulkTransactionLogs',
       },
       {
         path: '/utilities/videos',
@@ -2251,7 +2251,7 @@ function configureRoutes() {
         order: 7.8,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Videos',
+        requiredPolicy: 'DaemonNexus.Videos',
       },
       {
         path: '/settings/einvoice',
@@ -2260,7 +2260,7 @@ function configureRoutes() {
         order: 6,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/settings/payment-terms-templates',
@@ -2269,7 +2269,7 @@ function configureRoutes() {
         order: 7,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/settings/document-series',
@@ -2278,7 +2278,7 @@ function configureRoutes() {
         order: 8,
         parentName: '::Menu:Settings',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Companies',
+        requiredPolicy: 'DaemonNexus.Companies',
       },
       {
         path: '/settings/print-formats',
@@ -2302,7 +2302,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-contract',
         order: 11,
         parentName: '::Menu:Settings',
-        requiredPolicy: 'MyERP.TermsAndConditions',
+        requiredPolicy: 'DaemonNexus.TermsAndConditions',
         layout: eLayoutType.application,
       },
       {
@@ -2311,7 +2311,7 @@ function configureRoutes() {
         iconClass: 'fas fa-users-viewfinder',
         order: 12,
         parentName: '::Menu:Settings',
-        requiredPolicy: 'MyERP.CustomerGroups',
+        requiredPolicy: 'DaemonNexus.CustomerGroups',
         layout: eLayoutType.application,
       },
       {
@@ -2320,7 +2320,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-ramp-box',
         order: 13,
         parentName: '::Menu:Settings',
-        requiredPolicy: 'MyERP.SupplierGroups',
+        requiredPolicy: 'DaemonNexus.SupplierGroups',
         layout: eLayoutType.application,
       },
       {
@@ -2329,7 +2329,7 @@ function configureRoutes() {
         iconClass: 'fas fa-map-location-dot',
         order: 14,
         parentName: '::Menu:Settings',
-        requiredPolicy: 'MyERP.Territories',
+        requiredPolicy: 'DaemonNexus.Territories',
         layout: eLayoutType.application,
       },
       {
@@ -2338,7 +2338,7 @@ function configureRoutes() {
         iconClass: 'fas fa-address-card',
         order: 14.5,
         parentName: '::Menu:Settings',
-        requiredPolicy: 'MyERP.PartyTypes',
+        requiredPolicy: 'DaemonNexus.PartyTypes',
         layout: eLayoutType.application,
       },
       {
@@ -2347,7 +2347,7 @@ function configureRoutes() {
         iconClass: 'fas fa-flag',
         order: 15,
         parentName: '::Menu:Settings',
-        requiredPolicy: 'MyERP.QuotationLostReasons',
+        requiredPolicy: 'DaemonNexus.QuotationLostReasons',
         layout: eLayoutType.application,
       },
       {
@@ -2357,7 +2357,7 @@ function configureRoutes() {
         order: 20,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/salary-components',
@@ -2366,7 +2366,7 @@ function configureRoutes() {
         order: 21,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Payroll',
+        requiredPolicy: 'DaemonNexus.Payroll',
       },
       {
         path: '/inventory/putaway-rules',
@@ -2375,7 +2375,7 @@ function configureRoutes() {
         order: 11,
         parentName: '::Menu:Inventory',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Warehouses',
+        requiredPolicy: 'DaemonNexus.Warehouses',
       },
       {
         path: '/accounting/payment-requests',
@@ -2384,7 +2384,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries',
+        requiredPolicy: 'DaemonNexus.PaymentEntries',
       },
       {
         path: '/support/issues',
@@ -2392,7 +2392,7 @@ function configureRoutes() {
         iconClass: 'fas fa-headset',
         order: 13,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Issues',
+        requiredPolicy: 'DaemonNexus.Issues',
       },
       {
         path: '/support/service-level-agreements',
@@ -2401,7 +2401,7 @@ function configureRoutes() {
         order: 1,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ServiceLevelAgreements',
+        requiredPolicy: 'DaemonNexus.ServiceLevelAgreements',
       },
       {
         path: '/support/issue-priorities',
@@ -2410,7 +2410,7 @@ function configureRoutes() {
         order: 2,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.IssuePriorities',
+        requiredPolicy: 'DaemonNexus.IssuePriorities',
       },
       {
         path: '/support/issue-types',
@@ -2419,7 +2419,7 @@ function configureRoutes() {
         order: 3,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.IssueTypes',
+        requiredPolicy: 'DaemonNexus.IssueTypes',
       },
       {
         path: '/communication/communication-media',
@@ -2428,7 +2428,7 @@ function configureRoutes() {
         order: 3.5,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.CommunicationMedia',
+        requiredPolicy: 'DaemonNexus.CommunicationMedia',
       },
       {
         path: '/telephony/call-logs',
@@ -2437,7 +2437,7 @@ function configureRoutes() {
         order: 3.6,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.CallLogs',
+        requiredPolicy: 'DaemonNexus.CallLogs',
       },
       {
         path: '/telephony/call-types',
@@ -2446,7 +2446,7 @@ function configureRoutes() {
         order: 3.7,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TelephonyCallTypes',
+        requiredPolicy: 'DaemonNexus.TelephonyCallTypes',
       },
       {
         path: '/telephony/settings',
@@ -2455,7 +2455,7 @@ function configureRoutes() {
         order: 3.8,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.IncomingCallSettings',
+        requiredPolicy: 'DaemonNexus.IncomingCallSettings',
       },
       {
         path: '/support/settings',
@@ -2464,7 +2464,7 @@ function configureRoutes() {
         order: 4,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SupportSettings',
+        requiredPolicy: 'DaemonNexus.SupportSettings',
       },
       {
         path: '/support/reports/issue-summary',
@@ -2473,7 +2473,7 @@ function configureRoutes() {
         order: 5,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Issues',
+        requiredPolicy: 'DaemonNexus.Issues',
       },
       {
         path: '/support/reports/issue-analytics',
@@ -2482,7 +2482,7 @@ function configureRoutes() {
         order: 6,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Issues',
+        requiredPolicy: 'DaemonNexus.Issues',
       },
       {
         path: '/support/reports/first-response-time',
@@ -2491,7 +2491,7 @@ function configureRoutes() {
         order: 7,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Issues',
+        requiredPolicy: 'DaemonNexus.Issues',
       },
       {
         path: '/support/reports/support-hour-distribution',
@@ -2500,7 +2500,7 @@ function configureRoutes() {
         order: 8,
         parentName: '::Menu:Support',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Issues',
+        requiredPolicy: 'DaemonNexus.Issues',
       },
       {
         path: '/projects/timesheets',
@@ -2509,7 +2509,7 @@ function configureRoutes() {
         order: 14,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/reports/project-summary',
@@ -2518,7 +2518,7 @@ function configureRoutes() {
         order: 15,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/reports/delayed-tasks-summary',
@@ -2527,7 +2527,7 @@ function configureRoutes() {
         order: 16,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/reports/daily-timesheet-summary',
@@ -2536,7 +2536,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/reports/timesheet-billing-summary',
@@ -2545,7 +2545,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/reports/project-wise-stock-tracking',
@@ -2554,7 +2554,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/templates',
@@ -2563,7 +2563,7 @@ function configureRoutes() {
         order: 15,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/activity-types',
@@ -2572,7 +2572,7 @@ function configureRoutes() {
         order: 16,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/activity-costs',
@@ -2581,7 +2581,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ActivityCosts',
+        requiredPolicy: 'DaemonNexus.ActivityCosts',
       },
       {
         path: '/projects/timesheet-billing',
@@ -2590,7 +2590,7 @@ function configureRoutes() {
         order: 15,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/project-types',
@@ -2599,7 +2599,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Projects',
+        requiredPolicy: 'DaemonNexus.Projects',
       },
       {
         path: '/projects/task-types',
@@ -2608,7 +2608,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.TaskTypes',
+        requiredPolicy: 'DaemonNexus.TaskTypes',
       },
       {
         path: '/projects/project-updates',
@@ -2617,7 +2617,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:Projects',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ProjectUpdates',
+        requiredPolicy: 'DaemonNexus.ProjectUpdates',
       },
       {
         path: '/hr/leave',
@@ -2626,7 +2626,7 @@ function configureRoutes() {
         order: 16,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/attendance',
@@ -2635,7 +2635,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/shift-types',
@@ -2644,7 +2644,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/shift-assignments',
@@ -2653,7 +2653,7 @@ function configureRoutes() {
         order: 24,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/holiday-lists',
@@ -2662,7 +2662,7 @@ function configureRoutes() {
         order: 16,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/salary-structures',
@@ -2671,7 +2671,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Payroll',
+        requiredPolicy: 'DaemonNexus.Payroll',
       },
       {
         path: '/hr/leave-allocations',
@@ -2680,7 +2680,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees.Edit',
+        requiredPolicy: 'DaemonNexus.Employees.Edit',
       },
       {
         path: '/hr/loans',
@@ -2689,7 +2689,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/manufacturing/workstation-capacity',
@@ -2698,7 +2698,7 @@ function configureRoutes() {
         order: 4,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/workstations',
@@ -2707,7 +2707,7 @@ function configureRoutes() {
         order: 5,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/operations',
@@ -2716,7 +2716,7 @@ function configureRoutes() {
         order: 11,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/routings',
@@ -2725,7 +2725,7 @@ function configureRoutes() {
         order: 12,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/workstation-types',
@@ -2734,7 +2734,7 @@ function configureRoutes() {
         order: 13,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/job-cards',
@@ -2743,7 +2743,7 @@ function configureRoutes() {
         order: 6,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/downtime-entries',
@@ -2752,7 +2752,7 @@ function configureRoutes() {
         order: 7,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/bom-creators',
@@ -2761,7 +2761,7 @@ function configureRoutes() {
         order: 12.5,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/master-production-schedules',
@@ -2770,7 +2770,7 @@ function configureRoutes() {
         order: 9,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.MasterProductionSchedules',
+        requiredPolicy: 'DaemonNexus.MasterProductionSchedules',
       },
       {
         path: '/manufacturing/sales-forecasts',
@@ -2779,7 +2779,7 @@ function configureRoutes() {
         order: 10,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesForecasts',
+        requiredPolicy: 'DaemonNexus.SalesForecasts',
       },
       {
         path: '/manufacturing/reports/analytics',
@@ -2788,7 +2788,7 @@ function configureRoutes() {
         order: 15,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/bom-operations-time',
@@ -2797,7 +2797,7 @@ function configureRoutes() {
         order: 15.8,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/bom-stock-analysis',
@@ -2806,7 +2806,7 @@ function configureRoutes() {
         order: 16,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/bom-variance',
@@ -2815,7 +2815,7 @@ function configureRoutes() {
         order: 16.5,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/cost-of-poor-quality',
@@ -2824,7 +2824,7 @@ function configureRoutes() {
         order: 16.7,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/downtime-analysis',
@@ -2833,7 +2833,7 @@ function configureRoutes() {
         order: 16.8,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/work-order-summary',
@@ -2842,7 +2842,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/open-work-orders',
@@ -2851,7 +2851,7 @@ function configureRoutes() {
         order: 17.1,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/work-orders-in-progress',
@@ -2860,7 +2860,7 @@ function configureRoutes() {
         order: 17.2,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/completed-work-orders',
@@ -2869,7 +2869,7 @@ function configureRoutes() {
         order: 17.3,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/job-card-summary',
@@ -2878,7 +2878,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/process-loss',
@@ -2887,7 +2887,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/work-order-consumed-materials',
@@ -2896,7 +2896,7 @@ function configureRoutes() {
         order: 20,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/work-order-stock',
@@ -2905,7 +2905,7 @@ function configureRoutes() {
         order: 21,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/bom-explorer',
@@ -2914,7 +2914,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/bom-search',
@@ -2923,7 +2923,7 @@ function configureRoutes() {
         order: 22.5,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/issued-items',
@@ -2932,7 +2932,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/production-plan-summary',
@@ -2941,7 +2941,7 @@ function configureRoutes() {
         order: 24,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/production-planning',
@@ -2950,7 +2950,7 @@ function configureRoutes() {
         order: 25,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/reports/exponential-smoothing-forecasting',
@@ -2959,7 +2959,7 @@ function configureRoutes() {
         order: 26,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Manufacturing',
+        requiredPolicy: 'DaemonNexus.Manufacturing',
       },
       {
         path: '/manufacturing/plant-floors',
@@ -2968,7 +2968,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:Manufacturing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PlantFloors',
+        requiredPolicy: 'DaemonNexus.PlantFloors',
       },
       {
         path: '/sales/proforma-invoices',
@@ -2977,7 +2977,7 @@ function configureRoutes() {
         order: 14,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/blanket-orders',
@@ -2986,7 +2986,7 @@ function configureRoutes() {
         order: 15,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/subscriptions',
@@ -2995,7 +2995,7 @@ function configureRoutes() {
         order: 16,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/pricing-rules',
@@ -3004,7 +3004,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/promotional-schemes',
@@ -3013,7 +3013,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PromotionalSchemes',
+        requiredPolicy: 'DaemonNexus.PromotionalSchemes',
       },
       {
         path: '/purchasing/supplier-quotations',
@@ -3022,7 +3022,7 @@ function configureRoutes() {
         order: 8,
         parentName: '::Menu:Purchasing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/subcontracting',
@@ -3031,7 +3031,7 @@ function configureRoutes() {
         order: 9,
         parentName: '::Menu:Purchasing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/subcontracting-inward',
@@ -3040,7 +3040,7 @@ function configureRoutes() {
         order: 11,
         parentName: '::Menu:Purchasing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/rfq',
@@ -3049,7 +3049,7 @@ function configureRoutes() {
         order: 12,
         parentName: '::Menu:Purchasing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseOrders',
+        requiredPolicy: 'DaemonNexus.PurchaseOrders',
       },
       {
         path: '/purchasing/scorecards',
@@ -3058,7 +3058,7 @@ function configureRoutes() {
         order: 11,
         parentName: '::Menu:Purchasing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SupplierScorecards',
+        requiredPolicy: 'DaemonNexus.SupplierScorecards',
       },
       {
         path: '/hr/expense-claims',
@@ -3067,7 +3067,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Employees',
+        requiredPolicy: 'DaemonNexus.Employees',
       },
       {
         path: '/hr/salary-slips',
@@ -3076,7 +3076,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:HR',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Payroll',
+        requiredPolicy: 'DaemonNexus.Payroll',
       },
       {
         path: '/sales/dunnings',
@@ -3085,7 +3085,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/dunning-types',
@@ -3094,7 +3094,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/inventory/serial-numbers',
@@ -3103,7 +3103,7 @@ function configureRoutes() {
         order: 7,
         parentName: '::Menu:Inventory',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/inventory/batches',
@@ -3112,7 +3112,7 @@ function configureRoutes() {
         order: 8,
         parentName: '::Menu:Inventory',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Items',
+        requiredPolicy: 'DaemonNexus.Items',
       },
       {
         path: '/accounting/reports/aging',
@@ -3121,7 +3121,7 @@ function configureRoutes() {
         order: 14,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/accounting/reports/general-ledger',
@@ -3130,7 +3130,7 @@ function configureRoutes() {
         order: 15,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/outstanding',
@@ -3139,7 +3139,7 @@ function configureRoutes() {
         order: 16,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/accounting/reports/party-ledger',
@@ -3148,7 +3148,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/statement-of-accounts',
@@ -3157,7 +3157,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/cash-flow-forecast',
@@ -3166,7 +3166,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/currency-exchange',
@@ -3175,7 +3175,7 @@ function configureRoutes() {
         order: 20,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/finance-books',
@@ -3184,7 +3184,7 @@ function configureRoutes() {
         order: 20,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/closing-balances',
@@ -3193,7 +3193,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/gl-repost',
@@ -3202,7 +3202,7 @@ function configureRoutes() {
         order: 24,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/payment-ledger-repost',
@@ -3211,7 +3211,7 @@ function configureRoutes() {
         order: 25,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/ledger-health-monitor',
@@ -3220,7 +3220,7 @@ function configureRoutes() {
         order: 26,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/journal-entry-templates',
@@ -3229,7 +3229,7 @@ function configureRoutes() {
         order: 27,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/bank-transaction-rules',
@@ -3238,7 +3238,7 @@ function configureRoutes() {
         order: 21,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries',
+        requiredPolicy: 'DaemonNexus.PaymentEntries',
       },
       {
         path: '/accounting/banks',
@@ -3247,7 +3247,7 @@ function configureRoutes() {
         order: 21.5,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Banks',
+        requiredPolicy: 'DaemonNexus.Banks',
       },
       {
         path: '/accounting/cheque-print-templates',
@@ -3256,7 +3256,7 @@ function configureRoutes() {
         order: 21.6,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ChequePrintTemplates',
+        requiredPolicy: 'DaemonNexus.ChequePrintTemplates',
       },
       {
         path: '/accounting/bank-account-types',
@@ -3265,7 +3265,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.BankAccountTypes',
+        requiredPolicy: 'DaemonNexus.BankAccountTypes',
       },
       {
         path: '/accounting/bank-account-subtypes',
@@ -3274,7 +3274,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.BankAccountSubtypes',
+        requiredPolicy: 'DaemonNexus.BankAccountSubtypes',
       },
       {
         path: '/accounting/bank-account-balances',
@@ -3283,7 +3283,7 @@ function configureRoutes() {
         order: 23.5,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.BankAccountBalances',
+        requiredPolicy: 'DaemonNexus.BankAccountBalances',
       },
       {
         path: '/accounting/exchange-rate-revaluation',
@@ -3292,7 +3292,7 @@ function configureRoutes() {
         order: 21,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/payment-orders',
@@ -3301,7 +3301,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentOrders',
+        requiredPolicy: 'DaemonNexus.PaymentOrders',
       },
       {
         path: '/accounting/unreconcile-payments',
@@ -3310,7 +3310,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.UnreconcilePayments',
+        requiredPolicy: 'DaemonNexus.UnreconcilePayments',
       },
       {
         path: '/accounting/party-links',
@@ -3319,7 +3319,7 @@ function configureRoutes() {
         order: 24,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/invoice-discounting',
@@ -3328,7 +3328,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/accounting/repost-accounting-ledger',
@@ -3337,7 +3337,7 @@ function configureRoutes() {
         order: 28,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.RepostAccountingLedger',
+        requiredPolicy: 'DaemonNexus.RepostAccountingLedger',
       },
       {
         path: '/accounting/process-payment-reconciliation',
@@ -3346,7 +3346,7 @@ function configureRoutes() {
         order: 29,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ProcessPaymentReconciliation',
+        requiredPolicy: 'DaemonNexus.ProcessPaymentReconciliation',
       },
       {
         path: '/accounting/fiscal-years',
@@ -3355,7 +3355,7 @@ function configureRoutes() {
         order: 17,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/period-closing',
@@ -3364,7 +3364,7 @@ function configureRoutes() {
         order: 18,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/month-end-close',
@@ -3373,7 +3373,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/cost-center-allocations',
@@ -3382,7 +3382,7 @@ function configureRoutes() {
         order: 21,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/report-templates',
@@ -3391,7 +3391,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/report-templates/execute',
@@ -3400,7 +3400,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/account-categories',
@@ -3409,7 +3409,7 @@ function configureRoutes() {
         order: 24,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/opening-balance',
@@ -3418,7 +3418,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.JournalEntries.Create',
+        requiredPolicy: 'DaemonNexus.JournalEntries.Create',
       },
       {
         path: '/accounting/dimensions',
@@ -3427,7 +3427,7 @@ function configureRoutes() {
         order: 20,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/settings',
@@ -3436,7 +3436,7 @@ function configureRoutes() {
         order: 25,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AccountsSettings',
+        requiredPolicy: 'DaemonNexus.AccountsSettings',
       },
       {
         path: '/accounting/currency-exchange-settings',
@@ -3445,7 +3445,7 @@ function configureRoutes() {
         order: 26,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.CurrencyExchangeSettings',
+        requiredPolicy: 'DaemonNexus.CurrencyExchangeSettings',
       },
       {
         path: '/accounting/cashier-closings',
@@ -3454,7 +3454,7 @@ function configureRoutes() {
         order: 27,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.CashierClosings',
+        requiredPolicy: 'DaemonNexus.CashierClosings',
       },
       {
         path: '/accounting/process-deferred-accounting',
@@ -3463,7 +3463,7 @@ function configureRoutes() {
         order: 28,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.ProcessDeferredAccountings',
+        requiredPolicy: 'DaemonNexus.ProcessDeferredAccountings',
       },
       {
         path: '/accounting/bisect-accounting-statements',
@@ -3472,7 +3472,7 @@ function configureRoutes() {
         order: 29,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.BisectAccountingStatements',
+        requiredPolicy: 'DaemonNexus.BisectAccountingStatements',
       },
       {
         path: '/accounting/batch-payment',
@@ -3481,7 +3481,7 @@ function configureRoutes() {
         order: 20,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PaymentEntries.Create',
+        requiredPolicy: 'DaemonNexus.PaymentEntries.Create',
       },
       {
         path: '/accounting/reports/cash-flow',
@@ -3490,7 +3490,7 @@ function configureRoutes() {
         order: 21,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/accounting/reports/budget-variance',
@@ -3499,7 +3499,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:Accounting',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Accounts',
+        requiredPolicy: 'DaemonNexus.Accounts',
       },
       {
         path: '/sales/reports/gross-profit',
@@ -3508,7 +3508,7 @@ function configureRoutes() {
         order: 19,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/register',
@@ -3517,7 +3517,7 @@ function configureRoutes() {
         order: 20,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/item-sales',
@@ -3526,7 +3526,7 @@ function configureRoutes() {
         order: 21,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/item-wise-sales-history',
@@ -3535,7 +3535,7 @@ function configureRoutes() {
         order: 21.5,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/analytics',
@@ -3544,7 +3544,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/customer-revenue',
@@ -3553,7 +3553,7 @@ function configureRoutes() {
         order: 22,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/customer-credit-balance',
@@ -3562,7 +3562,7 @@ function configureRoutes() {
         order: 22.5,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Customers',
+        requiredPolicy: 'DaemonNexus.Customers',
       },
       {
         path: '/sales/reports/customer-acquisition-and-loyalty',
@@ -3571,7 +3571,7 @@ function configureRoutes() {
         order: 22.6,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/payment-terms-status',
@@ -3580,7 +3580,7 @@ function configureRoutes() {
         order: 22.7,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/pending-so-items',
@@ -3589,7 +3589,7 @@ function configureRoutes() {
         order: 22.8,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/sales-order-analysis',
@@ -3598,7 +3598,7 @@ function configureRoutes() {
         order: 22.9,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/inactive-customers',
@@ -3607,7 +3607,7 @@ function configureRoutes() {
         order: 22.95,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Customers',
+        requiredPolicy: 'DaemonNexus.Customers',
       },
       {
         path: '/sales/reports/inactive-sales-items',
@@ -3616,7 +3616,7 @@ function configureRoutes() {
         order: 22.955,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/sales-payment-summary',
@@ -3625,7 +3625,7 @@ function configureRoutes() {
         order: 22.958,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/customers-without-any-sales-transactions',
@@ -3634,7 +3634,7 @@ function configureRoutes() {
         order: 22.96,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Customers',
+        requiredPolicy: 'DaemonNexus.Customers',
       },
       {
         path: '/sales/reports/lost-quotations',
@@ -3643,7 +3643,7 @@ function configureRoutes() {
         order: 22.97,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Quotations',
+        requiredPolicy: 'DaemonNexus.Quotations',
       },
       {
         path: '/sales/reports/customer-wise-item-price',
@@ -3652,7 +3652,7 @@ function configureRoutes() {
         order: 22.98,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Customers',
+        requiredPolicy: 'DaemonNexus.Customers',
       },
       {
         path: '/sales/reports/available-stock-for-packing-items',
@@ -3661,7 +3661,7 @@ function configureRoutes() {
         order: 22.99,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/sales-order-trends',
@@ -3670,7 +3670,7 @@ function configureRoutes() {
         order: 22.991,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/quotation-trends',
@@ -3679,7 +3679,7 @@ function configureRoutes() {
         order: 22.992,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Quotations',
+        requiredPolicy: 'DaemonNexus.Quotations',
       },
       {
         path: '/sales/reports/delivery-note-trends',
@@ -3688,7 +3688,7 @@ function configureRoutes() {
         order: 22.9925,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.DeliveryNotes',
+        requiredPolicy: 'DaemonNexus.DeliveryNotes',
       },
       {
         path: '/sales/reports/delivered-items-to-be-billed',
@@ -3697,7 +3697,7 @@ function configureRoutes() {
         order: 22.9926,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.DeliveryNotes',
+        requiredPolicy: 'DaemonNexus.DeliveryNotes',
       },
       {
         path: '/sales/reports/sales-invoice-trends',
@@ -3706,7 +3706,7 @@ function configureRoutes() {
         order: 22.9927,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/customer-ledger-summary',
@@ -3715,7 +3715,7 @@ function configureRoutes() {
         order: 22.9928,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/territory-wise-sales',
@@ -3724,7 +3724,7 @@ function configureRoutes() {
         order: 22.993,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/commission',
@@ -3733,7 +3733,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/sales-person-commission-summary',
@@ -3742,7 +3742,7 @@ function configureRoutes() {
         order: 23.01,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/sales-person-wise-transaction-summary',
@@ -3751,7 +3751,7 @@ function configureRoutes() {
         order: 23.02,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/sales-person-target-variance',
@@ -3760,7 +3760,7 @@ function configureRoutes() {
         order: 23.03,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/sales-partner-target-variance',
@@ -3769,7 +3769,7 @@ function configureRoutes() {
         order: 23.031,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/sales-partner-commission-summary',
@@ -3778,7 +3778,7 @@ function configureRoutes() {
         order: 23.0315,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/sales-partner-transaction-summary',
@@ -3787,7 +3787,7 @@ function configureRoutes() {
         order: 23.0318,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/territory-target-variance',
@@ -3796,7 +3796,7 @@ function configureRoutes() {
         order: 23.032,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/pos-register',
@@ -3805,7 +3805,7 @@ function configureRoutes() {
         order: 23.033,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesInvoices',
+        requiredPolicy: 'DaemonNexus.SalesInvoices',
       },
       {
         path: '/sales/reports/pending-delivery',
@@ -3814,7 +3814,7 @@ function configureRoutes() {
         order: 23,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/sales/reports/delayed-order',
@@ -3823,7 +3823,7 @@ function configureRoutes() {
         order: 23.04,
         parentName: '::Menu:Sales',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.SalesOrders',
+        requiredPolicy: 'DaemonNexus.SalesOrders',
       },
       {
         path: '/purchasing/reports/register',
@@ -3832,7 +3832,7 @@ function configureRoutes() {
         order: 10,
         parentName: '::Menu:Purchasing',
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.PurchaseInvoices',
+        requiredPolicy: 'DaemonNexus.PurchaseInvoices',
       },
       {
         path: '/settings/company',
@@ -3848,7 +3848,7 @@ function configureRoutes() {
         iconClass: 'fas fa-boxes-stacked',
         order: 65,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Assets',
+        requiredPolicy: 'DaemonNexus.Assets',
       },
       {
         path: '/assets',
@@ -3857,7 +3857,7 @@ function configureRoutes() {
         iconClass: 'fas fa-list',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Assets',
+        requiredPolicy: 'DaemonNexus.Assets',
       },
       {
         path: '/assets/maintenances',
@@ -3866,7 +3866,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cogs',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AssetMaintenances',
+        requiredPolicy: 'DaemonNexus.AssetMaintenances',
       },
       {
         path: '/assets/maintenance-teams',
@@ -3875,7 +3875,7 @@ function configureRoutes() {
         iconClass: 'fas fa-people-group',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AssetMaintenances',
+        requiredPolicy: 'DaemonNexus.AssetMaintenances',
       },
       {
         path: '/assets/maintenance-logs',
@@ -3884,7 +3884,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calendar-check',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AssetMaintenanceLogs',
+        requiredPolicy: 'DaemonNexus.AssetMaintenanceLogs',
       },
       {
         path: '/assets/repairs',
@@ -3893,7 +3893,7 @@ function configureRoutes() {
         iconClass: 'fas fa-wrench',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AssetRepairs',
+        requiredPolicy: 'DaemonNexus.AssetRepairs',
       },
       {
         path: '/assets/capitalizations',
@@ -3902,7 +3902,7 @@ function configureRoutes() {
         iconClass: 'fas fa-coins',
         order: 5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AssetCapitalizations',
+        requiredPolicy: 'DaemonNexus.AssetCapitalizations',
       },
       {
         path: '/assets/categories',
@@ -3911,7 +3911,7 @@ function configureRoutes() {
         iconClass: 'fas fa-tags',
         order: 6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Assets',
+        requiredPolicy: 'DaemonNexus.Assets',
       },
       {
         path: '/assets/locations',
@@ -3920,7 +3920,7 @@ function configureRoutes() {
         iconClass: 'fas fa-map-marker-alt',
         order: 7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Locations',
+        requiredPolicy: 'DaemonNexus.Locations',
       },
       {
         path: '/assets/vehicles',
@@ -3929,7 +3929,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck',
         order: 8,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Vehicles',
+        requiredPolicy: 'DaemonNexus.Vehicles',
       },
       {
         path: '/assets/drivers',
@@ -3938,7 +3938,7 @@ function configureRoutes() {
         iconClass: 'fas fa-id-badge',
         order: 9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Drivers',
+        requiredPolicy: 'DaemonNexus.Drivers',
       },
       {
         path: '/assets/driving-license-categories',
@@ -3947,7 +3947,7 @@ function configureRoutes() {
         iconClass: 'fas fa-id-card',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.DrivingLicenseCategories',
+        requiredPolicy: 'DaemonNexus.DrivingLicenseCategories',
       },
       {
         path: '/assets/shift-factors',
@@ -3956,7 +3956,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clock',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AssetCategories',
+        requiredPolicy: 'DaemonNexus.AssetCategories',
       },
       {
         path: '/assets/shift-allocations',
@@ -3965,7 +3965,7 @@ function configureRoutes() {
         iconClass: 'fas fa-arrows-spin',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Assets',
+        requiredPolicy: 'DaemonNexus.Assets',
       },
       {
         path: '/assets/movements',
@@ -3974,7 +3974,7 @@ function configureRoutes() {
         iconClass: 'fas fa-truck-ramp-box',
         order: 8,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AssetMovements',
+        requiredPolicy: 'DaemonNexus.AssetMovements',
       },
       {
         path: '/assets/value-adjustments',
@@ -3983,7 +3983,7 @@ function configureRoutes() {
         iconClass: 'fas fa-sliders',
         order: 9,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.AssetValueAdjustments',
+        requiredPolicy: 'DaemonNexus.AssetValueAdjustments',
       },
       {
         path: '/assets/reports/fixed-asset-register',
@@ -3992,7 +3992,7 @@ function configureRoutes() {
         iconClass: 'fas fa-book',
         order: 10,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Assets',
+        requiredPolicy: 'DaemonNexus.Assets',
       },
       {
         path: '/assets/reports/depreciations-and-balances',
@@ -4001,7 +4001,7 @@ function configureRoutes() {
         iconClass: 'fas fa-balance-scale',
         order: 11,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Assets',
+        requiredPolicy: 'DaemonNexus.Assets',
       },
       {
         path: '/assets/reports/depreciation-ledger',
@@ -4010,7 +4010,7 @@ function configureRoutes() {
         iconClass: 'fas fa-receipt',
         order: 12,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.Assets',
+        requiredPolicy: 'DaemonNexus.Assets',
       },
       // Maintenance & Support Module
       {
@@ -4027,7 +4027,7 @@ function configureRoutes() {
         iconClass: 'fas fa-shield-halved',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.WarrantyClaims',
+        requiredPolicy: 'DaemonNexus.WarrantyClaims',
       },
       {
         path: '/maintenance/schedules',
@@ -4036,7 +4036,7 @@ function configureRoutes() {
         iconClass: 'fas fa-calendar-days',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.MaintenanceSchedules',
+        requiredPolicy: 'DaemonNexus.MaintenanceSchedules',
       },
       {
         path: '/maintenance/visits',
@@ -4045,7 +4045,7 @@ function configureRoutes() {
         iconClass: 'fas fa-user-gear',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.MaintenanceVisits',
+        requiredPolicy: 'DaemonNexus.MaintenanceVisits',
       },
       // LHDN e-Invoice Module
       {
@@ -4054,7 +4054,7 @@ function configureRoutes() {
         iconClass: 'fas fa-file-invoice',
         order: 90,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/e-invoice/dashboard',
@@ -4063,7 +4063,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-line',
         order: 1,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/einvoice/batch-submit',
@@ -4072,7 +4072,7 @@ function configureRoutes() {
         iconClass: 'fas fa-paper-plane',
         order: 2,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/e-invoice/consolidation',
@@ -4081,7 +4081,7 @@ function configureRoutes() {
         iconClass: 'fas fa-layer-group',
         order: 3,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/e-invoice/reports',
@@ -4090,7 +4090,7 @@ function configureRoutes() {
         iconClass: 'fas fa-chart-pie',
         order: 4,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/e-invoice/logs',
@@ -4099,7 +4099,7 @@ function configureRoutes() {
         iconClass: 'fas fa-clipboard-list',
         order: 5,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/einvoice/settings',
@@ -4108,7 +4108,7 @@ function configureRoutes() {
         iconClass: 'fas fa-cog',
         order: 6,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.EInvoice',
+        requiredPolicy: 'DaemonNexus.EInvoice',
       },
       {
         path: '/edi/code-lists',
@@ -4117,7 +4117,7 @@ function configureRoutes() {
         iconClass: 'fas fa-list-alt',
         order: 7,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.CodeLists',
+        requiredPolicy: 'DaemonNexus.CodeLists',
       },
       {
         path: '/edi/common-codes',
@@ -4126,7 +4126,7 @@ function configureRoutes() {
         iconClass: 'fas fa-barcode',
         order: 8,
         layout: eLayoutType.application,
-        requiredPolicy: 'MyERP.CommonCodes',
+        requiredPolicy: 'DaemonNexus.CommonCodes',
       },
     ]);
 }

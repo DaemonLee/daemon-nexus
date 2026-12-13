@@ -19,24 +19,24 @@ import { CustomerService } from '../../proxy/sales/customer.service';
   template: `
     <div class="card">
       <div class="card-header">
-        <h5 class="mb-0">{{ (isEditMode ? 'MyERP::EditContract' : 'MyERP::NewContract') | abpLocalization }}</h5>
+        <h5 class="mb-0">{{ (isEditMode ? 'DaemonNexus::EditContract' : 'DaemonNexus::NewContract') | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::ContractNumber' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::ContractNumber' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="contractNumber" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::PartyType' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::PartyType' | abpLocalization }} *</label>
               <select class="form-select" formControlName="partyType">
-                <option value="Customer">{{ 'MyERP::Customer' | abpLocalization }}</option>
-                <option value="Supplier">{{ 'MyERP::Supplier' | abpLocalization }}</option>
+                <option value="Customer">{{ 'DaemonNexus::Customer' | abpLocalization }}</option>
+                <option value="Supplier">{{ 'DaemonNexus::Supplier' | abpLocalization }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Party' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Party' | abpLocalization }}</label>
               <select class="form-select" formControlName="partyId">
                 <option value="">{{ '::Select' | abpLocalization }}</option>
                 @for (p of parties(); track p.id) {
@@ -48,22 +48,22 @@ import { CustomerService } from '../../proxy/sales/customer.service';
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::StartDate' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::StartDate' | abpLocalization }} *</label>
               <input type="date" class="form-control" formControlName="startDate" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::EndDate' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::EndDate' | abpLocalization }}</label>
               <input type="date" class="form-control" formControlName="endDate" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::ContractValue' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::ContractValue' | abpLocalization }}</label>
               <input type="number" class="form-control" formControlName="contractValue" step="0.01" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-8">
-              <label class="form-label">{{ 'MyERP::ContractTemplate' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::ContractTemplate' | abpLocalization }}</label>
               <div class="input-group mb-2">
                 <select class="form-select" [ngModel]="selectedTemplateId()" (ngModelChange)="selectedTemplateId.set($event)" [ngModelOptions]="{ standalone: true }">
                   <option value="">{{ '::SelectTemplate' | abpLocalization }}</option>
@@ -80,13 +80,13 @@ import { CustomerService } from '../../proxy/sales/customer.service';
                   <i class="fa fa-file-lines me-1"></i>{{ '::ApplyTemplate' | abpLocalization }}
                 </button>
               </div>
-              <label class="form-label">{{ 'MyERP::ContractTerms' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::ContractTerms' | abpLocalization }}</label>
               <textarea class="form-control" formControlName="notes" rows="4"></textarea>
             </div>
             <div class="col-md-4">
               <div class="form-check mt-4">
                 <input type="checkbox" class="form-check-input" formControlName="isAutoRenewal" id="autoRenew" />
-                <label class="form-check-label" for="autoRenew">{{ 'MyERP::AutoRenew' | abpLocalization }}</label>
+                <label class="form-check-label" for="autoRenew">{{ 'DaemonNexus::AutoRenew' | abpLocalization }}</label>
               </div>
             </div>
           </div>
@@ -95,21 +95,21 @@ import { CustomerService } from '../../proxy/sales/customer.service';
             <div class="col-md-4">
               <div class="form-check mt-4">
                 <input type="checkbox" class="form-check-input" formControlName="requiresFulfilment" id="requiresFulfilment" />
-                <label class="form-check-label" for="requiresFulfilment">{{ 'MyERP::RequiresFulfilment' | abpLocalization }}</label>
+                <label class="form-check-label" for="requiresFulfilment">{{ 'DaemonNexus::RequiresFulfilment' | abpLocalization }}</label>
               </div>
             </div>
             @if (form.get('requiresFulfilment')!.value) {
               <div class="col-md-4">
-                <label class="form-label">{{ 'MyERP::FulfilmentDeadline' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::FulfilmentDeadline' | abpLocalization }}</label>
                 <input type="date" class="form-control" formControlName="fulfilmentDeadline" />
               </div>
             }
           </div>
 
           <div class="d-flex justify-content-end gap-2">
-            <a routerLink=".." class="btn btn-secondary">{{ 'MyERP::Cancel' | abpLocalization }}</a>
+            <a routerLink=".." class="btn btn-secondary">{{ 'DaemonNexus::Cancel' | abpLocalization }}</a>
             <button type="submit" class="btn btn-primary" [disabled]="!form.valid || saving">
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -266,7 +266,7 @@ export class ContractFormComponent implements OnInit {
 
     action$.subscribe({
       next: () => {
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['../'], { relativeTo: this.route });
       },
       error: (err: any) => {

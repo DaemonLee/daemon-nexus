@@ -1,0 +1,114 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using DaemonNexus.Accounting.Entities;
+using DaemonNexus.Core;
+using DaemonNexus.Dtos;
+using DaemonNexus.Permissions;
+using Microsoft.AspNetCore.Authorization;
+using Volo.Abp.Application.Dtos;
+using Volo.Abp.Application.Services;
+using Volo.Abp.Domain.Repositories;
+
+namespace DaemonNexus.Accounting;
+
+[Authorize(DaemonNexusPermissions.Budgets.Default)]
+public class BudgetAppService : ApplicationService, IBudgetAppService
+{
+    private readonly IRepository<Budget, Guid> _repository;
+
+    public BudgetAppService(IRepository<Budget, Guid> repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task<PagedResultDto<BudgetDto>> GetListAsync(GetBudgetListDto input)
+    {
+        var query = (await _repository.WithDetailsAsync()).AsQueryable();
+        if (input.CompanyId.HasValue)
+            query = query.Where(b => b.CompanyId == input.CompanyId.Value);
+        if (input.FiscalYearId.HasValue)
+            query = query.Where(b => b.FiscalYearId == input.FiscalYearId.Value);
+        if (!string.IsNullOrWhiteSpace(input.Status))
+        {
+            if (Enum.TryParse<DocumentStatus>(input.Status, true, out var status))
+                query = query.Where(b => b.Status == status);
+        }
+        if (!string.IsNullOrWhiteSpace(input.Filter))
+        {
+            var f = input.Filter;
+            query = query.Where(b => (b.BudgetAgainstName ?? "").Contains(f));
+        }
+
+        var totalCount = query.Count();
+        var items = query.OrderByDescending(b => b.CreationTime)
+            .Skip(input.SkipCount).Take(input.MaxResultCount).ToList();
+
+        return new PagedResultDto<BudgetDto>(totalCount, items.Select(x => ObjectMapper.Map<Budget, BudgetDto>(x)).ToList());
+    }
+
+    public async Task<BudgetDto> GetAsync(Guid id)
+    {
+        var budget = (await _repository.WithDetailsAsync()).First(b => b.Id == id);
+        return ObjectMapper.Map<Budget, BudgetDto>(budget);
+    }
+
+    [Authorize(DaemonNexusPermissions.Budgets.Create)]
+    public async Task<BudgetDto> CreateAsync(CreateBudgetDto input)
+    {
+        var budget = new Budget(GuidGenerator.Create(), input.CompanyId, input.FiscalYearId,
+            input.BudgetAgainst, input.BudgetAgainstId, CurrentTenant.Id)
+        {
+            BudgetAgainstName = input.BudgetAgainstName,
+            MonthlyDistributionId = input.MonthlyDistributionId,
+            ActionIfAnnualBudgetExceeded = input.ActionIfAnnualBudgetExceeded,
+            ActionIfAccumulatedMonthlyBudgetExceeded = input.ActionIfAccumulatedMonthlyBudgetExceeded,
+            ActionIfAnnualBudgetExceededOnPo = input.ActionIfAnnualBudgetExceededOnPo,
+            ActionIfAccumulatedMonthlyBudgetExceededOnPo = input.ActionIfAccumulatedMonthlyBudgetExceededOnPo,
+            ActionIfAnnualBudgetExceededOnMr = input.ActionIfAnnualBudgetExceededOnMr,
+            ActionIfAccumulatedMonthlyBudgetExceededOnMr = input.ActionIfAccumulatedMonthlyBudgetExceededOnMr,
+            ApplicableOnCumulativeExpense = input.ApplicableOnCumulativeExpense,
+            ActionIfAnnualExceededOnCumulativeExpense = input.ActionIfAnnualExceededOnCumulativeExpense,
+            ActionIfAccumulatedMonthlyExceededOnCumulativeExpense = input.ActionIfAccumulatedMonthlyExceededOnCumulativeExpense,
+        };
+
+        foreach (var acc in input.Accounts)
+            budget.AddAccount(acc.AccountId, acc.BudgetAmount, acc.AccountName);
+
+        await _repository.InsertAsync(budget);
+        return ObjectMapper.Map<Budget, BudgetDto>(budget);
+    }
+
+    [Authorize(DaemonNexusPermissions.Budgets.Submit)]
+    public async Task<BudgetDto> SubmitAsync(Guid id)
+    {
+        var budget = (await _repository.WithDetailsAsync()).First(b => b.Id == id);
+        budget.Submit();
+        await _repository.UpdateAsync(budget);
+
+        var activityRepo = LazyServiceProvider.LazyGetRequiredService<IRepository<DaemonNexus.Core.Entities.DocumentActivityLog, Guid>>();
+        await activityRepo.InsertAsync(new DaemonNexus.Core.Entities.DocumentActivityLog(
+            GuidGenerator.Create(), "Budget", budget.Id, "Submitted",
+            budget.CompanyId, budget.BudgetAgainstName ?? budget.Id.ToString(), "Draft", "Submitted",
+            CurrentUser.Id, tenantId: budget.TenantId));
+
+        return ObjectMapper.Map<Budget, BudgetDto>(budget);
+    }
+
+    [Authorize(DaemonNexusPermissions.Budgets.Cancel)]
+    public async Task<BudgetDto> CancelAsync(Guid id)
+    {
+        var budget = await _repository.GetAsync(id);
+        budget.Cancel();
+        await _repository.UpdateAsync(budget);
+
+        var activityRepo = LazyServiceProvider.LazyGetRequiredService<IRepository<DaemonNexus.Core.Entities.DocumentActivityLog, Guid>>();
+        await activityRepo.InsertAsync(new DaemonNexus.Core.Entities.DocumentActivityLog(
+            GuidGenerator.Create(), "Budget", budget.Id, "Cancelled",
+            budget.CompanyId, budget.BudgetAgainstName ?? budget.Id.ToString(), "Submitted", "Cancelled",
+            CurrentUser.Id, tenantId: budget.TenantId));
+
+        return ObjectMapper.Map<Budget, BudgetDto>(budget);
+    }
+}
+

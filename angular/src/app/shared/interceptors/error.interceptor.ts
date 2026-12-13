@@ -6,7 +6,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
 /**
  * Global HTTP error interceptor that shows business exception messages as toast notifications.
  * ABP business exceptions return structured error objects:
- * { error: { code: "MyERP:XXXXX", message: "...", details: "..." } }
+ * { error: { code: "DaemonNexus:XXXXX", message: "...", details: "..." } }
  *
  * This interceptor catches 400/403/422/500 responses and shows the message.
  * Auth (401) and not-found (404) are handled by ABP's built-in interceptors.

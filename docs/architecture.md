@@ -1,4 +1,4 @@
-# MyERP — Architecture Documentation
+# Daemon Nexus — Architecture Documentation
 
 ## System Architecture
 
@@ -40,20 +40,20 @@
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  Presentation Layer                                           │
-│  ├── MyERP.HttpApi.Host    (ASP.NET Core host, middleware)   │
-│  ├── MyERP.HttpApi         (API Controllers)                 │
+│  ├── DaemonNexus.HttpApi.Host    (ASP.NET Core host, middleware)   │
+│  ├── DaemonNexus.HttpApi         (API Controllers)                 │
 │  └── Angular App           (SPA Frontend)                    │
 ├──────────────────────────────────────────────────────────────┤
 │  Application Layer                                            │
-│  ├── MyERP.Application.Contracts  (DTOs, Interfaces, Perms)  │
-│  └── MyERP.Application            (AppService implementations)│
+│  ├── DaemonNexus.Application.Contracts  (DTOs, Interfaces, Perms)  │
+│  └── DaemonNexus.Application            (AppService implementations)│
 ├──────────────────────────────────────────────────────────────┤
 │  Domain Layer                                                 │
-│  ├── MyERP.Domain.Shared   (Enums, Constants, Error Codes)   │
-│  └── MyERP.Domain          (Entities, Domain Services, Events)│
+│  ├── DaemonNexus.Domain.Shared   (Enums, Constants, Error Codes)   │
+│  └── DaemonNexus.Domain          (Entities, Domain Services, Events)│
 ├──────────────────────────────────────────────────────────────┤
 │  Infrastructure Layer                                         │
-│  └── MyERP.EntityFrameworkCore  (DbContext, Repos, Migrations)│
+│  └── DaemonNexus.EntityFrameworkCore  (DbContext, Repos, Migrations)│
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -61,22 +61,22 @@
 
 | Module | Namespace | Table Prefix | Description |
 |--------|-----------|--------------|-------------|
-| Core | `MyERP.Core` | `App` | Company, Branch, Document Series |
-| Accounting | `MyERP.Accounting` | `Acc_` | Chart of Accounts, Journal Entries, Fiscal Years, Payment Entries |
-| Sales | `MyERP.Sales` | `Sal_` | Quotations, Sales Orders, Delivery Notes, Sales Invoices |
-| Purchasing | `MyERP.Purchasing` | `Pur_` | Purchase Orders, Purchase Receipts, Purchase Invoices |
-| Inventory | `MyERP.Inventory` | `Inv_` | Items, Warehouses, Stock Entries, Stock Ledger |
-| Tax | `MyERP.Tax` | `Tax_` | Tax Categories, Tax Rules, SST |
-| HR | `MyERP.HumanResources` | `Hr_` | Employees, Payroll, Contribution Rules |
-| E-Invoice | `MyERP.EInvoice` | `EInv_` | LHDN Integration, Submissions, Success Logs |
-| CRM | `MyERP.CRM` | `CRM_` | Leads, Opportunities |
-| Projects | `MyERP.Projects` | `Prj_` | Projects, Tasks, Dependencies |
-| Assets | `MyERP.Assets` | `Ast_` | Fixed Assets, Depreciation |
-| Manufacturing | `MyERP.Manufacturing` | `Mfg_` | Bills of Material, Work Orders |
-| Workflow | `MyERP.Workflow` | `Wf_` | Approval Rules, Approval Requests |
-| Automation | `MyERP.Automation` | `Auto_` | Automation Rules, Execution Logs |
-| Notifications | `MyERP.Notifications` | `App_` | In-App Notifications |
-| Import/Export | `MyERP.ImportExport` | `App_` | Import Jobs |
+| Core | `DaemonNexus.Core` | `App` | Company, Branch, Document Series |
+| Accounting | `DaemonNexus.Accounting` | `Acc_` | Chart of Accounts, Journal Entries, Fiscal Years, Payment Entries |
+| Sales | `DaemonNexus.Sales` | `Sal_` | Quotations, Sales Orders, Delivery Notes, Sales Invoices |
+| Purchasing | `DaemonNexus.Purchasing` | `Pur_` | Purchase Orders, Purchase Receipts, Purchase Invoices |
+| Inventory | `DaemonNexus.Inventory` | `Inv_` | Items, Warehouses, Stock Entries, Stock Ledger |
+| Tax | `DaemonNexus.Tax` | `Tax_` | Tax Categories, Tax Rules, SST |
+| HR | `DaemonNexus.HumanResources` | `Hr_` | Employees, Payroll, Contribution Rules |
+| E-Invoice | `DaemonNexus.EInvoice` | `EInv_` | LHDN Integration, Submissions, Success Logs |
+| CRM | `DaemonNexus.CRM` | `CRM_` | Leads, Opportunities |
+| Projects | `DaemonNexus.Projects` | `Prj_` | Projects, Tasks, Dependencies |
+| Assets | `DaemonNexus.Assets` | `Ast_` | Fixed Assets, Depreciation |
+| Manufacturing | `DaemonNexus.Manufacturing` | `Mfg_` | Bills of Material, Work Orders |
+| Workflow | `DaemonNexus.Workflow` | `Wf_` | Approval Rules, Approval Requests |
+| Automation | `DaemonNexus.Automation` | `Auto_` | Automation Rules, Execution Logs |
+| Notifications | `DaemonNexus.Notifications` | `App_` | In-App Notifications |
+| Import/Export | `DaemonNexus.ImportExport` | `App_` | Import Jobs |
 
 ## Data Flow — Sales Invoice Lifecycle
 

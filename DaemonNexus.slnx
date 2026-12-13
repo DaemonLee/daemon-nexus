@@ -1,0 +1,20 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/DaemonNexus.Domain/DaemonNexus.Domain.csproj" />
+        <Project Path="src/DaemonNexus.Application/DaemonNexus.Application.csproj" />
+        <Project Path="src/DaemonNexus.EntityFrameworkCore/DaemonNexus.EntityFrameworkCore.csproj" />
+        <Project Path="src/DaemonNexus.Domain.Shared/DaemonNexus.Domain.Shared.csproj" />
+        <Project Path="src/DaemonNexus.Application.Contracts/DaemonNexus.Application.Contracts.csproj" />
+        <Project Path="src/DaemonNexus.HttpApi/DaemonNexus.HttpApi.csproj" />
+        <Project Path="src/DaemonNexus.HttpApi.Client/DaemonNexus.HttpApi.Client.csproj" />
+        <Project Path="src/DaemonNexus.HttpApi.Host/DaemonNexus.HttpApi.Host.csproj" />
+        <Project Path="src/DaemonNexus.DbMigrator/DaemonNexus.DbMigrator.csproj" />
+    </Folder>
+    <Folder Name="/test/">
+        <Project Path="test/DaemonNexus.Application.Tests/DaemonNexus.Application.Tests.csproj" />
+        <Project Path="test/DaemonNexus.EntityFrameworkCore.Tests/DaemonNexus.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/DaemonNexus.TestBase/DaemonNexus.TestBase.csproj" />
+        <Project Path="test/DaemonNexus.Domain.Tests/DaemonNexus.Domain.Tests.csproj" />
+        <Project Path="test/DaemonNexus.HttpApi.Client.ConsoleTestApp/DaemonNexus.HttpApi.Client.ConsoleTestApp.csproj" />
+    </Folder>
+</Solution>

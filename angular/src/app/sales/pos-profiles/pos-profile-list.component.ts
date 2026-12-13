@@ -17,9 +17,9 @@ import { ToasterService, ConfirmationService, Confirmation } from '@abp/ng.theme
   template: `
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="bi bi-shop me-2"></i>{{ 'MyERP::PosProfiles' | abpLocalization }}</h5>
+        <h5 class="mb-0"><i class="bi bi-shop me-2"></i>{{ 'DaemonNexus::PosProfiles' | abpLocalization }}</h5>
         <a routerLink="new" class="btn btn-primary btn-sm">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::NewPosProfile' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::NewPosProfile' | abpLocalization }}
         </a>
       </div>
       <div class="card-body">
@@ -27,12 +27,12 @@ import { ToasterService, ConfirmationService, Confirmation } from '@abp/ng.theme
           <table class="table table-hover align-middle">
             <thead class="table-light">
               <tr>
-                <th>{{ 'MyERP::ProfileName' | abpLocalization }}</th>
-                <th>{{ 'MyERP::InvoiceType' | abpLocalization }}</th>
-                <th>{{ 'MyERP::Currency' | abpLocalization }}</th>
-                <th class="text-center">{{ 'MyERP::ValidateStock' | abpLocalization }}</th>
-                <th class="text-center">{{ 'MyERP::PaymentModes' | abpLocalization }}</th>
-                <th class="text-center">{{ 'MyERP::Status' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::ProfileName' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::InvoiceType' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::Currency' | abpLocalization }}</th>
+                <th class="text-center">{{ 'DaemonNexus::ValidateStock' | abpLocalization }}</th>
+                <th class="text-center">{{ 'DaemonNexus::PaymentModes' | abpLocalization }}</th>
+                <th class="text-center">{{ 'DaemonNexus::Status' | abpLocalization }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -80,7 +80,7 @@ import { ToasterService, ConfirmationService, Confirmation } from '@abp/ng.theme
               } @empty {
                 <tr>
                   <td colspan="7" class="text-center text-muted py-4">
-                    {{ 'MyERP::NoRecordsFound' | abpLocalization }}
+                    {{ 'DaemonNexus::NoRecordsFound' | abpLocalization }}
                   </td>
                 </tr>
               }
@@ -121,15 +121,15 @@ export class PosProfileListComponent implements OnInit {
 
   enable(id: string) {
     this.service.enable(id).subscribe({
-      next: () => { this.toaster.success('MyERP::SuccessfullyUpdated'); this.loadData(); },
+      next: () => { this.toaster.success('DaemonNexus::SuccessfullyUpdated'); this.loadData(); },
     });
   }
 
   disable(id: string) {
-    this.confirmation.warn('MyERP::AreYouSure', 'MyERP::AreYouSure').subscribe((status) => {
+    this.confirmation.warn('DaemonNexus::AreYouSure', 'DaemonNexus::AreYouSure').subscribe((status) => {
       if (status === Confirmation.Status.confirm) {
         this.service.disable(id).subscribe({
-          next: () => { this.toaster.success('MyERP::SuccessfullyUpdated'); this.loadData(); },
+          next: () => { this.toaster.success('DaemonNexus::SuccessfullyUpdated'); this.loadData(); },
         });
       }
     });

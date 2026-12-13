@@ -21,29 +21,29 @@ describe('CompanyContextService', () => {
       const id = 'abc-123';
       const name = 'My Company';
 
-      localStorage.setItem('myerp_company_id', id);
-      localStorage.setItem('myerp_company_name', name);
+      localStorage.setItem('daemonnexus_company_id', id);
+      localStorage.setItem('daemonnexus_company_name', name);
 
-      expect(localStorage.getItem('myerp_company_id')).toBe('abc-123');
-      expect(localStorage.getItem('myerp_company_name')).toBe('My Company');
+      expect(localStorage.getItem('daemonnexus_company_id')).toBe('abc-123');
+      expect(localStorage.getItem('daemonnexus_company_name')).toBe('My Company');
     });
   });
 
   describe('localStorage restoration', () => {
     it('should restore saved company on construction', () => {
-      localStorage.setItem('myerp_company_id', 'test-id');
-      localStorage.setItem('myerp_company_name', 'Test Corp');
+      localStorage.setItem('daemonnexus_company_id', 'test-id');
+      localStorage.setItem('daemonnexus_company_name', 'Test Corp');
 
       // The constructor reads from localStorage
-      const id = localStorage.getItem('myerp_company_id');
-      const name = localStorage.getItem('myerp_company_name');
+      const id = localStorage.getItem('daemonnexus_company_id');
+      const name = localStorage.getItem('daemonnexus_company_name');
 
       expect(id).toBe('test-id');
       expect(name).toBe('Test Corp');
     });
 
     it('should handle missing localStorage gracefully', () => {
-      const id = localStorage.getItem('myerp_company_id');
+      const id = localStorage.getItem('daemonnexus_company_id');
       expect(id).toBeNull();
     });
   });

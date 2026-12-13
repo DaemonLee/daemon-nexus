@@ -1,5 +1,5 @@
 # =============================================================================
-# MyERP — Self-Hosted with HTTPS (Traefik + Let's Encrypt)
+# Daemon Nexus — Self-Hosted with HTTPS (Traefik + Let's Encrypt)
 # =============================================================================
 # Usage:
 #   1. Set DOMAIN, ACME_EMAIL in .env
@@ -9,12 +9,12 @@
 services:
   traefik:
     image: traefik:v3
-    container_name: myerp-proxy
+    container_name: daemon-nexus-proxy
     restart: unless-stopped
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
-      - "--providers.docker.network=myerp-network"
+      - "--providers.docker.network=daemon-nexus-network"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
@@ -26,9 +26,9 @@ services:
       - "443:443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - myerp_letsencrypt:/letsencrypt
+      - daemon_nexus_letsencrypt:/letsencrypt
     networks:
-      - myerp-network
+      - daemon-nexus-network
 
   api:
     labels:
@@ -53,5 +53,5 @@ services:
       - "traefik.http.services.web.loadbalancer.server.port=80"
 
 volumes:
-  myerp_letsencrypt:
+  daemon_nexus_letsencrypt:
     driver: local

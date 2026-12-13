@@ -1,0 +1,5 @@
+namespace DaemonNexus.EntityFrameworkCore.Applications;
+
+public class EfCoreUpstreamBatch37IntegrationTests : UpstreamBatch37IntegrationTests<DaemonNexusEntityFrameworkCoreTestModule>
+{
+}

@@ -23,19 +23,19 @@ import { ToasterService } from '@abp/ng.theme.shared';
       <div class="card-header">
         <h5 class="mb-0">
           <i class="bi bi-bank me-2"></i>
-          {{ (isEditMode ? 'MyERP::EditBankAccount' : 'MyERP::NewBankAccount') | abpLocalization }}
+          {{ (isEditMode ? 'DaemonNexus::EditBankAccount' : 'DaemonNexus::NewBankAccount') | abpLocalization }}
         </h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::AccountName' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::AccountName' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="accountName"
                 [placeholder]="'::Placeholder:BankAccountName' | abpLocalization" />
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::BankName' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::BankName' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="bankName"
                 [placeholder]="'::Placeholder:BankName' | abpLocalization" />
             </div>
@@ -43,30 +43,30 @@ import { ToasterService } from '@abp/ng.theme.shared';
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::BankAccountNo' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::BankAccountNo' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="bankAccountNo" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Iban' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Iban' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="iban" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::SwiftCode' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::SwiftCode' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="swiftCode" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::BranchCode' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::BranchCode' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="branchCode" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Currency' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Currency' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="currencyCode" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::GLAccount' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::GLAccount' | abpLocalization }} *</label>
               <select class="form-select" formControlName="accountId">
                 <option value="">{{ '::SelectAccount' | abpLocalization }}</option>
                 @for (acc of accounts(); track acc.id) {
@@ -81,7 +81,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
               <div class="form-check mt-3">
                 <input type="checkbox" class="form-check-input" formControlName="isCompanyAccount" id="isCompanyAccount" />
                 <label class="form-check-label" for="isCompanyAccount">
-                  {{ 'MyERP::IsCompanyAccount' | abpLocalization }}
+                  {{ 'DaemonNexus::IsCompanyAccount' | abpLocalization }}
                 </label>
               </div>
             </div>
@@ -89,7 +89,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
               <div class="form-check mt-3">
                 <input type="checkbox" class="form-check-input" formControlName="isCreditCard" id="isCreditCard" />
                 <label class="form-check-label" for="isCreditCard">
-                  {{ 'MyERP::CreditCard' | abpLocalization }}
+                  {{ 'DaemonNexus::CreditCard' | abpLocalization }}
                 </label>
               </div>
             </div>
@@ -98,7 +98,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
           @if (!form.value.isCompanyAccount) {
             <div class="row mb-3">
               <div class="col-md-4">
-                <label class="form-label">{{ 'MyERP::PartyType' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::PartyType' | abpLocalization }}</label>
                 <select class="form-select" formControlName="partyType">
                   <option value="">—</option>
                   <option value="Customer">{{ '::Customer' | abpLocalization }}</option>
@@ -106,7 +106,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
                 </select>
               </div>
               <div class="col-md-4">
-                <label class="form-label">{{ 'MyERP::Party' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::Party' | abpLocalization }}</label>
                 <select class="form-select" formControlName="partyId">
                   <option [ngValue]="null">—</option>
                   @if (form.value.partyType === 'Customer') {
@@ -124,9 +124,9 @@ import { ToasterService } from '@abp/ng.theme.shared';
           }
 
           <div class="d-flex justify-content-end gap-2 mt-4">
-            <a routerLink=".." class="btn btn-secondary">{{ 'MyERP::Cancel' | abpLocalization }}</a>
+            <a routerLink=".." class="btn btn-secondary">{{ 'DaemonNexus::Cancel' | abpLocalization }}</a>
             <button type="submit" class="btn btn-primary" [disabled]="!form.valid || saving">
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -221,7 +221,7 @@ export class BankAccountFormComponent implements OnInit {
 
     action$.subscribe({
       next: () => {
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['..'], { relativeTo: this.route });
       },
       error: (err) => { this.saving = false; this.toaster.error(err?.error?.error?.message || '::FailedToSaveBankAccount'); },

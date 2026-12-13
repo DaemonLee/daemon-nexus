@@ -24,20 +24,20 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore dependencies
-        run: dotnet restore MyERP.slnx
+        run: dotnet restore DaemonNexus.slnx
 
       - name: Build
-        run: dotnet build MyERP.slnx --no-restore --configuration Release -warnaserror
+        run: dotnet build DaemonNexus.slnx --no-restore --configuration Release -warnaserror
 
       - name: Test
-        run: dotnet test test/MyERP.Domain.Tests/MyERP.Domain.Tests.csproj --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test test/DaemonNexus.Domain.Tests/DaemonNexus.Domain.Tests.csproj --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
 
       - name: Upload test results
         uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-test-results
-          path: test/MyERP.Domain.Tests/TestResults/*.trx
+          path: test/DaemonNexus.Domain.Tests/TestResults/*.trx
 
   frontend:
     name: Frontend Build, Lint & Test
@@ -77,7 +77,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: angular-dist
-          path: angular/dist/MyERP
+          path: angular/dist/daemon-nexus
 
   docker:
     name: Docker Build
@@ -94,9 +94,9 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: src/MyERP.HttpApi.Host/Dockerfile
+          file: src/DaemonNexus.HttpApi.Host/Dockerfile
           push: false
-          tags: myerp-api:${{ github.sha }}
+          tags: daemon-nexus-api:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -106,6 +106,6 @@ jobs:
           context: angular
           file: angular/Dockerfile
           push: false
-          tags: myerp-angular:${{ github.sha }}
+          tags: daemon-nexus-web:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

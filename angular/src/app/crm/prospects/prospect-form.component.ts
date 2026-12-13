@@ -15,39 +15,39 @@ import { ToasterService } from '@abp/ng.theme.shared';
   template: `
     <div class="card">
       <div class="card-header">
-        <h5 class="mb-0">{{ (isEditMode ? 'MyERP::EditProspect' : 'MyERP::NewProspect') | abpLocalization }}</h5>
+        <h5 class="mb-0">{{ (isEditMode ? 'DaemonNexus::EditProspect' : 'DaemonNexus::NewProspect') | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::ProspectName' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::ProspectName' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="prospectName" />
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::Industry' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Industry' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="industry" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::Website' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Website' | abpLocalization }}</label>
               <input type="url" class="form-control" formControlName="website" placeholder="https://" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-12">
-              <label class="form-label">{{ 'MyERP::Notes' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Notes' | abpLocalization }}</label>
               <textarea class="form-control" formControlName="notes" rows="4"></textarea>
             </div>
           </div>
 
           <div class="d-flex justify-content-end gap-2">
-            <a routerLink=".." class="btn btn-secondary">{{ 'MyERP::Cancel' | abpLocalization }}</a>
+            <a routerLink=".." class="btn btn-secondary">{{ 'DaemonNexus::Cancel' | abpLocalization }}</a>
             <button type="submit" class="btn btn-primary" [disabled]="!form.valid || saving">
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -107,7 +107,7 @@ export class ProspectFormComponent implements OnInit {
 
     action$.subscribe({
       next: () => {
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['../'], { relativeTo: this.route });
       },
       error: (err) => { this.saving = false; this.toaster.error(err?.error?.error?.message || '::FailedToSaveProspect'); },

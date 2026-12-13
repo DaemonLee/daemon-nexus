@@ -12,7 +12,7 @@
     5. For files with MIXED usage, adds the proxy import alongside HttpClient
     
 .NOTES
-    Run from: MyERP/angular/
+    Run from: daemon-nexus/angular/
     Prerequisites: Proxy services must be up-to-date (run abp generate-proxy -t ng first)
 #>
 

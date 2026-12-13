@@ -5,9 +5,9 @@ const baseUrl = '';
 const oAuthConfig = {
   issuer: '//',
   redirectUri: baseUrl || window.location.origin,
-  clientId: 'MyERP_App',
+  clientId: 'DaemonNexus_App',
   responseType: 'code',
-  scope: 'offline_access MyERP',
+  scope: 'offline_access DaemonNexus',
   requireHttps: true,
 };
 
@@ -15,13 +15,14 @@ export const environment = {
   production: true,
   application: {
     baseUrl: baseUrl || window.location.origin,
-    name: 'MyERP',
+    name: 'Daemon Nexus',
+    logoUrl: 'assets/branding/daemon-nexus-icon.png',
   },
   oAuthConfig,
   apis: {
     default: {
       url: '',
-      rootNamespace: 'MyERP',
+      rootNamespace: 'DaemonNexus',
     },
     AbpAccountPublic: {
       url: oAuthConfig.issuer,

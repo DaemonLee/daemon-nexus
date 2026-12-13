@@ -1,0 +1,26 @@
+using System;
+using DaemonNexus.Projects.Entities;
+using Xunit;
+
+namespace DaemonNexus.Domain.Tests.Projects;
+
+public class TaskTypeTests
+{
+    [Fact]
+    public void TaskType_Creation_SetsPropertiesCorrectly()
+    {
+        var id = Guid.NewGuid();
+        var taskType = new TaskType(id, "Bugfix", 2.5m, "Defect resolution");
+
+        Assert.Equal(id, taskType.Id);
+        Assert.Equal("Bugfix", taskType.Name);
+        Assert.Equal(2.5m, taskType.Weight);
+        Assert.Equal("Defect resolution", taskType.Description);
+    }
+
+    [Fact]
+    public void TaskType_Creation_NegativeWeight_Throws()
+    {
+        Assert.Throws<Volo.Abp.BusinessException>(() => new TaskType(Guid.NewGuid(), "Feature", -5m));
+    }
+}

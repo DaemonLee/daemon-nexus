@@ -1,39 +1,39 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: myerp-postgres
+    container_name: daemon-nexus-postgres
     environment:
-      POSTGRES_USER: myerp
-      POSTGRES_PASSWORD: myerp_dev_2026
-      POSTGRES_DB: MyERP
+      POSTGRES_USER: daemonnexus
+      POSTGRES_PASSWORD: daemonnexus_dev_2026
+      POSTGRES_DB: DaemonNexus
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U myerp -d MyERP"]
+      test: ["CMD-SHELL", "pg_isready -U daemonnexus -d DaemonNexus"]
       interval: 5s
       timeout: 3s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: myerp-redis
+    container_name: daemon-nexus-redis
     ports:
       - "6379:6379"
 
   api:
     build:
       context: .
-      dockerfile: src/MyERP.HttpApi.Host/Dockerfile
-    container_name: myerp-api
+      dockerfile: src/DaemonNexus.HttpApi.Host/Dockerfile
+    container_name: daemon-nexus-api
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://0.0.0.0:5000
-      - ConnectionStrings__Default=Host=postgres;Port=5432;Database=MyERP;Username=myerp;Password=myerp_dev_2026
+      - ConnectionStrings__Default=Host=postgres;Port=5432;Database=DaemonNexus;Username=daemonnexus;Password=daemonnexus_dev_2026
       - Redis__Configuration=redis:6379
     ports:
       - "5000:5000"
@@ -42,7 +42,7 @@ services:
     build:
       context: ./angular
       dockerfile: Dockerfile.local
-    container_name: myerp-angular
+    container_name: daemon-nexus-web
     depends_on:
       - api
     ports:

@@ -16,10 +16,10 @@ import { PaginationComponent, PageEvent } from '../../shared/components/paginati
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">
-          <i class="bi bi-tag me-2"></i>{{ 'MyERP::CustomsTariffNumbers' | abpLocalization }}
+          <i class="bi bi-tag me-2"></i>{{ 'DaemonNexus::CustomsTariffNumbers' | abpLocalization }}
         </h5>
         <a routerLink="new" class="btn btn-primary btn-sm">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::NewCustomsTariffNumber' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::NewCustomsTariffNumber' | abpLocalization }}
         </a>
       </div>
       <div class="card-body">
@@ -34,9 +34,9 @@ import { PaginationComponent, PageEvent } from '../../shared/components/paginati
             <table class="table table-hover align-middle">
               <thead class="table-light">
                 <tr>
-                  <th>{{ 'MyERP::TariffNumber' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::Description' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::Actions' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::TariffNumber' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Description' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::Actions' | abpLocalization }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -50,10 +50,10 @@ import { PaginationComponent, PageEvent } from '../../shared/components/paginati
                     <td>{{ item.description || '-' }}</td>
                     <td class="text-end">
                       <div class="btn-group btn-group-sm">
-                        <a [routerLink]="[item.id, 'edit']" class="btn btn-outline-primary" [title]="'MyERP::Edit' | abpLocalization">
+                        <a [routerLink]="[item.id, 'edit']" class="btn btn-outline-primary" [title]="'DaemonNexus::Edit' | abpLocalization">
                           <i class="bi bi-pencil"></i>
                         </a>
-                        <button class="btn btn-outline-danger" (click)="delete(item.id)" [title]="'MyERP::Delete' | abpLocalization">
+                        <button class="btn btn-outline-danger" (click)="delete(item.id)" [title]="'DaemonNexus::Delete' | abpLocalization">
                           <i class="bi bi-trash"></i>
                         </button>
                       </div>
@@ -62,7 +62,7 @@ import { PaginationComponent, PageEvent } from '../../shared/components/paginati
                 } @empty {
                   <tr>
                     <td colspan="3" class="text-center text-muted py-4">
-                      {{ 'MyERP::NoDataAvailable' | abpLocalization }}
+                      {{ 'DaemonNexus::NoDataAvailable' | abpLocalization }}
                     </td>
                   </tr>
                 }
@@ -106,7 +106,7 @@ export class CustomsTariffNumberListComponent implements OnInit {
   }
 
   delete(id: string): void {
-    this.confirmation.warn('MyERP::DeleteConfirmationMessage', 'MyERP::Delete').subscribe((status: Confirmation.Status) => {
+    this.confirmation.warn('DaemonNexus::DeleteConfirmationMessage', 'DaemonNexus::Delete').subscribe((status: Confirmation.Status) => {
       if (status === Confirmation.Status.confirm) {
         this.store.delete(id);
       }

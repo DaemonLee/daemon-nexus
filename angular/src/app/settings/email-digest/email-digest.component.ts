@@ -16,7 +16,7 @@ import type { EmailDigestSendResultDto } from '../../proxy/core/models';
   template: `
     <div class="card">
       <div class="card-header">
-        <h5 class="mb-0"><i class="bi bi-envelope me-2"></i>{{ 'MyERP::EmailDigest' | abpLocalization }}</h5>
+        <h5 class="mb-0"><i class="bi bi-envelope me-2"></i>{{ 'DaemonNexus::EmailDigest' | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         @if (loading()) {
@@ -27,65 +27,65 @@ import type { EmailDigestSendResultDto } from '../../proxy/core/models';
               <div class="col-md-3">
                 <div class="form-check form-switch mt-4">
                   <input type="checkbox" class="form-check-input" id="enabled" [(ngModel)]="settings.isEnabled" name="isEnabled" />
-                  <label class="form-check-label" for="enabled">{{ 'MyERP::Enabled' | abpLocalization }}</label>
+                  <label class="form-check-label" for="enabled">{{ 'DaemonNexus::Enabled' | abpLocalization }}</label>
                 </div>
               </div>
               <div class="col-md-3">
-                <label class="form-label">{{ 'MyERP::Frequency' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::Frequency' | abpLocalization }}</label>
                 <select class="form-select" [(ngModel)]="settings.frequency" name="frequency">
                   @for (o of frequencyOptions; track o.value) { <option [ngValue]="o.value">{{ o.key }}</option> }
                 </select>
               </div>
               <div class="col-md-6">
-                <label class="form-label">{{ 'MyERP::Recipients' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::Recipients' | abpLocalization }}</label>
                 <input type="text" class="form-control" [(ngModel)]="settings.recipients" name="recipients"
-                  [placeholder]="'MyERP::RecipientsPlaceholder' | abpLocalization" />
-                <small class="form-text text-muted">{{ 'MyERP::RecipientsHelp' | abpLocalization }}</small>
+                  [placeholder]="'DaemonNexus::RecipientsPlaceholder' | abpLocalization" />
+                <small class="form-text text-muted">{{ 'DaemonNexus::RecipientsHelp' | abpLocalization }}</small>
               </div>
             </div>
 
-            <h6 class="text-muted mb-3 mt-4">{{ 'MyERP::DigestContent' | abpLocalization }}</h6>
+            <h6 class="text-muted mb-3 mt-4">{{ 'DaemonNexus::DigestContent' | abpLocalization }}</h6>
             <div class="row mb-3">
               <div class="col-md-4">
                 <div class="form-check form-switch">
                   <input type="checkbox" class="form-check-input" id="includeSo" [(ngModel)]="settings.includeOpenSalesOrders" name="includeSo" />
-                  <label class="form-check-label" for="includeSo">{{ 'MyERP::OpenSalesOrders' | abpLocalization }}</label>
+                  <label class="form-check-label" for="includeSo">{{ 'DaemonNexus::OpenSalesOrders' | abpLocalization }}</label>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="form-check form-switch">
                   <input type="checkbox" class="form-check-input" id="includeOverdue" [(ngModel)]="settings.includeOverdueInvoices" name="includeOverdue" />
-                  <label class="form-check-label" for="includeOverdue">{{ 'MyERP::OverdueInvoices' | abpLocalization }}</label>
+                  <label class="form-check-label" for="includeOverdue">{{ 'DaemonNexus::OverdueInvoices' | abpLocalization }}</label>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="form-check form-switch">
                   <input type="checkbox" class="form-check-input" id="includeLowStock" [(ngModel)]="settings.includeLowStockItems" name="includeLowStock" />
-                  <label class="form-check-label" for="includeLowStock">{{ 'MyERP::LowStockItems' | abpLocalization }}</label>
+                  <label class="form-check-label" for="includeLowStock">{{ 'DaemonNexus::LowStockItems' | abpLocalization }}</label>
                 </div>
               </div>
             </div>
 
             @if (lastSentAt()) {
-              <p class="text-muted small">{{ 'MyERP::LastSentAt' | abpLocalization }}: {{ lastSentAt() | date:'dd/MM/yyyy HH:mm' }}</p>
+              <p class="text-muted small">{{ 'DaemonNexus::LastSentAt' | abpLocalization }}: {{ lastSentAt() | date:'dd/MM/yyyy HH:mm' }}</p>
             }
 
             <div class="d-flex justify-content-end gap-2 mt-4">
               <button type="button" class="btn btn-outline-secondary" [disabled]="sending()" (click)="sendNow()">
                 @if (sending()) { <i class="fa fa-spinner fa-spin me-1"></i> }
-                {{ 'MyERP::SendNow' | abpLocalization }}
+                {{ 'DaemonNexus::SendNow' | abpLocalization }}
               </button>
               <button type="submit" class="btn btn-primary" [disabled]="saving()">
-                <i class="bi bi-check-lg me-1"></i>{{ 'MyERP::Save' | abpLocalization }}
+                <i class="bi bi-check-lg me-1"></i>{{ 'DaemonNexus::Save' | abpLocalization }}
               </button>
             </div>
 
             @if (lastResult()) {
               <div class="alert alert-info mt-3 mb-0">
-                {{ 'MyERP::DigestSentSummary' | abpLocalization }}:
-                {{ lastResult()!.recipientCount }} {{ 'MyERP::Recipients' | abpLocalization }},
-                {{ lastResult()!.openSalesOrderCount }} {{ 'MyERP::OpenSalesOrders' | abpLocalization }}, {{ lastResult()!.overdueInvoiceCount }} {{ 'MyERP::OverdueInvoices' | abpLocalization }},
-                {{ lastResult()!.lowStockItemCount }} {{ 'MyERP::LowStockItems' | abpLocalization }}.
+                {{ 'DaemonNexus::DigestSentSummary' | abpLocalization }}:
+                {{ lastResult()!.recipientCount }} {{ 'DaemonNexus::Recipients' | abpLocalization }},
+                {{ lastResult()!.openSalesOrderCount }} {{ 'DaemonNexus::OpenSalesOrders' | abpLocalization }}, {{ lastResult()!.overdueInvoiceCount }} {{ 'DaemonNexus::OverdueInvoices' | abpLocalization }},
+                {{ lastResult()!.lowStockItemCount }} {{ 'DaemonNexus::LowStockItems' | abpLocalization }}.
               </div>
             }
           </form>
@@ -145,7 +145,7 @@ export class EmailDigestComponent implements OnInit {
     if (!cid) return;
     this.saving.set(true);
     this.service.updateSettings({ companyId: cid, ...this.settings }).subscribe({
-      next: () => { this.saving.set(false); this.toaster.success('MyERP::SuccessfullySaved'); },
+      next: () => { this.saving.set(false); this.toaster.success('DaemonNexus::SuccessfullySaved'); },
       error: (err: any) => { this.saving.set(false); this.toaster.error(err?.error?.error?.message ?? '::SaveFailed'); },
     });
   }
@@ -159,7 +159,7 @@ export class EmailDigestComponent implements OnInit {
         this.sending.set(false);
         this.lastResult.set(result);
         this.lastSentAt.set(new Date().toISOString());
-        this.toaster.success('MyERP::DigestSent');
+        this.toaster.success('DaemonNexus::DigestSent');
       },
       error: (err: any) => { this.sending.set(false); this.toaster.error(err?.error?.error?.message ?? '::OperationFailed'); },
     });

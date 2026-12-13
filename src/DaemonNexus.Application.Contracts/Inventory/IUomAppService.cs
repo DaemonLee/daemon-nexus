@@ -1,0 +1,14 @@
+using System;
+using System.Threading.Tasks;
+using Volo.Abp.Application.Dtos;
+using Volo.Abp.Application.Services;
+
+namespace DaemonNexus.Inventory;
+
+public interface IUomAppService : IApplicationService
+{
+    Task<PagedResultDto<UomDto>> GetListAsync(GetUomListDto input);
+    Task<UomDto> GetAsync(Guid id);
+    Task<UomDto> CreateAsync(CreateUomDto input);
+    Task DeleteAsync(Guid id);
+}

@@ -21,7 +21,7 @@ describe('DeliveryTripListComponent', () => {
     return runInInjectionContext(injector, () => new DeliveryTripListComponent());
   }
 
-  it('requires MyERP.DeliveryNotes permission when trip stops link Delivery Notes', () => {
+  it('requires DaemonNexus.DeliveryNotes permission when trip stops link Delivery Notes', () => {
     const tripWithDn = {
       id: 'trip-1',
       deliveryStops: [{ deliveryNoteId: 'dn-1', deliveryNoteNumber: 'DN-001' }],
@@ -31,14 +31,14 @@ describe('DeliveryTripListComponent', () => {
       deliveryStops: [{ address: '123 Main St' }],
     } as any;
 
-    const noDnRead = createComponent({ 'MyERP.DeliveryTrips.Edit': true, 'MyERP.DeliveryNotes': false });
+    const noDnRead = createComponent({ 'DaemonNexus.DeliveryTrips.Edit': true, 'DaemonNexus.DeliveryNotes': false });
     expect(noDnRead.canNotifyCustomers(tripWithDn)).toBe(false);
     expect(noDnRead.canNotifyCustomers(tripWithoutDn)).toBe(true);
 
-    const withDnRead = createComponent({ 'MyERP.DeliveryTrips.Edit': true, 'MyERP.DeliveryNotes': true });
+    const withDnRead = createComponent({ 'DaemonNexus.DeliveryTrips.Edit': true, 'DaemonNexus.DeliveryNotes': true });
     expect(withDnRead.canNotifyCustomers(tripWithDn)).toBe(true);
 
-    const noEdit = createComponent({ 'MyERP.DeliveryTrips.Edit': false, 'MyERP.DeliveryNotes': true });
+    const noEdit = createComponent({ 'DaemonNexus.DeliveryTrips.Edit': false, 'DaemonNexus.DeliveryNotes': true });
     expect(noEdit.canNotifyCustomers(tripWithDn)).toBe(false);
   });
 });

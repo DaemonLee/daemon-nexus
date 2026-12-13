@@ -5,9 +5,9 @@ const baseUrl = 'http://localhost:4200';
 const oAuthConfig = {
   issuer: 'https://localhost:44340/',
   redirectUri: baseUrl,
-  clientId: 'MyERP_App',
+  clientId: 'DaemonNexus_App',
   responseType: 'code',
-  scope: 'offline_access MyERP',
+  scope: 'offline_access DaemonNexus',
   requireHttps: true,
 };
 
@@ -15,13 +15,14 @@ export const environment = {
   production: false,
   application: {
     baseUrl,
-    name: 'MyERP',
+    name: 'Daemon Nexus',
+    logoUrl: 'assets/branding/daemon-nexus-icon.png',
   },
   oAuthConfig,
   apis: {
     default: {
       url: 'https://localhost:44340',
-      rootNamespace: 'MyERP',
+      rootNamespace: 'DaemonNexus',
     },
     AbpAccountPublic: {
       url: oAuthConfig.issuer,

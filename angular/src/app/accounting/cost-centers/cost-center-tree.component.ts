@@ -26,9 +26,9 @@ interface CcNode {
   template: `
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="bi bi-bullseye me-2"></i>{{ 'MyERP::CostCenters' | abpLocalization }}</h5>
+        <h5 class="mb-0"><i class="bi bi-bullseye me-2"></i>{{ 'DaemonNexus::CostCenters' | abpLocalization }}</h5>
         <button class="btn btn-primary btn-sm" (click)="showForm = true; resetForm()">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::NewCostCenter' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::NewCostCenter' | abpLocalization }}
         </button>
       </div>
       <div class="card-body">
@@ -36,28 +36,28 @@ interface CcNode {
           <div class="border rounded p-3 mb-3 bg-light">
             <div class="row g-2">
               <div class="col-md-4">
-                <label class="form-label">{{ 'MyERP::Name' | abpLocalization }} *</label>
+                <label class="form-label">{{ 'DaemonNexus::Name' | abpLocalization }} *</label>
                 <input class="form-control form-control-sm" [(ngModel)]="formName" />
               </div>
               <div class="col-md-3">
-                <label class="form-label">{{ 'MyERP::Parent' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::Parent' | abpLocalization }}</label>
                 <select class="form-select form-select-sm" [(ngModel)]="formParentId">
-                  <option [ngValue]="null">{{ 'MyERP::Root' | abpLocalization }}</option>
+                  <option [ngValue]="null">{{ 'DaemonNexus::Root' | abpLocalization }}</option>
                   @for (g of groups(); track g.id) {
                     <option [value]="g.id">{{ g.name }}</option>
                   }
                 </select>
               </div>
               <div class="col-md-2">
-                <label class="form-label">{{ 'MyERP::Group' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::Group' | abpLocalization }}</label>
                 <div class="form-check mt-1">
                   <input type="checkbox" class="form-check-input" [(ngModel)]="formIsGroup" id="ccGrp" />
-                  <label class="form-check-label" for="ccGrp">{{ 'MyERP::Yes' | abpLocalization }}</label>
+                  <label class="form-check-label" for="ccGrp">{{ 'DaemonNexus::Yes' | abpLocalization }}</label>
                 </div>
               </div>
               <div class="col-md-3 d-flex align-items-end gap-2">
-                <button class="btn btn-primary btn-sm" (click)="save()" [disabled]="!formName">{{ 'MyERP::Save' | abpLocalization }}</button>
-                <button class="btn btn-secondary btn-sm" (click)="showForm = false">{{ 'MyERP::Cancel' | abpLocalization }}</button>
+                <button class="btn btn-primary btn-sm" (click)="save()" [disabled]="!formName">{{ 'DaemonNexus::Save' | abpLocalization }}</button>
+                <button class="btn btn-secondary btn-sm" (click)="showForm = false">{{ 'DaemonNexus::Cancel' | abpLocalization }}</button>
               </div>
             </div>
           </div>
@@ -89,7 +89,7 @@ interface CcNode {
                     <span class="badge bg-light text-dark border ms-2">{{ node.costCenterNumber }}</span>
                   }
                   @if (!node.isActive) {
-                    <span class="badge bg-secondary ms-2">{{ 'MyERP::Disabled' | abpLocalization }}</span>
+                    <span class="badge bg-secondary ms-2">{{ 'DaemonNexus::Disabled' | abpLocalization }}</span>
                   }
                 </span>
                 @if (node.isGroup) {
@@ -99,7 +99,7 @@ interface CcNode {
                 }
               </div>
             } @empty {
-              <div class="text-center text-muted py-4">{{ 'MyERP::NoCostCentersDefined' | abpLocalization }}</div>
+              <div class="text-center text-muted py-4">{{ 'DaemonNexus::NoCostCentersDefined' | abpLocalization }}</div>
             }
           </div>
         }
@@ -164,7 +164,7 @@ export class CostCenterTreeComponent implements OnInit {
   save() {
     if (!this.formName) return;
     this.service.create({ name: this.formName, parentId: this.formParentId || undefined, isGroup: this.formIsGroup, companyId: this.companyContext.currentCompanyId() } as any).subscribe({
-      next: () => { this.toaster.success('MyERP::SuccessfullySaved'); this.showForm = false; this.loadData(); },
+      next: () => { this.toaster.success('DaemonNexus::SuccessfullySaved'); this.showForm = false; this.loadData(); },
       error: (err) => this.toaster.error(err?.error?.error?.message ?? '::SaveFailed'),
     });
   }

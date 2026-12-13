@@ -193,8 +193,8 @@ export class JournalEntryDetailComponent implements OnInit {
     const j = this.je();
     if (!j) return [];
     const actions: WorkflowAction[] = [];
-    const canPost = this.permissionService?.getGrantedPolicy('MyERP.JournalEntries.Post') ?? true;
-    const canCreate = this.permissionService?.getGrantedPolicy('MyERP.JournalEntries.Create') ?? true;
+    const canPost = this.permissionService?.getGrantedPolicy('DaemonNexus.JournalEntries.Post') ?? true;
+    const canCreate = this.permissionService?.getGrantedPolicy('DaemonNexus.JournalEntries.Create') ?? true;
 
     if (j.status === 'Draft' && canPost) {
       actions.push({ name: 'post', label: this.label('::Post', 'Post'), icon: 'check-double', color: 'success' });

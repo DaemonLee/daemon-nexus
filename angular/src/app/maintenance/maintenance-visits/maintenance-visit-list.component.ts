@@ -18,16 +18,16 @@ import { Confirmation, ConfirmationService, ToasterService } from '@abp/ng.theme
   template: `
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">{{ 'MyERP::MaintenanceVisits' | abpLocalization }}</h5>
+        <h5 class="mb-0">{{ 'DaemonNexus::MaintenanceVisits' | abpLocalization }}</h5>
         <a routerLink="new" class="btn btn-primary btn-sm">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::NewMaintenanceVisit' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::NewMaintenanceVisit' | abpLocalization }}
         </a>
       </div>
       <div class="card-body">
         <div class="row mb-3">
           <div class="col-md-3">
             <select class="form-select form-select-sm" [(ngModel)]="filterStatus" (change)="loadData()">
-              <option [ngValue]="null">{{ 'MyERP::AllStatuses' | abpLocalization }}</option>
+              <option [ngValue]="null">{{ 'DaemonNexus::AllStatuses' | abpLocalization }}</option>
               <option [ngValue]="0">Open</option>
               <option [ngValue]="1">Partially Completed</option>
               <option [ngValue]="2">Completed</option>
@@ -36,7 +36,7 @@ import { Confirmation, ConfirmationService, ToasterService } from '@abp/ng.theme
           </div>
           <div class="col-md-3">
             <select class="form-select form-select-sm" [(ngModel)]="filterType" (change)="loadData()">
-              <option value="">{{ 'MyERP::AllTypes' | abpLocalization }}</option>
+              <option value="">{{ 'DaemonNexus::AllTypes' | abpLocalization }}</option>
               <option value="Scheduled">Scheduled</option>
               <option value="Unscheduled">Unscheduled</option>
               <option value="Breakdown">Breakdown</option>
@@ -48,10 +48,10 @@ import { Confirmation, ConfirmationService, ToasterService } from '@abp/ng.theme
           <table class="table table-hover align-middle">
             <thead class="table-light">
               <tr>
-                <th>{{ 'MyERP::VisitDate' | abpLocalization }}</th>
-                <th>{{ 'MyERP::MaintenanceType' | abpLocalization }}</th>
-                <th>{{ 'MyERP::Customer' | abpLocalization }}</th>
-                <th>{{ 'MyERP::Status' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::VisitDate' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::MaintenanceType' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::Customer' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::Status' | abpLocalization }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -82,7 +82,7 @@ import { Confirmation, ConfirmationService, ToasterService } from '@abp/ng.theme
               } @empty {
                 <tr>
                   <td colspan="5" class="text-center text-muted py-4">
-                    {{ 'MyERP::NoRecordsFound' | abpLocalization }}
+                    {{ 'DaemonNexus::NoRecordsFound' | abpLocalization }}
                   </td>
                 </tr>
               }

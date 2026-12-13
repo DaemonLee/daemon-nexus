@@ -114,16 +114,16 @@ export class ContractListComponent implements OnInit {
 
   sign(id: string) {
     this.service.sign(id).subscribe({
-      next: () => { this.toaster.success('MyERP::SuccessfullyUpdated'); this.loadData(); },
+      next: () => { this.toaster.success('DaemonNexus::SuccessfullyUpdated'); this.loadData(); },
       error: (err: any) => this.toaster.error(err?.error?.error?.message ?? '::SignFailed'),
     });
   }
 
   cancel(id: string) {
-    this.confirmation.warn('MyERP::CancelConfirmation', 'MyERP::AreYouSure').subscribe(status => {
+    this.confirmation.warn('DaemonNexus::CancelConfirmation', 'DaemonNexus::AreYouSure').subscribe(status => {
       if (status !== Confirmation.Status.confirm) return;
       this.service.cancel(id).subscribe({
-        next: () => { this.toaster.success('MyERP::SuccessfullyCancelled'); this.loadData(); },
+        next: () => { this.toaster.success('DaemonNexus::SuccessfullyCancelled'); this.loadData(); },
         error: (err: any) => this.toaster.error(err?.error?.error?.message ?? '::CancelFailed'),
       });
     });

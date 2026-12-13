@@ -4,7 +4,7 @@ $jobs = @()
 
 $jobs += Start-Job -Name "DbMigrator" -ScriptBlock {
     $ErrorActionPreference = "Stop"
-    Set-Location (Join-Path $using:scriptRoot "../../src/MyERP.DbMigrator")
+    Set-Location (Join-Path $using:scriptRoot "../../src/DaemonNexus.DbMigrator")
     dotnet run
 
     if ($LASTEXITCODE -ne 0) {

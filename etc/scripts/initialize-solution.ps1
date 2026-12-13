@@ -25,7 +25,7 @@ $jobs += Start-Job -Name "InstallLibs" -ScriptBlock {
 
 $jobs += Start-Job -Name "DbMigrator" -ScriptBlock {
     $ErrorActionPreference = "Stop"
-    Set-Location (Join-Path $using:scriptRoot "../../src/MyERP.DbMigrator")
+    Set-Location (Join-Path $using:scriptRoot "../../src/DaemonNexus.DbMigrator")
     dotnet run
     dotnet run
 
@@ -36,7 +36,7 @@ $jobs += Start-Job -Name "DbMigrator" -ScriptBlock {
 
 $jobs += Start-Job -Name "DevCert" -ScriptBlock {
     $ErrorActionPreference = "Stop"
-    Set-Location (Join-Path $using:scriptRoot "../../src/MyERP.HttpApi.Host")
+    Set-Location (Join-Path $using:scriptRoot "../../src/DaemonNexus.HttpApi.Host")
     dotnet dev-certs https -v -ep openiddict.pfx -p 4d9e46b1-f148-4c7a-a18c-7b6c6b90b54e
 
     if ($LASTEXITCODE -ne 0) {

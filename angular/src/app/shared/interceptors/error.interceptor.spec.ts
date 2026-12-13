@@ -39,11 +39,11 @@ describe('Error interceptor logic', () => {
   it('should extract ABP business exception message', () => {
     const error = new HttpErrorResponse({
       status: 400,
-      error: { error: { code: 'MyERP:05002', message: 'Insufficient stock for Item A' } }
+      error: { error: { code: 'DaemonNexus:05002', message: 'Insufficient stock for Item A' } }
     });
     const result = classifyError(error);
     expect(result.action).toBe('error');
-    expect(result.title).toBe('MyERP:05002');
+    expect(result.title).toBe('DaemonNexus:05002');
     expect(result.message).toBe('Insufficient stock for Item A');
   });
 
@@ -91,11 +91,11 @@ describe('Error interceptor logic', () => {
   it('should prioritize ABP message over status classification', () => {
     const error = new HttpErrorResponse({
       status: 500,
-      error: { error: { code: 'MyERP:99999', message: 'Custom business error' } }
+      error: { error: { code: 'DaemonNexus:99999', message: 'Custom business error' } }
     });
     const result = classifyError(error);
     // ABP error takes priority over generic 500 handling
     expect(result.message).toBe('Custom business error');
-    expect(result.title).toBe('MyERP:99999');
+    expect(result.title).toBe('DaemonNexus:99999');
   });
 });

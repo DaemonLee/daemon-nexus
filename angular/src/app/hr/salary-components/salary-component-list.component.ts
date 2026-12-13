@@ -106,16 +106,16 @@ export class SalaryComponentListComponent implements OnInit {
   save() {
     if (!this.newItem.name) return;
     this.service.create(this.newItem).subscribe({
-      next: () => { this.toaster.success('MyERP::SuccessfullySaved'); this.showForm = false; this.newItem = { name: '', componentType: 0, isStatutory: false, isTaxApplicable: true }; this.load(); },
+      next: () => { this.toaster.success('DaemonNexus::SuccessfullySaved'); this.showForm = false; this.newItem = { name: '', componentType: 0, isStatutory: false, isTaxApplicable: true }; this.load(); },
       error: (err: any) => this.toaster.error(err?.error?.error?.data?.detail ?? err?.error?.error?.message ?? '::OperationFailed')
     });
   }
 
   remove(id: string) {
-    this.confirmation.warn('MyERP::AreYouSure', 'MyERP::AreYouSure').subscribe(status => {
+    this.confirmation.warn('DaemonNexus::AreYouSure', 'DaemonNexus::AreYouSure').subscribe(status => {
       if (status !== Confirmation.Status.confirm) return;
       this.service.delete(id).subscribe({
-        next: () => { this.toaster.success('MyERP::SuccessfullyDeleted'); this.load(); },
+        next: () => { this.toaster.success('DaemonNexus::SuccessfullyDeleted'); this.load(); },
         error: (err: any) => this.toaster.error(err?.error?.error?.message ?? '::DeleteFailed'),
       });
     });

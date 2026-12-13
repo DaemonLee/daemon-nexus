@@ -1,5 +1,5 @@
 #!/bin/sh
-# MyERP Web — Docker Entrypoint
+# Daemon Nexus Web — Docker Entrypoint
 # Injects runtime environment config (API_URL) into the Angular app at container start.
 
 set -e
@@ -11,19 +11,19 @@ cat > /usr/share/nginx/html/dynamic-env.json <<EOF
 {
   "production": true,
   "application": {
-    "name": "MyERP"
+    "name": "Daemon Nexus"
   },
   "oAuthConfig": {
     "issuer": "${API_URL}/",
-    "clientId": "MyERP_App",
+    "clientId": "DaemonNexus_App",
     "responseType": "code",
-    "scope": "offline_access MyERP",
+    "scope": "offline_access DaemonNexus",
     "requireHttps": false
   },
   "apis": {
     "default": {
       "url": "${API_URL}",
-      "rootNamespace": "MyERP"
+      "rootNamespace": "DaemonNexus"
     },
     "AbpAccountPublic": {
       "url": "${API_URL}/",
@@ -33,8 +33,8 @@ cat > /usr/share/nginx/html/dynamic-env.json <<EOF
 }
 EOF
 
-echo "[MyERP Web] API_URL=${API_URL}"
-echo "[MyERP Web] Config written to /usr/share/nginx/html/dynamic-env.json"
+echo "[Daemon Nexus Web] API_URL=${API_URL}"
+echo "[Daemon Nexus Web] Config written to /usr/share/nginx/html/dynamic-env.json"
 
 # Start Nginx
 exec nginx -g "daemon off;"

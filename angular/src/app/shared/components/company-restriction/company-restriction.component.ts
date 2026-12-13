@@ -85,7 +85,7 @@ export class CompanyRestrictionComponent implements OnInit {
   ngOnInit() {
     // Per ERPNext PR #57383: only master-manager roles can view/edit company restriction fields
     this.hasManagePermission.set(
-      this.permissionService.getGrantedPolicy('MyERP.CompanyRestrictions.Manage')
+      this.permissionService.getGrantedPolicy('DaemonNexus.CompanyRestrictions.Manage')
     );
 
     if (this.hasManagePermission() && this.parentId && this.parentType) {

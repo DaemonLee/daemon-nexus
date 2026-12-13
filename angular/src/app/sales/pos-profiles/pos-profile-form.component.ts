@@ -28,18 +28,18 @@ import { ToasterService } from '@abp/ng.theme.shared';
       <div class="card-header">
         <h5 class="mb-0">
           <i class="bi bi-shop me-2"></i>
-          {{ (isEditMode ? 'MyERP::EditPosProfile' : 'MyERP::NewPosProfile') | abpLocalization }}
+          {{ (isEditMode ? 'DaemonNexus::EditPosProfile' : 'DaemonNexus::NewPosProfile') | abpLocalization }}
         </h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::ProfileName' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::ProfileName' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="profileName" [placeholder]="'::Placeholder:ProfileName' | abpLocalization" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Warehouse' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Warehouse' | abpLocalization }} *</label>
               <select class="form-select" formControlName="warehouseId">
                 <option value="">—</option>
                 @for (wh of warehouses(); track wh.id) {
@@ -48,25 +48,25 @@ import { ToasterService } from '@abp/ng.theme.shared';
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Currency' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Currency' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="currencyCode" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::InvoiceType' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::InvoiceType' | abpLocalization }}</label>
               <select class="form-select" formControlName="invoiceType">
                 <option value="POS Invoice">POS Invoice</option>
                 <option value="Sales Invoice">Sales Invoice</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::WriteOffLimit' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::WriteOffLimit' | abpLocalization }}</label>
               <input type="number" class="form-control" formControlName="writeOffLimit" step="0.01" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Project' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Project' | abpLocalization }}</label>
               <select class="form-select" formControlName="projectId">
                 <option value="">—</option>
                 @for (p of projects(); track p.id) {
@@ -75,14 +75,14 @@ import { ToasterService } from '@abp/ng.theme.shared';
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::ReceiptEmailTemplate' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::ReceiptEmailTemplate' | abpLocalization }}</label>
               <select class="form-select" formControlName="receiptEmailTemplateId">
                 <option value="">—</option>
                 @for (tpl of emailTemplates(); track tpl.id) {
                   <option [value]="tpl.id">{{ tpl.name }}</option>
                 }
               </select>
-              <small class="text-muted d-block mt-1">{{ 'MyERP::ReceiptEmailTemplateHelp' | abpLocalization }}</small>
+              <small class="text-muted d-block mt-1">{{ 'DaemonNexus::ReceiptEmailTemplateHelp' | abpLocalization }}</small>
             </div>
           </div>
 
@@ -90,23 +90,23 @@ import { ToasterService } from '@abp/ng.theme.shared';
             <div class="col-md-6">
               <div class="form-check mt-2">
                 <input type="checkbox" class="form-check-input" formControlName="validateStock" id="validateStock" />
-                <label class="form-check-label" for="validateStock">{{ 'MyERP::ValidateStock' | abpLocalization }}</label>
+                <label class="form-check-label" for="validateStock">{{ 'DaemonNexus::ValidateStock' | abpLocalization }}</label>
               </div>
               <div class="form-check">
                 <input type="checkbox" class="form-check-input" formControlName="postChangeGlEntries" id="postChange" />
-                <label class="form-check-label" for="postChange">{{ 'MyERP::PostChangeGl' | abpLocalization }}</label>
+                <label class="form-check-label" for="postChange">{{ 'DaemonNexus::PostChangeGl' | abpLocalization }}</label>
               </div>
             </div>
           </div>
 
           <!-- Payment Methods -->
-          <h6 class="mt-4 mb-2">{{ 'MyERP::PaymentModes' | abpLocalization }}</h6>
+          <h6 class="mt-4 mb-2">{{ 'DaemonNexus::PaymentModes' | abpLocalization }}</h6>
           <table class="table table-sm table-bordered">
             <thead class="table-light">
               <tr>
-                <th>{{ 'MyERP::ModeOfPayment' | abpLocalization }}</th>
-                <th>{{ 'MyERP::GLAccount' | abpLocalization }}</th>
-                <th class="text-center">{{ 'MyERP::Default' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::ModeOfPayment' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::GLAccount' | abpLocalization }}</th>
+                <th class="text-center">{{ 'DaemonNexus::Default' | abpLocalization }}</th>
                 <th style="width: 50px;"></th>
               </tr>
             </thead>
@@ -142,16 +142,16 @@ import { ToasterService } from '@abp/ng.theme.shared';
             </tbody>
           </table>
           <button type="button" class="btn btn-sm btn-outline-secondary mb-3" (click)="addPaymentMethod()">
-            <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::AddRow' | abpLocalization }}
+            <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::AddRow' | abpLocalization }}
           </button>
 
           <!-- Applicable Users (ERPNext PR #58508) -->
-          <h6 class="mt-4 mb-2">{{ 'MyERP::PosProfileUsers' | abpLocalization }}</h6>
+          <h6 class="mt-4 mb-2">{{ 'DaemonNexus::PosProfileUsers' | abpLocalization }}</h6>
           <table class="table table-sm table-bordered">
             <thead class="table-light">
               <tr>
-                <th>{{ 'MyERP::User' | abpLocalization }}</th>
-                <th class="text-center" style="width: 120px;">{{ 'MyERP::Default' | abpLocalization }}</th>
+                <th>{{ 'DaemonNexus::User' | abpLocalization }}</th>
+                <th class="text-center" style="width: 120px;">{{ 'DaemonNexus::Default' | abpLocalization }}</th>
                 <th style="width: 50px;"></th>
               </tr>
             </thead>
@@ -160,7 +160,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
                 <tr [formGroupName]="$index">
                   <td>
                     <select class="form-select form-select-sm" formControlName="userId">
-                      <option value="">-- {{ 'MyERP::Select' | abpLocalization }} --</option>
+                      <option value="">-- {{ 'DaemonNexus::Select' | abpLocalization }} --</option>
                       @for (usr of availableUsers(); track usr.id) {
                         <option [value]="usr.id">{{ usr.userName }}@if (usr.email) { ({{ usr.email }}) }</option>
                       }
@@ -179,13 +179,13 @@ import { ToasterService } from '@abp/ng.theme.shared';
             </tbody>
           </table>
           <button type="button" class="btn btn-sm btn-outline-secondary mb-3" (click)="addUser()">
-            <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::AddRow' | abpLocalization }}
+            <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::AddRow' | abpLocalization }}
           </button>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
-            <a routerLink=".." class="btn btn-secondary">{{ 'MyERP::Cancel' | abpLocalization }}</a>
+            <a routerLink=".." class="btn btn-secondary">{{ 'DaemonNexus::Cancel' | abpLocalization }}</a>
             <button type="submit" class="btn btn-primary" [disabled]="!form.valid || saving">
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -338,7 +338,7 @@ export class PosProfileFormComponent implements OnInit {
 
     action$.subscribe({
       next: () => {
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['..'], { relativeTo: this.route });
       },
       error: (err) => { this.saving = false; this.toaster.error(err?.error?.error?.message || '::FailedToSavePosProfile'); },

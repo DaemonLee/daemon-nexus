@@ -18,10 +18,10 @@ import { BankGuaranteeType } from '../../proxy/accounting/bank-guarantee-type.en
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">
-          <i class="bi bi-shield-check me-2"></i>{{ 'MyERP::BankGuarantees' | abpLocalization }}
+          <i class="bi bi-shield-check me-2"></i>{{ 'DaemonNexus::BankGuarantees' | abpLocalization }}
         </h5>
         <a routerLink="new" class="btn btn-primary btn-sm">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::NewBankGuarantee' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::NewBankGuarantee' | abpLocalization }}
         </a>
       </div>
       <div class="card-body">
@@ -36,14 +36,14 @@ import { BankGuaranteeType } from '../../proxy/accounting/bank-guarantee-type.en
             <table class="table table-hover align-middle">
               <thead class="table-light">
                 <tr>
-                  <th>{{ 'MyERP::GuaranteeNumber' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::Type' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::Party' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::Bank' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::Amount' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::Validity' | abpLocalization }}</th>
-                  <th class="text-center">{{ 'MyERP::Status' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::Actions' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::GuaranteeNumber' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Type' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Party' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Bank' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::Amount' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Validity' | abpLocalization }}</th>
+                  <th class="text-center">{{ 'DaemonNexus::Status' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::Actions' | abpLocalization }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -51,7 +51,7 @@ import { BankGuaranteeType } from '../../proxy/accounting/bank-guarantee-type.en
                   <tr>
                     <td>
                       <a [routerLink]="[bg.id, 'edit']" class="fw-semibold text-decoration-none">
-                        {{ bg.bankGuaranteeNumber || ('MyERP::Draft' | abpLocalization) }}
+                        {{ bg.bankGuaranteeNumber || ('DaemonNexus::Draft' | abpLocalization) }}
                       </a>
                     </td>
                     <td>
@@ -74,19 +74,19 @@ import { BankGuaranteeType } from '../../proxy/accounting/bank-guarantee-type.en
                     <td class="text-end">
                       <div class="btn-group btn-group-sm">
                         @if (bg.status === 0) {
-                          <button class="btn btn-outline-success" (click)="submit(bg.id)" [title]="'MyERP::Submit' | abpLocalization">
+                          <button class="btn btn-outline-success" (click)="submit(bg.id)" [title]="'DaemonNexus::Submit' | abpLocalization">
                             <i class="bi bi-check-lg"></i>
                           </button>
                         }
                         @if (bg.status === 1) {
-                          <button class="btn btn-outline-warning" (click)="cancel(bg.id)" [title]="'MyERP::Cancel' | abpLocalization">
+                          <button class="btn btn-outline-warning" (click)="cancel(bg.id)" [title]="'DaemonNexus::Cancel' | abpLocalization">
                             <i class="bi bi-x-circle"></i>
                           </button>
                         }
-                        <a [routerLink]="[bg.id, 'edit']" class="btn btn-outline-primary" [title]="'MyERP::Edit' | abpLocalization">
+                        <a [routerLink]="[bg.id, 'edit']" class="btn btn-outline-primary" [title]="'DaemonNexus::Edit' | abpLocalization">
                           <i class="bi bi-pencil"></i>
                         </a>
-                        <button class="btn btn-outline-danger" (click)="delete(bg.id)" [title]="'MyERP::Delete' | abpLocalization">
+                        <button class="btn btn-outline-danger" (click)="delete(bg.id)" [title]="'DaemonNexus::Delete' | abpLocalization">
                           <i class="bi bi-trash"></i>
                         </button>
                       </div>
@@ -95,7 +95,7 @@ import { BankGuaranteeType } from '../../proxy/accounting/bank-guarantee-type.en
                 } @empty {
                   <tr>
                     <td colspan="8" class="text-center text-muted py-4">
-                      {{ 'MyERP::NoDataAvailable' | abpLocalization }}
+                      {{ 'DaemonNexus::NoDataAvailable' | abpLocalization }}
                     </td>
                   </tr>
                 }
@@ -140,7 +140,7 @@ export class BankGuaranteeListComponent implements OnInit {
   }
 
   submit(id: string): void {
-    this.confirmation.warn('MyERP::SubmitConfirmationMessage', 'MyERP::Submit').subscribe((status: Confirmation.Status) => {
+    this.confirmation.warn('DaemonNexus::SubmitConfirmationMessage', 'DaemonNexus::Submit').subscribe((status: Confirmation.Status) => {
       if (status === Confirmation.Status.confirm) {
         this.store.submit(id);
       }
@@ -148,7 +148,7 @@ export class BankGuaranteeListComponent implements OnInit {
   }
 
   cancel(id: string): void {
-    this.confirmation.warn('MyERP::CancelConfirmationMessage', 'MyERP::Cancel').subscribe((status: Confirmation.Status) => {
+    this.confirmation.warn('DaemonNexus::CancelConfirmationMessage', 'DaemonNexus::Cancel').subscribe((status: Confirmation.Status) => {
       if (status === Confirmation.Status.confirm) {
         this.store.cancel(id);
       }
@@ -156,7 +156,7 @@ export class BankGuaranteeListComponent implements OnInit {
   }
 
   delete(id: string): void {
-    this.confirmation.warn('MyERP::DeleteConfirmationMessage', 'MyERP::Delete').subscribe((status: Confirmation.Status) => {
+    this.confirmation.warn('DaemonNexus::DeleteConfirmationMessage', 'DaemonNexus::Delete').subscribe((status: Confirmation.Status) => {
       if (status === Confirmation.Status.confirm) {
         this.store.delete(id);
       }

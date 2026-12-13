@@ -68,7 +68,7 @@ interface FlattenedRowChange {
 
             @if (isSameBom()) {
               <div class="alert alert-warning py-2 mb-3">
-                <i class="fa fa-triangle-exclamation me-2"></i>{{ '::MyERP:10047' | abpLocalization }}
+                <i class="fa fa-triangle-exclamation me-2"></i>{{ '::DaemonNexus:10047' | abpLocalization }}
               </div>
             }
 

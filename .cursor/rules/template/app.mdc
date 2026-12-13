@@ -19,19 +19,19 @@ This template follows **Domain-Driven Design (DDD)** principles with strict laye
 ```
 MyProject/
 ├── src/
-│   ├── MyERP.Domain.Shared/        # Constants, enums, localization, ETOs
-│   ├── MyERP.Domain/               # Entities, repository interfaces, domain services
-│   ├── MyERP.Application.Contracts/ # DTOs, service interfaces
-│   ├── MyERP.Application/          # Application service implementations
-│   ├── MyERP.EntityFrameworkCore/  # EF Core DbContext, repository implementations
-│   ├── MyERP.HttpApi/              # REST API controllers (optional)
-│   ├── MyERP.HttpApi.Client/       # Client proxies for remote calls
+│   ├── DaemonNexus.Domain.Shared/        # Constants, enums, localization, ETOs
+│   ├── DaemonNexus.Domain/               # Entities, repository interfaces, domain services
+│   ├── DaemonNexus.Application.Contracts/ # DTOs, service interfaces
+│   ├── DaemonNexus.Application/          # Application service implementations
+│   ├── DaemonNexus.EntityFrameworkCore/  # EF Core DbContext, repository implementations
+│   ├── DaemonNexus.HttpApi/              # REST API controllers (optional)
+│   ├── DaemonNexus.HttpApi.Client/       # Client proxies for remote calls
 │   └── angular/                        # Angular SPA
-│   └── MyERP.DbMigrator/           # Database migration console app
+│   └── DaemonNexus.DbMigrator/           # Database migration console app
 └── test/
-    ├── MyERP.Domain.Tests/
-    ├── MyERP.Application.Tests/
-    └── MyERP.EntityFrameworkCore.Tests/
+    ├── DaemonNexus.Domain.Tests/
+    ├── DaemonNexus.Application.Tests/
+    └── DaemonNexus.EntityFrameworkCore.Tests/
 ```
 
 ## Layer Responsibilities
@@ -175,10 +175,10 @@ builder.Entity<Book>(b =>
 
 ### 8. Run DbMigrator
 ```bash
-cd src/MyERP.EntityFrameworkCore
+cd src/DaemonNexus.EntityFrameworkCore
 dotnet ef migrations add Added_Book
 
-cd ../MyERP.DbMigrator
+cd ../DaemonNexus.DbMigrator
 dotnet run
 ```
 
@@ -190,7 +190,7 @@ Console application for:
 
 Run before first launch:
 ```bash
-dotnet run --project src/MyERP.DbMigrator
+dotnet run --project src/DaemonNexus.DbMigrator
 ```
 
 ## Best Practices

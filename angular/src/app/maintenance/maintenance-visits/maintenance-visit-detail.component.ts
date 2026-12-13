@@ -19,27 +19,27 @@ import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="mb-0">
-            {{ 'MyERP::MaintenanceVisit' | abpLocalization }}
+            {{ 'DaemonNexus::MaintenanceVisit' | abpLocalization }}
             <app-status-badge [status]="getStatusLabel(visit()!.completionStatus ?? 0)" />
           </h5>
           <div class="btn-group">
             @if (visit()!.completionStatus === 0) {
               <a [routerLink]="['..', visit()!.id, 'edit']" class="btn btn-sm btn-outline-primary">
-                <i class="bi bi-pencil me-1"></i>{{ 'MyERP::Edit' | abpLocalization }}
+                <i class="bi bi-pencil me-1"></i>{{ 'DaemonNexus::Edit' | abpLocalization }}
               </a>
               <button class="btn btn-sm btn-success" (click)="complete()">
-                <i class="bi bi-check-lg me-1"></i>{{ 'MyERP::MarkComplete' | abpLocalization }}
+                <i class="bi bi-check-lg me-1"></i>{{ 'DaemonNexus::MarkComplete' | abpLocalization }}
               </button>
               <button class="btn btn-sm btn-outline-info" (click)="partiallyComplete()">
-                <i class="bi bi-hourglass-split me-1"></i>{{ 'MyERP::MarkPartiallyComplete' | abpLocalization }}
+                <i class="bi bi-hourglass-split me-1"></i>{{ 'DaemonNexus::MarkPartiallyComplete' | abpLocalization }}
               </button>
               <button class="btn btn-sm btn-outline-danger" (click)="cancel()">
-                <i class="bi bi-x-lg me-1"></i>{{ 'MyERP::Cancel' | abpLocalization }}
+                <i class="bi bi-x-lg me-1"></i>{{ 'DaemonNexus::Cancel' | abpLocalization }}
               </button>
             }
             @if (visit()!.completionStatus === 1) {
               <button class="btn btn-sm btn-success" (click)="complete()">
-                <i class="bi bi-check-lg me-1"></i>{{ 'MyERP::MarkComplete' | abpLocalization }}
+                <i class="bi bi-check-lg me-1"></i>{{ 'DaemonNexus::MarkComplete' | abpLocalization }}
               </button>
             }
           </div>
@@ -47,11 +47,11 @@ import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
         <div class="card-body">
           <div class="row mb-4">
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::VisitDate' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::VisitDate' | abpLocalization }}</label>
               <div>{{ visit()!.visitDate | date:'mediumDate' }}</div>
             </div>
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::MaintenanceType' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::MaintenanceType' | abpLocalization }}</label>
               <div>
                 <span class="badge" [class]="getTypeBadge(visit()!.maintenanceType ?? '')">
                   {{ visit()!.maintenanceType }}
@@ -59,20 +59,20 @@ import { ConfirmationService, Confirmation } from '@abp/ng.theme.shared';
               </div>
             </div>
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::Customer' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::Customer' | abpLocalization }}</label>
               <div>{{ customerName() || '-' }}</div>
             </div>
           </div>
 
           @if (visit()!.purposes?.length) {
-            <h6 class="mt-4 mb-2">{{ 'MyERP::WorkPerformed' | abpLocalization }}</h6>
+            <h6 class="mt-4 mb-2">{{ 'DaemonNexus::WorkPerformed' | abpLocalization }}</h6>
             <div class="table-responsive">
               <table class="table table-sm table-bordered">
                 <thead class="table-light">
                   <tr>
-                    <th>{{ 'MyERP::Item' | abpLocalization }}</th>
-                    <th>{{ 'MyERP::WorkDone' | abpLocalization }}</th>
-                    <th>{{ 'MyERP::Details' | abpLocalization }}</th>
+                    <th>{{ 'DaemonNexus::Item' | abpLocalization }}</th>
+                    <th>{{ 'DaemonNexus::WorkDone' | abpLocalization }}</th>
+                    <th>{{ 'DaemonNexus::Details' | abpLocalization }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -122,12 +122,12 @@ export class MaintenanceVisitDetailComponent implements OnInit {
   }
 
   complete() {
-    this.confirmation.warn('MyERP::AreYouSure', 'MyERP::AreYouSure').subscribe((status) => {
+    this.confirmation.warn('DaemonNexus::AreYouSure', 'DaemonNexus::AreYouSure').subscribe((status) => {
       if (status === Confirmation.Status.confirm) {
         this.service.completeVisit(this.visit()!.id).subscribe({
           next: (v) => {
             this.visit.set(v);
-            this.toaster.success('MyERP::SuccessfullyCompleted');
+            this.toaster.success('DaemonNexus::SuccessfullyCompleted');
           },
         });
       }
@@ -135,12 +135,12 @@ export class MaintenanceVisitDetailComponent implements OnInit {
   }
 
   partiallyComplete() {
-    this.confirmation.warn('MyERP::AreYouSure', 'MyERP::AreYouSure').subscribe((status) => {
+    this.confirmation.warn('DaemonNexus::AreYouSure', 'DaemonNexus::AreYouSure').subscribe((status) => {
       if (status === Confirmation.Status.confirm) {
         this.service.partiallyCompleteVisit(this.visit()!.id).subscribe({
           next: (v) => {
             this.visit.set(v);
-            this.toaster.success('MyERP::SuccessfullySaved');
+            this.toaster.success('DaemonNexus::SuccessfullySaved');
           },
         });
       }
@@ -148,12 +148,12 @@ export class MaintenanceVisitDetailComponent implements OnInit {
   }
 
   cancel() {
-    this.confirmation.warn('MyERP::AreYouSure', 'MyERP::AreYouSure').subscribe((status) => {
+    this.confirmation.warn('DaemonNexus::AreYouSure', 'DaemonNexus::AreYouSure').subscribe((status) => {
       if (status === Confirmation.Status.confirm) {
         this.service.cancelVisit(this.visit()!.id).subscribe({
           next: (v) => {
             this.visit.set(v);
-            this.toaster.success('MyERP::SuccessfullyCancelled');
+            this.toaster.success('DaemonNexus::SuccessfullyCancelled');
           },
         });
       }

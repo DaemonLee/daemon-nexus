@@ -1,0 +1,295 @@
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using DaemonNexus.Accounting.DomainServices;
+using DaemonNexus.Accounting.Entities;
+using DaemonNexus.Core.Entities;
+using DaemonNexus.Permissions;
+using DaemonNexus.Purchasing.Entities;
+using DaemonNexus.Sales.Entities;
+using Volo.Abp;
+using Volo.Abp.Application.Dtos;
+using Volo.Abp.Domain.Repositories;
+
+namespace DaemonNexus.Accounting;
+
+[Authorize(DaemonNexusPermissions.ProcessDeferredAccountings.Default)]
+public class ProcessDeferredAccountingAppService : DaemonNexusAppService, IProcessDeferredAccountingAppService
+{
+    private readonly IRepository<ProcessDeferredAccounting, Guid> _repository;
+    private readonly IRepository<Company, Guid> _companyRepository;
+    private readonly IRepository<Account, Guid> _accountRepository;
+    private readonly IRepository<SalesInvoice, Guid> _salesInvoiceRepository;
+    private readonly IRepository<PurchaseInvoice, Guid> _purchaseInvoiceRepository;
+    private readonly IRepository<JournalEntry, Guid> _journalEntryRepository;
+    private readonly DeferredAccountingService _deferredAccountingService;
+
+    public ProcessDeferredAccountingAppService(
+        IRepository<ProcessDeferredAccounting, Guid> repository,
+        IRepository<Company, Guid> companyRepository,
+        IRepository<Account, Guid> accountRepository,
+        IRepository<SalesInvoice, Guid> salesInvoiceRepository,
+        IRepository<PurchaseInvoice, Guid> purchaseInvoiceRepository,
+        IRepository<JournalEntry, Guid> journalEntryRepository,
+        DeferredAccountingService deferredAccountingService)
+    {
+        _repository = repository;
+        _companyRepository = companyRepository;
+        _accountRepository = accountRepository;
+        _salesInvoiceRepository = salesInvoiceRepository;
+        _purchaseInvoiceRepository = purchaseInvoiceRepository;
+        _journalEntryRepository = journalEntryRepository;
+        _deferredAccountingService = deferredAccountingService;
+    }
+
+    public async Task<PagedResultDto<ProcessDeferredAccountingDto>> GetListAsync(ProcessDeferredAccountingGetListInput input)
+    {
+        var queryable = await _repository.GetQueryableAsync();
+
+        if (!string.IsNullOrWhiteSpace(input.Filter))
+        {
+            queryable = queryable.Where(x => x.ProcessNumber.Contains(input.Filter));
+        }
+
+        if (input.CompanyId.HasValue)
+        {
+            queryable = queryable.Where(x => x.CompanyId == input.CompanyId.Value);
+        }
+
+        if (input.Type.HasValue)
+        {
+            queryable = queryable.Where(x => x.Type == input.Type.Value);
+        }
+
+        if (input.FromDate.HasValue)
+        {
+            var fromDate = DateRangeHelper.StartOfDay(input.FromDate.Value);
+            queryable = queryable.Where(x => x.PostingDate >= fromDate);
+        }
+
+        if (input.ToDate.HasValue)
+        {
+            var toDateExclusive = DateRangeHelper.ExclusiveNextDay(input.ToDate.Value);
+            queryable = queryable.Where(x => x.PostingDate < toDateExclusive);
+        }
+
+        var totalCount = await AsyncExecuter.CountAsync(queryable);
+        var sorting = string.IsNullOrWhiteSpace(input.Sorting) ? $"{nameof(ProcessDeferredAccounting.PostingDate)} desc, {nameof(ProcessDeferredAccounting.CreationTime)} desc" : input.Sorting;
+
+        var items = await AsyncExecuter.ToListAsync(queryable
+            .OrderBy(sorting)
+            .Skip(input.SkipCount)
+            .Take(input.MaxResultCount));
+
+        var companies = (await _companyRepository.GetListAsync()).ToDictionary(c => c.Id, c => c.Name);
+        var accounts = (await _accountRepository.GetListAsync()).ToDictionary(a => a.Id, a => a.AccountName);
+
+        var mapper = new ProcessDeferredAccountingMapper();
+        var dtos = items.Select(x =>
+        {
+            var dto = mapper.Map(x);
+            if (companies.TryGetValue(x.CompanyId, out var compName)) dto.CompanyName = compName;
+            if (x.AccountId.HasValue && accounts.TryGetValue(x.AccountId.Value, out var accName)) dto.AccountName = accName;
+            return dto;
+        }).ToList();
+
+        return new PagedResultDto<ProcessDeferredAccountingDto>(totalCount, dtos);
+    }
+
+    public async Task<ProcessDeferredAccountingDto> GetAsync(Guid id)
+    {
+        var entity = await _repository.GetAsync(id);
+        var dto = new ProcessDeferredAccountingMapper().Map(entity);
+
+        var company = await _companyRepository.FindAsync(entity.CompanyId);
+        if (company != null) dto.CompanyName = company.Name;
+
+        if (entity.AccountId.HasValue)
+        {
+            var account = await _accountRepository.FindAsync(entity.AccountId.Value);
+            if (account != null) dto.AccountName = account.AccountName;
+        }
+
+        return dto;
+    }
+
+    [Authorize(DaemonNexusPermissions.ProcessDeferredAccountings.Create)]
+    public async Task<ProcessDeferredAccountingDto> CreateAsync(CreateProcessDeferredAccountingDto input)
+    {
+        await ValidateAccountCompanyAsync(input.CompanyId, input.AccountId);
+
+        var processNumber = $"ACC-PDA-{DateTime.UtcNow:yyyyMMdd}-{GuidGenerator.Create().ToString()[..6].ToUpperInvariant()}";
+
+        var entity = new ProcessDeferredAccounting(
+            GuidGenerator.Create(),
+            processNumber,
+            input.CompanyId,
+            input.Type,
+            input.PostingDate,
+            input.StartDate,
+            input.EndDate,
+            input.AccountId,
+            CurrentTenant.Id);
+
+        await _repository.InsertAsync(entity, autoSave: true);
+        return await GetAsync(entity.Id);
+    }
+
+    [Authorize(DaemonNexusPermissions.ProcessDeferredAccountings.Edit)]
+    public async Task<ProcessDeferredAccountingDto> UpdateAsync(Guid id, UpdateProcessDeferredAccountingDto input)
+    {
+        var entity = await _repository.GetAsync(id);
+        if (entity.IsSubmitted)
+        {
+            throw new BusinessException("DaemonNexus:ProcessDeferredAccounting:CannotEditSubmitted", "Cannot edit a submitted Process Deferred Accounting.");
+        }
+
+        await ValidateAccountCompanyAsync(input.CompanyId, input.AccountId);
+
+        entity.CompanyId = input.CompanyId;
+        entity.Type = input.Type;
+        entity.AccountId = input.AccountId;
+        entity.PostingDate = input.PostingDate.Date;
+        entity.StartDate = input.StartDate.Date;
+        entity.EndDate = input.EndDate.Date;
+        entity.ValidateDates();
+
+        await _repository.UpdateAsync(entity, autoSave: true);
+        return await GetAsync(entity.Id);
+    }
+
+    /// <summary>
+    /// Validates that the selected deferred account belongs to the run's company
+    /// per ERPNext PR #67736 (<c>ProcessDeferredAccounting.validate_account_company</c>).
+    /// </summary>
+    private async Task ValidateAccountCompanyAsync(Guid companyId, Guid? accountId)
+    {
+        if (!accountId.HasValue)
+            return;
+
+        var account = await _accountRepository.FindAsync(accountId.Value);
+        if (account != null && account.CompanyId != companyId)
+        {
+            throw new BusinessException(DaemonNexusDomainErrorCodes.ValidationFailed)
+                .WithData("accountId", accountId.Value)
+                .WithData("companyId", companyId)
+                .WithData("detail", $"Account '{account.AccountName}' does not belong to the selected Company.");
+        }
+    }
+
+    [Authorize(DaemonNexusPermissions.ProcessDeferredAccountings.Delete)]
+    public async Task DeleteAsync(Guid id)
+    {
+        var entity = await _repository.GetAsync(id);
+        if (entity.IsSubmitted)
+        {
+            throw new BusinessException("DaemonNexus:ProcessDeferredAccounting:CannotDeleteSubmitted", "Cannot delete a submitted Process Deferred Accounting.");
+        }
+
+        await _repository.DeleteAsync(entity);
+    }
+
+    [Authorize(DaemonNexusPermissions.ProcessDeferredAccountings.Submit)]
+    public async Task<ProcessDeferredAccountingDto> SubmitAsync(Guid id)
+    {
+        var entity = await _repository.GetAsync(id);
+        if (entity.IsSubmitted)
+        {
+            throw new BusinessException("DaemonNexus:ProcessDeferredAccounting:AlreadySubmitted", "Process Deferred Accounting is already submitted.");
+        }
+
+        int processed = 0;
+        if (entity.Type == DeferredAccountingType.Income)
+        {
+            processed = await _deferredAccountingService.ProcessDeferredRevenueAsync(
+                entity.CompanyId, entity.EndDate, CurrentTenant.Id, entity.AccountId, entity.StartDate, entity.Id);
+        }
+        else
+        {
+            processed = await _deferredAccountingService.ProcessDeferredExpenseAsync(
+                entity.CompanyId, entity.EndDate, CurrentTenant.Id, entity.AccountId, entity.StartDate, entity.Id);
+        }
+
+        entity.Submit(processed);
+        await _repository.UpdateAsync(entity, autoSave: true);
+        return await GetAsync(entity.Id);
+    }
+
+    [Authorize(DaemonNexusPermissions.ProcessDeferredAccountings.Cancel)]
+    public async Task<ProcessDeferredAccountingDto> CancelAsync(Guid id)
+    {
+        var entity = await _repository.GetAsync(id);
+        entity.Cancel();
+
+        // Per ERPNext ProcessDeferredAccounting.on_cancel: take back what this run booked.
+        await _deferredAccountingService.ReverseProcessAsync(entity.Id, entity.Type == DeferredAccountingType.Income);
+
+        await _repository.UpdateAsync(entity, autoSave: true);
+        return await GetAsync(entity.Id);
+    }
+
+    /// <summary>
+    /// Previews deferred revenue or expense recognitions for a given period without posting JEs (Gotcha #5995).
+    /// </summary>
+    [Authorize(DaemonNexusPermissions.ProcessDeferredAccountings.Default)]
+    public async Task<DeferredAccountingPreviewDto> PreviewDeferredAccountingAsync(PreviewDeferredAccountingInput input)
+    {
+        if (input.StartDate > input.EndDate)
+        {
+            throw new BusinessException(DaemonNexusDomainErrorCodes.InvalidDateRange)
+                .WithData("detail", "StartDate cannot be after EndDate.");
+        }
+
+        var result = new DeferredAccountingPreviewDto
+        {
+            CompanyId = input.CompanyId,
+            Type = input.Type,
+            StartDate = input.StartDate,
+            EndDate = input.EndDate
+        };
+
+        // Same plan the submit books from, so the preview cannot drift from what gets posted.
+        var plan = input.Type == DeferredAccountingType.Income
+            ? await _deferredAccountingService.PlanDeferredRevenueAsync(input.CompanyId, input.EndDate, input.AccountId, input.StartDate)
+            : await _deferredAccountingService.PlanDeferredExpenseAsync(input.CompanyId, input.EndDate, input.AccountId, input.StartDate);
+
+        result.Items = plan
+            .Select(entry => new DeferredAccountingPreviewItemDto
+            {
+                InvoiceId = entry.InvoiceId,
+                InvoiceNumber = entry.InvoiceNumber,
+                ItemId = entry.ItemId,
+                ItemDescription = entry.Description,
+                ServiceStartDate = entry.ServiceStartDate,
+                ServiceEndDate = entry.ServiceEndDate,
+                TotalAmount = entry.TotalAmount,
+                AmountToRecognize = entry.BaseAmount,
+                DeferredAccountId = entry.DeferredAccountId,
+                PostingDate = entry.PostingDate
+            })
+            .ToList();
+        result.TotalInvoicesCount = plan.Select(entry => entry.InvoiceId).Distinct().Count();
+        result.TotalAmountToRecognize = result.Items.Sum(i => i.AmountToRecognize);
+
+        return result;
+    }
+
+    /// <summary>
+    /// Retrieves summary metrics for a Process Deferred Accounting document (Gotcha #5995).
+    /// </summary>
+    [Authorize(DaemonNexusPermissions.ProcessDeferredAccountings.Default)]
+    public async Task<ProcessDeferredAccountingSummaryDto> GetSummaryAsync(Guid id)
+    {
+        var entity = await _repository.GetAsync(id);
+        return new ProcessDeferredAccountingSummaryDto
+        {
+            Id = entity.Id,
+            ProcessNumber = entity.ProcessNumber,
+            IsSubmitted = entity.IsSubmitted,
+            IsCancelled = entity.IsCancelled,
+            EntriesProcessed = entity.EntriesProcessed
+        };
+    }
+}

@@ -16,39 +16,39 @@ import { GlobalSettingsComponent } from '../global-settings/global-settings.comp
 describe('SellingSettings proforma invoicing configuration', () => {
   it('should initialize and hold default selling settings including proforma email template', () => {
     const settings: Record<string, string> = {
-      'MyERP.Selling.SoRequired': 'false',
-      'MyERP.Selling.DnRequired': 'false',
-      'MyERP.Selling.EnableProformaInvoice': 'true',
-      'MyERP.Selling.DefaultProformaPrintFormat': 'Standard Proforma Invoice',
-      'MyERP.Selling.ProformaEmailTemplate': 'Proforma Customer Template',
+      'DaemonNexus.Selling.SoRequired': 'false',
+      'DaemonNexus.Selling.DnRequired': 'false',
+      'DaemonNexus.Selling.EnableProformaInvoice': 'true',
+      'DaemonNexus.Selling.DefaultProformaPrintFormat': 'Standard Proforma Invoice',
+      'DaemonNexus.Selling.ProformaEmailTemplate': 'Proforma Customer Template',
     };
 
-    expect(settings['MyERP.Selling.EnableProformaInvoice']).toBe('true');
-    expect(settings['MyERP.Selling.DefaultProformaPrintFormat']).toBe('Standard Proforma Invoice');
-    expect(settings['MyERP.Selling.ProformaEmailTemplate']).toBe('Proforma Customer Template');
+    expect(settings['DaemonNexus.Selling.EnableProformaInvoice']).toBe('true');
+    expect(settings['DaemonNexus.Selling.DefaultProformaPrintFormat']).toBe('Standard Proforma Invoice');
+    expect(settings['DaemonNexus.Selling.ProformaEmailTemplate']).toBe('Proforma Customer Template');
   });
 
   it('should update proforma email template when modified', () => {
     const settings: Record<string, string> = {
-      'MyERP.Selling.EnableProformaInvoice': 'true',
-      'MyERP.Selling.DefaultProformaPrintFormat': '',
-      'MyERP.Selling.ProformaEmailTemplate': '',
+      'DaemonNexus.Selling.EnableProformaInvoice': 'true',
+      'DaemonNexus.Selling.DefaultProformaPrintFormat': '',
+      'DaemonNexus.Selling.ProformaEmailTemplate': '',
     };
 
     // User types in a new template name
-    settings['MyERP.Selling.ProformaEmailTemplate'] = 'Custom Advance Notice';
+    settings['DaemonNexus.Selling.ProformaEmailTemplate'] = 'Custom Advance Notice';
 
-    expect(settings['MyERP.Selling.ProformaEmailTemplate']).toBe('Custom Advance Notice');
+    expect(settings['DaemonNexus.Selling.ProformaEmailTemplate']).toBe('Custom Advance Notice');
   });
 
   it('toggles LoadCustomerOverview dashboard setting', () => {
     const settings: Record<string, string> = {
-      'MyERP.Selling.LoadCustomerOverview': 'true',
+      'DaemonNexus.Selling.LoadCustomerOverview': 'true',
     };
-    expect(settings['MyERP.Selling.LoadCustomerOverview'] !== 'false').toBe(true);
+    expect(settings['DaemonNexus.Selling.LoadCustomerOverview'] !== 'false').toBe(true);
 
-    settings['MyERP.Selling.LoadCustomerOverview'] = 'false';
-    expect(settings['MyERP.Selling.LoadCustomerOverview'] !== 'false').toBe(false);
+    settings['DaemonNexus.Selling.LoadCustomerOverview'] = 'false';
+    expect(settings['DaemonNexus.Selling.LoadCustomerOverview'] !== 'false').toBe(false);
   });
 
   it('surfaces toaster errors and resets saving flag on failed save across module settings components', () => {

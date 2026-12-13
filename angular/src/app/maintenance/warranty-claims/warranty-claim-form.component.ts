@@ -21,13 +21,13 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
     <app-breadcrumb />
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">{{ 'MyERP::NewWarrantyClaim' | abpLocalization }}</h5>
+        <h5 class="mb-0">{{ 'DaemonNexus::NewWarrantyClaim' | abpLocalization }}</h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::Customer' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Customer' | abpLocalization }} *</label>
               <select class="form-select" formControlName="customerId">
                 <option value="">{{ '::SelectCustomer' | abpLocalization }}</option>
                 @for (c of customers(); track c.id) {
@@ -39,7 +39,7 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
               }
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::Item' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Item' | abpLocalization }} *</label>
               <select class="form-select" formControlName="itemId" (change)="onItemChange()">
                 <option value="">{{ '::SelectItem' | abpLocalization }}</option>
                 @for (item of items(); track item.id) {
@@ -54,14 +54,14 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::ComplaintDate' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::ComplaintDate' | abpLocalization }} *</label>
               <input type="date" class="form-control" formControlName="complaintDate" />
               @if (form.get('complaintDate')?.invalid && form.get('complaintDate')?.touched) {
                 <div class="text-danger small mt-1">{{ '::RequiredField' | abpLocalization }}</div>
               }
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::SerialNo' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::SerialNo' | abpLocalization }}</label>
               <select class="form-select" formControlName="serialNoId">
                 <option value="">{{ '::SelectSerialNo' | abpLocalization }}</option>
                 @for (s of serialNumbers(); track s.id) {
@@ -70,7 +70,7 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::SalesInvoice' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::SalesInvoice' | abpLocalization }}</label>
               <select class="form-select" formControlName="salesInvoiceId">
                 <option value="">—</option>
                 @for (inv of salesInvoices(); track inv.id) {
@@ -82,17 +82,17 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::WarrantyExpiryDate' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::WarrantyExpiryDate' | abpLocalization }}</label>
               <input type="date" class="form-control" formControlName="warrantyExpiryDate" />
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::AmcExpiryDate' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::AmcExpiryDate' | abpLocalization }}</label>
               <input type="date" class="form-control" formControlName="amcExpiryDate" />
             </div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">{{ 'MyERP::Complaint' | abpLocalization }} / Defect Description</label>
+            <label class="form-label">{{ 'DaemonNexus::Complaint' | abpLocalization }} / Defect Description</label>
             <textarea class="form-control" rows="4" formControlName="complaint" [placeholder]="'::Placeholder:DescribeComplaintOrIssue' | abpLocalization"></textarea>
           </div>
 

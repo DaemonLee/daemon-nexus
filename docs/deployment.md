@@ -1,12 +1,12 @@
-# MyERP — Deployment Guide
+# Daemon Nexus — Deployment Guide
 
 ## Environments
 
 | Environment | Purpose | URL Pattern |
 |-------------|---------|-------------|
 | Development | Local development | `localhost:4200` / `localhost:5000` |
-| Staging | Pre-production testing | `staging.myerp.example.com` |
-| Production | Live system | `myerp.example.com` |
+| Staging | Pre-production testing | `staging.daemon-nexus.example.com` |
+| Production | Live system | `daemon-nexus.example.com` |
 
 ---
 
@@ -23,16 +23,16 @@
 ### Quick Start
 
 ```bash
-cd MyERP
+cd daemon-nexus
 
 # Start infrastructure (PostgreSQL + Redis)
 docker compose up -d postgres redis
 
 # Run database migrations
-cd src/MyERP.DbMigrator && dotnet run && cd ../..
+cd src/DaemonNexus.DbMigrator && dotnet run && cd ../..
 
 # Start API
-cd src/MyERP.HttpApi.Host && dotnet run &
+cd src/DaemonNexus.HttpApi.Host && dotnet run &
 
 # Start Angular
 cd angular && pnpm install && pnpm start
@@ -76,20 +76,20 @@ curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker $USER
 
 # Create application directory
-sudo mkdir -p /opt/myerp
-sudo chown $USER:$USER /opt/myerp
-cd /opt/myerp
+sudo mkdir -p /opt/daemon-nexus
+sudo chown $USER:$USER /opt/daemon-nexus
+cd /opt/daemon-nexus
 ```
 
 ### 2. Configuration
 
 ```bash
 # Copy production compose file and environment template
-cp docker-compose.prod.yml /opt/myerp/
-cp .env.example /opt/myerp/.env
+cp docker-compose.prod.yml /opt/daemon-nexus/
+cp .env.example /opt/daemon-nexus/.env
 
 # Edit environment variables with ACTUAL production values
-nano /opt/myerp/.env
+nano /opt/daemon-nexus/.env
 ```
 
 **Critical variables to set:**
@@ -98,17 +98,17 @@ nano /opt/myerp/.env
 |----------|-------------|
 | `DB_PASSWORD` | Strong PostgreSQL password (32+ chars) |
 | `REDIS_PASSWORD` | Strong Redis password |
-| `API_URL` | Public API URL (e.g., `https://api.myerp.com`) |
-| `APP_HOST` | Angular app domain (e.g., `myerp.com`) |
-| `API_HOST` | API domain (e.g., `api.myerp.com`) |
+| `API_URL` | Public API URL (e.g., `https://api.daemon-nexus.com`) |
+| `APP_HOST` | Angular app domain (e.g., `daemon-nexus.com`) |
+| `API_HOST` | API domain (e.g., `api.daemon-nexus.com`) |
 | `ACME_EMAIL` | Email for Let's Encrypt certificates |
 | `REGISTRY` | Container registry (default `docker.io`) |
-| `IMAGE_PREFIX` | Docker Hub username/org publishing the images (default `amerfathullah`) |
+| `IMAGE_PREFIX` | Docker Hub username/org publishing the images (default `daemonnexus`) |
 
 ### 3. Deploy
 
 ```bash
-cd /opt/myerp
+cd /opt/daemon-nexus
 
 # Pull latest images
 docker compose -f docker-compose.prod.yml pull
@@ -124,7 +124,7 @@ docker compose -f docker-compose.prod.yml up -d
 
 ```bash
 # Check health
-curl -sf https://api.myerp.com/health
+curl -sf https://api.daemon-nexus.com/health
 
 # Check logs
 docker compose -f docker-compose.prod.yml logs -f api
@@ -139,7 +139,7 @@ docker compose -f docker-compose.prod.yml ps
 
 The GitHub Actions workflow (`.github/workflows/deploy.yml`) handles:
 
-1. **On Tag `v*`**: Build the `myerp-api`, `myerp-migrator`, and `myerp-web` Docker images → push to Docker Hub → deploy to production over SSH
+1. **On Tag `v*`**: Build the `daemon-nexus-api`, `daemon-nexus-migrator`, and `daemon-nexus-web` Docker images → push to Docker Hub → deploy to production over SSH
 
 ### Required GitHub Secrets
 
@@ -179,16 +179,16 @@ docker compose -f docker-compose.prod.yml run --rm migrator
 
 ```bash
 # Manual backup
-docker exec myerp-postgres pg_dump -U myerp MyERP | gzip > backup_$(date +%Y%m%d).sql.gz
+docker exec daemon-nexus-postgres pg_dump -U daemonnexus DaemonNexus | gzip > backup_$(date +%Y%m%d).sql.gz
 
 # Automated daily backup (add to crontab)
-0 2 * * * docker exec myerp-postgres pg_dump -U myerp MyERP | gzip > /opt/myerp/backups/daily_$(date +\%Y\%m\%d).sql.gz
+0 2 * * * docker exec daemon-nexus-postgres pg_dump -U daemonnexus DaemonNexus | gzip > /opt/daemon-nexus/backups/daily_$(date +\%Y\%m\%d).sql.gz
 ```
 
 ### Restore
 
 ```bash
-gunzip < backup_20260709.sql.gz | docker exec -i myerp-postgres psql -U myerp MyERP
+gunzip < backup_20260709.sql.gz | docker exec -i daemon-nexus-postgres psql -U daemonnexus DaemonNexus
 ```
 
 ---

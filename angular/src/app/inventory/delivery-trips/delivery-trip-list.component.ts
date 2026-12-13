@@ -18,10 +18,10 @@ import { PaginationComponent, PageEvent } from '../../shared/components/paginati
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">
-          <i class="bi bi-truck me-2"></i>{{ 'MyERP::DeliveryTrips' | abpLocalization }}
+          <i class="bi bi-truck me-2"></i>{{ 'DaemonNexus::DeliveryTrips' | abpLocalization }}
         </h5>
         <a routerLink="new" class="btn btn-primary btn-sm">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::NewDeliveryTrip' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::NewDeliveryTrip' | abpLocalization }}
         </a>
       </div>
       <div class="card-body">
@@ -36,14 +36,14 @@ import { PaginationComponent, PageEvent } from '../../shared/components/paginati
             <table class="table table-hover align-middle">
               <thead class="table-light">
                 <tr>
-                  <th>{{ 'MyERP::TripNumber' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::Driver' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::Vehicle' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::DepartureTime' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::TotalDistance' | abpLocalization }}</th>
-                  <th class="text-center">{{ 'MyERP::Stops' | abpLocalization }}</th>
-                  <th class="text-center">{{ 'MyERP::Status' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::Actions' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::TripNumber' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Driver' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Vehicle' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::DepartureTime' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::TotalDistance' | abpLocalization }}</th>
+                  <th class="text-center">{{ 'DaemonNexus::Stops' | abpLocalization }}</th>
+                  <th class="text-center">{{ 'DaemonNexus::Status' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::Actions' | abpLocalization }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -67,37 +67,37 @@ import { PaginationComponent, PageEvent } from '../../shared/components/paginati
                     <td class="text-end">
                       <div class="btn-group btn-group-sm">
                         @if (trip.status === 0) {
-                          <button class="btn btn-outline-info" (click)="schedule(trip.id)" [title]="'MyERP::Schedule' | abpLocalization">
+                          <button class="btn btn-outline-info" (click)="schedule(trip.id)" [title]="'DaemonNexus::Schedule' | abpLocalization">
                             <i class="bi bi-calendar-check"></i>
                           </button>
                         }
                         @if (trip.status === 1) {
-                          <button class="btn btn-outline-primary" (click)="startTransit(trip.id)" [title]="'MyERP::StartTransit' | abpLocalization">
+                          <button class="btn btn-outline-primary" (click)="startTransit(trip.id)" [title]="'DaemonNexus::StartTransit' | abpLocalization">
                             <i class="bi bi-truck"></i>
                           </button>
                         }
                         @if (trip.status === 2 || trip.status === 1) {
-                          <button class="btn btn-outline-success" (click)="complete(trip.id)" [title]="'MyERP::Complete' | abpLocalization">
+                          <button class="btn btn-outline-success" (click)="complete(trip.id)" [title]="'DaemonNexus::Complete' | abpLocalization">
                             <i class="bi bi-check-circle"></i>
                           </button>
                           @if (canNotifyCustomers(trip)) {
-                            <button class="btn btn-outline-info" (click)="notifyCustomers(trip.id)" title="{{ 'MyERP::NotifyCustomers' | abpLocalization }}">
+                            <button class="btn btn-outline-info" (click)="notifyCustomers(trip.id)" title="{{ 'DaemonNexus::NotifyCustomers' | abpLocalization }}">
                               <i class="bi bi-envelope"></i>
                             </button>
                           }
                         }
                         @if (trip.status !== 3 && trip.status !== 4) {
-                          <button class="btn btn-outline-secondary" (click)="calculateArrivalTimes(trip.id)" title="{{ 'MyERP::CalculateArrivalTimes' | abpLocalization }}">
+                          <button class="btn btn-outline-secondary" (click)="calculateArrivalTimes(trip.id)" title="{{ 'DaemonNexus::CalculateArrivalTimes' | abpLocalization }}">
                             <i class="bi bi-clock-history"></i>
                           </button>
-                          <button class="btn btn-outline-warning" (click)="cancel(trip.id)" [title]="'MyERP::Cancel' | abpLocalization">
+                          <button class="btn btn-outline-warning" (click)="cancel(trip.id)" [title]="'DaemonNexus::Cancel' | abpLocalization">
                             <i class="bi bi-x-circle"></i>
                           </button>
                         }
-                        <a [routerLink]="[trip.id, 'edit']" class="btn btn-outline-primary" [title]="'MyERP::Edit' | abpLocalization">
+                        <a [routerLink]="[trip.id, 'edit']" class="btn btn-outline-primary" [title]="'DaemonNexus::Edit' | abpLocalization">
                           <i class="bi bi-pencil"></i>
                         </a>
-                        <button class="btn btn-outline-danger" (click)="delete(trip.id)" [title]="'MyERP::Delete' | abpLocalization">
+                        <button class="btn btn-outline-danger" (click)="delete(trip.id)" [title]="'DaemonNexus::Delete' | abpLocalization">
                           <i class="bi bi-trash"></i>
                         </button>
                       </div>
@@ -106,7 +106,7 @@ import { PaginationComponent, PageEvent } from '../../shared/components/paginati
                 } @empty {
                   <tr>
                     <td colspan="8" class="text-center text-muted py-4">
-                      {{ 'MyERP::NoDataAvailable' | abpLocalization }}
+                      {{ 'DaemonNexus::NoDataAvailable' | abpLocalization }}
                     </td>
                   </tr>
                 }
@@ -159,7 +159,7 @@ export class DeliveryTripListComponent implements OnInit {
   }
 
   complete(id: string): void {
-    this.confirmation.warn('MyERP::CompleteConfirmationMessage', 'MyERP::Complete').subscribe((status: Confirmation.Status) => {
+    this.confirmation.warn('DaemonNexus::CompleteConfirmationMessage', 'DaemonNexus::Complete').subscribe((status: Confirmation.Status) => {
       if (status === Confirmation.Status.confirm) {
         this.store.complete(id);
       }
@@ -167,7 +167,7 @@ export class DeliveryTripListComponent implements OnInit {
   }
 
   cancel(id: string): void {
-    this.confirmation.warn('MyERP::CancelConfirmationMessage', 'MyERP::Cancel').subscribe((status: Confirmation.Status) => {
+    this.confirmation.warn('DaemonNexus::CancelConfirmationMessage', 'DaemonNexus::Cancel').subscribe((status: Confirmation.Status) => {
       if (status === Confirmation.Status.confirm) {
         this.store.cancel(id);
       }
@@ -175,11 +175,11 @@ export class DeliveryTripListComponent implements OnInit {
   }
 
   canNotifyCustomers(trip: DeliveryTripDto): boolean {
-    if (!this.permissionService.getGrantedPolicy('MyERP.DeliveryTrips.Edit')) {
+    if (!this.permissionService.getGrantedPolicy('DaemonNexus.DeliveryTrips.Edit')) {
       return false;
     }
     const hasDeliveryNotes = trip.deliveryStops?.some(s => !!s.deliveryNoteId || !!s.deliveryNoteNumber) ?? false;
-    return !hasDeliveryNotes || this.permissionService.getGrantedPolicy('MyERP.DeliveryNotes');
+    return !hasDeliveryNotes || this.permissionService.getGrantedPolicy('DaemonNexus.DeliveryNotes');
   }
 
   notifyCustomers(id: string): void {
@@ -191,7 +191,7 @@ export class DeliveryTripListComponent implements OnInit {
   }
 
   delete(id: string): void {
-    this.confirmation.warn('MyERP::DeleteConfirmationMessage', 'MyERP::Delete').subscribe((status: Confirmation.Status) => {
+    this.confirmation.warn('DaemonNexus::DeleteConfirmationMessage', 'DaemonNexus::Delete').subscribe((status: Confirmation.Status) => {
       if (status === Confirmation.Status.confirm) {
         this.store.delete(id);
       }

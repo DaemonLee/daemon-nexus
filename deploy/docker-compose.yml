@@ -1,5 +1,5 @@
 # =============================================================================
-# MyERP — Self-Hosted Deployment
+# Daemon Nexus — Self-Hosted Deployment
 # =============================================================================
 # Usage:
 #   1. Copy this file and .env.example to your server
@@ -8,7 +8,9 @@
 #   4. Open http://localhost:80 (or your configured domain)
 #   5. Login: admin / 1q2w3E*
 #
-# Images are pulled from Docker Hub: amerfathullah/myerp-api, amerfathullah/myerp-web, amerfathullah/myerp-migrator
+# Database: DaemonNexus (user: daemonnexus by default).
+#
+# Images are pulled from Docker Hub: daemonnexus/daemon-nexus-api, daemonnexus/daemon-nexus-web, daemonnexus/daemon-nexus-migrator
 # =============================================================================
 
 services:
@@ -17,63 +19,63 @@ services:
   # ---------------------------------------------------------------------------
   db:
     image: postgres:16-alpine
-    container_name: myerp-db
+    container_name: daemon-nexus-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USER:-myerp}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-myerp_secret_2026}
-      POSTGRES_DB: ${DB_NAME:-MyERP}
+      POSTGRES_USER: ${DB_USER:-daemonnexus}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-daemonnexus_secret_2026}
+      POSTGRES_DB: ${DB_NAME:-DaemonNexus}
     volumes:
-      - myerp_pgdata:/var/lib/postgresql/data
+      - daemon_nexus_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-myerp} -d ${DB_NAME:-MyERP}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-daemonnexus} -d ${DB_NAME:-DaemonNexus}"]
       interval: 5s
       timeout: 3s
       retries: 10
     networks:
-      - myerp-network
+      - daemon-nexus-network
 
   # ---------------------------------------------------------------------------
   # Redis (Caching & Distributed Events)
   # ---------------------------------------------------------------------------
   redis:
     image: redis:7-alpine
-    container_name: myerp-redis
+    container_name: daemon-nexus-redis
     restart: unless-stopped
     command: redis-server --appendonly yes
     volumes:
-      - myerp_redis:/data
+      - daemon_nexus_redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5
     networks:
-      - myerp-network
+      - daemon-nexus-network
 
   # ---------------------------------------------------------------------------
   # Database Migrator (runs once on startup, then exits)
   # ---------------------------------------------------------------------------
   migrator:
-    image: ${MYERP_REGISTRY:-docker.io}/${MYERP_IMAGE_PREFIX:-amerfathullah}/myerp-migrator:${MYERP_VERSION:-latest}
-    container_name: myerp-migrator
+    image: ${DAEMON_NEXUS_REGISTRY:-docker.io}/${DAEMON_NEXUS_IMAGE_PREFIX:-daemonnexus}/daemon-nexus-migrator:${DAEMON_NEXUS_VERSION:-latest}
+    container_name: daemon-nexus-migrator
     depends_on:
       db:
         condition: service_healthy
     environment:
-      ConnectionStrings__Default: "Host=db;Port=5432;Database=${DB_NAME:-MyERP};Username=${DB_USER:-myerp};Password=${DB_PASSWORD:-myerp_secret_2026}"
-      OpenIddict__Applications__MyERP_App__RootUrl: ${WEB_URL:-http://localhost}
-      OpenIddict__Applications__MyERP_Swagger__RootUrl: ${APP_URL:-http://localhost:5000}
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=${DB_NAME:-DaemonNexus};Username=${DB_USER:-daemonnexus};Password=${DB_PASSWORD:-daemonnexus_secret_2026}"
+      OpenIddict__Applications__DaemonNexus_App__RootUrl: ${WEB_URL:-http://localhost}
+      OpenIddict__Applications__DaemonNexus_Swagger__RootUrl: ${APP_URL:-http://localhost:5000}
     networks:
-      - myerp-network
+      - daemon-nexus-network
     restart: "no"
 
   # ---------------------------------------------------------------------------
   # API Server (.NET 10)
   # ---------------------------------------------------------------------------
   api:
-    image: ${MYERP_REGISTRY:-docker.io}/${MYERP_IMAGE_PREFIX:-amerfathullah}/myerp-api:${MYERP_VERSION:-latest}
-    container_name: myerp-api
+    image: ${DAEMON_NEXUS_REGISTRY:-docker.io}/${DAEMON_NEXUS_IMAGE_PREFIX:-daemonnexus}/daemon-nexus-api:${DAEMON_NEXUS_VERSION:-latest}
+    container_name: daemon-nexus-api
     restart: unless-stopped
     depends_on:
       db:
@@ -85,7 +87,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://0.0.0.0:5000
-      ConnectionStrings__Default: "Host=db;Port=5432;Database=${DB_NAME:-MyERP};Username=${DB_USER:-myerp};Password=${DB_PASSWORD:-myerp_secret_2026}"
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=${DB_NAME:-DaemonNexus};Username=${DB_USER:-daemonnexus};Password=${DB_PASSWORD:-daemonnexus_secret_2026}"
       Redis__Configuration: "redis:6379"
       App__SelfUrl: ${APP_URL:-http://localhost:5000}
       App__CorsOrigins: ${WEB_URL:-http://localhost}
@@ -103,16 +105,16 @@ services:
     ports:
       - "${API_PORT:-5000}:5000"
     volumes:
-      - myerp_certs:/app/certs
+      - daemon_nexus_certs:/app/certs
     networks:
-      - myerp-network
+      - daemon-nexus-network
 
   # ---------------------------------------------------------------------------
   # Web Frontend (Angular + Nginx)
   # ---------------------------------------------------------------------------
   web:
-    image: ${MYERP_REGISTRY:-docker.io}/${MYERP_IMAGE_PREFIX:-amerfathullah}/myerp-web:${MYERP_VERSION:-latest}
-    container_name: myerp-web
+    image: ${DAEMON_NEXUS_REGISTRY:-docker.io}/${DAEMON_NEXUS_IMAGE_PREFIX:-daemonnexus}/daemon-nexus-web:${DAEMON_NEXUS_VERSION:-latest}
+    container_name: daemon-nexus-web
     restart: unless-stopped
     depends_on:
       api:
@@ -122,16 +124,16 @@ services:
     ports:
       - "${HTTP_PORT:-80}:80"
     networks:
-      - myerp-network
+      - daemon-nexus-network
 
 volumes:
-  myerp_pgdata:
+  daemon_nexus_pgdata:
     driver: local
-  myerp_redis:
+  daemon_nexus_redis:
     driver: local
-  myerp_certs:
+  daemon_nexus_certs:
     driver: local
 
 networks:
-  myerp-network:
+  daemon-nexus-network:
     driver: bridge

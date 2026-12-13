@@ -1,8 +1,15 @@
-# MyERP
+# Daemon Nexus
 
-A full-featured, modular Enterprise Resource Planning system built with [ABP Framework](https://abp.io/) 10.7, .NET 10, Angular 22, and PostgreSQL. Designed for Malaysian businesses with built-in LHDN e-Invoice (MyInvois) integration, SST tax engine, and payroll compliance (EPF, SOCSO, EIS, PCB).
+**Daemon企业智能化管理平台** · **AI驱动的企业智能化经营管理平台**
 
-[![CI](https://github.com/amerfathullah/myerp/actions/workflows/ci.yml/badge.svg)](https://github.com/amerfathullah/myerp/actions/workflows/ci.yml)
+**AI-Powered Enterprise Management Platform**
+
+Daemon Nexus is a full-featured, modular enterprise management platform built with [ABP Framework](https://abp.io/) 10.7, .NET 10, Angular 22, and PostgreSQL. It is developed as an independent derivative of the MIT-licensed [MyERP](https://github.com/amerfathullah/MyERP) project, retaining the upstream ERP foundation while evolving toward AI Agent, MCP, RAG, intelligent business analysis, and enterprise collaboration capabilities.
+
+- **Repository**: `daemon-nexus`
+- **Original project**: [MyERP](https://github.com/amerfathullah/MyERP) — MIT License, Copyright (c) 2026 Amer Fathullah Nuaim Zakaria
+
+[![CI](https://github.com/daemon-nexus/daemon-nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/daemon-nexus/daemon-nexus/actions/workflows/ci.yml)
 
 ---
 
@@ -45,7 +52,7 @@ A full-featured, modular Enterprise Resource Planning system built with [ABP Fra
 - **Import/Export** — CSV import (customers, items, suppliers) and export
 - **POS** — Point of Sale interface with closing entries and consolidation
 - **Audit Logging** — full audit trail on all entities (ABP built-in)
-- **Health Checks** — `/health-status` endpoint with custom `AddMyERPHealthChecks()` (DB, Redis)
+- **Health Checks** — `/health-status` endpoint with custom `AddDaemonNexusHealthChecks()` (DB, Redis)
 - **Bank Statement Import** — automated bank transaction matching with configurable rules
 - **Payment Reconciliation** — batch payment reconciliation with outstanding invoice matching
 - **Statement of Accounts** — customer/supplier statement generation
@@ -76,46 +83,50 @@ A full-featured, modular Enterprise Resource Planning system built with [ABP Fra
 | TypeScript | 5.9 |
 | CI/CD | GitHub Actions |
 | Deployment | Docker Compose + Traefik (TLS) |
-| Container Registry | Docker Hub (`amerfathullah/myerp-api`, `amerfathullah/myerp-web`, `amerfathullah/myerp-migrator`) |
+| Container Registry | Docker Hub (`daemonnexus/daemon-nexus-api`, `daemonnexus/daemon-nexus-web`, `daemonnexus/daemon-nexus-migrator`) |
 
 ---
 
 ## Self-Hosted Deployment (Docker Hub)
 
-Deploy MyERP on any server with Docker — no build tools required.
+Deploy Daemon Nexus on any server with Docker — no build tools required.
 
 ### Quick Start (One Command)
 
 ```bash
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/install.sh | bash
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/install.sh | bash
 ```
 
 Or manually:
 
 ```bash
-mkdir myerp && cd myerp
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/docker-compose.yml -o docker-compose.yml
+mkdir daemon-nexus && cd daemon-nexus
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.yml -o docker-compose.yml
 docker compose up -d
 ```
 
 That's it. Open http://localhost — login with `admin` / `1q2w3E*`
 
+> `daemon-nexus` (GitHub) and `daemonnexus` (Docker Hub) are placeholder organization/namespace names. Replace them with your actual repository and registry namespaces before publishing.
+
 ### What Gets Deployed
 
 | Container | Image | Purpose |
 |-----------|-------|---------|
-| `myerp-db` | `postgres:16-alpine` | PostgreSQL database |
-| `myerp-redis` | `redis:7-alpine` | Cache & distributed events |
-| `myerp-migrator` | `amerfathullah/myerp-migrator` | Runs DB migrations & seeds admin user (exits after) |
-| `myerp-api` | `amerfathullah/myerp-api` | .NET 10 REST API + OAuth server |
-| `myerp-web` | `amerfathullah/myerp-web` | Angular frontend on Nginx |
+| `daemon-nexus-db` | `postgres:16-alpine` | PostgreSQL database |
+| `daemon-nexus-redis` | `redis:7-alpine` | Cache & distributed events |
+| `daemon-nexus-migrator` | `daemonnexus/daemon-nexus-migrator` | Runs DB migrations & seeds admin user (exits after) |
+| `daemon-nexus-api` | `daemonnexus/daemon-nexus-api` | .NET 10 REST API + OAuth server |
+| `daemon-nexus-web` | `daemonnexus/daemon-nexus-web` | Angular frontend on Nginx |
+
+> The PostgreSQL database name is `DaemonNexus` and the default database user is `daemonnexus`.
 
 ### Custom Configuration
 
 ```bash
 # Download compose + env template
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/docker-compose.yml -o docker-compose.yml
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/.env.example -o .env
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.yml -o docker-compose.yml
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/.env.example -o .env
 
 # Edit settings (database password, URLs, ports)
 nano .env
@@ -129,14 +140,14 @@ Key `.env` settings:
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DB_PASSWORD` | `change_me_to_a_strong_password` | PostgreSQL password (**change this!**) |
-| `DB_USER` | `myerp` | PostgreSQL username |
-| `DB_NAME` | `MyERP` | Database name |
+| `DB_USER` | `daemonnexus` | PostgreSQL username |
+| `DB_NAME` | `DaemonNexus` | Database name |
 | `APP_URL` | `http://localhost:5000` | Public API URL (OAuth issuer & CORS) |
 | `WEB_URL` | `http://localhost` | Public frontend URL |
 | `HTTP_PORT` | `80` | Host port for the web frontend |
 | `API_PORT` | `5000` | Host port for the API |
-| `MYERP_VERSION` | `latest` | Image tag — pin to a release (e.g. `1.0.0`) |
-| `MYERP_IMAGE_PREFIX` | `amerfathullah` | Docker Hub username or org |
+| `DAEMON_NEXUS_VERSION` | `latest` | Image tag — pin to a release (e.g. `1.0.0`) |
+| `DAEMON_NEXUS_IMAGE_PREFIX` | `daemonnexus` | Docker Hub username or org |
 | `CERT_PASSPHRASE` | `change_me_to_a_strong_passphrase` | OAuth signing certificate passphrase |
 | `REQUIRE_HTTPS` | `false` | Set `true` when behind a TLS reverse proxy |
 
@@ -144,10 +155,10 @@ Key `.env` settings:
 
 ```bash
 # Also download the HTTPS overlay
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/docker-compose.https.yml -o docker-compose.https.yml
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.https.yml -o docker-compose.https.yml
 
 # Set in .env:
-# DOMAIN=myerp.yourdomain.com
+# DOMAIN=daemon-nexus.yourdomain.com
 # ACME_EMAIL=admin@yourdomain.com
 
 docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
@@ -165,7 +176,7 @@ docker compose up -d
 ### Backup
 
 ```bash
-docker compose exec db pg_dump -U myerp MyERP | gzip > backup_$(date +%Y%m%d).sql.gz
+docker compose exec db pg_dump -U daemonnexus DaemonNexus | gzip > backup_$(date +%Y%m%d).sql.gz
 ```
 
 See [deploy/README.md](deploy/README.md) for full self-hosting documentation (scaling, restore, troubleshooting).
@@ -194,14 +205,14 @@ docker compose up -d postgres redis
 ### 2. Run Database Migrations
 
 ```bash
-cd src/MyERP.DbMigrator
+cd src/DaemonNexus.DbMigrator
 dotnet run
 ```
 
 ### 3. Start the API
 
 ```bash
-cd src/MyERP.HttpApi.Host
+cd src/DaemonNexus.HttpApi.Host
 dotnet run
 ```
 
@@ -273,15 +284,15 @@ Starts PostgreSQL, Redis, API (`:5000`), and Angular (`:4200`).
 
 ```
 src/
-├── MyERP.Domain.Shared        → Constants, enums, error codes, localization
-├── MyERP.Domain               → Entities, domain services, repository interfaces, events
-├── MyERP.Application.Contracts → DTOs, application service interfaces, permissions
-├── MyERP.Application          → Application service implementations, Mapperly mapping profiles
-├── MyERP.EntityFrameworkCore  → DbContext, migrations (473), repository implementations
-├── MyERP.HttpApi              → API controllers
-├── MyERP.HttpApi.Host         → Host application (startup, middleware, configuration)
-├── MyERP.HttpApi.Client       → HTTP client proxies for service-to-service calls
-└── MyERP.DbMigrator           → Database migration console app
+├── DaemonNexus.Domain.Shared        → Constants, enums, error codes, localization
+├── DaemonNexus.Domain               → Entities, domain services, repository interfaces, events
+├── DaemonNexus.Application.Contracts → DTOs, application service interfaces, permissions
+├── DaemonNexus.Application          → Application service implementations, Mapperly mapping profiles
+├── DaemonNexus.EntityFrameworkCore  → DbContext, migrations (473), repository implementations
+├── DaemonNexus.HttpApi              → API controllers
+├── DaemonNexus.HttpApi.Host         → Host application (startup, middleware, configuration)
+├── DaemonNexus.HttpApi.Client       → HTTP client proxies for service-to-service calls
+└── DaemonNexus.DbMigrator           → Database migration console app
 
 angular/                       → Angular 22 SPA (standalone components, NgRx SignalStore)
 ├── src/app/
@@ -353,11 +364,11 @@ angular/                       → Angular 22 SPA (standalone components, NgRx S
 │                                sales-invoices, accounting+inventory) — Chromium + Firefox
 
 test/
-├── MyERP.Domain.Tests         → 13,900+ unit tests (entities, domain services, business rules)
-├── MyERP.Application.Tests    → Integration tests (app services, conversion flows)
-├── MyERP.EntityFrameworkCore.Tests → Repository/query tests
-├── MyERP.TestBase             → Shared test fixtures and base classes
-└── MyERP.HttpApi.Client.ConsoleTestApp → HTTP client smoke tests
+├── DaemonNexus.Domain.Tests         → 13,900+ unit tests (entities, domain services, business rules)
+├── DaemonNexus.Application.Tests    → Integration tests (app services, conversion flows)
+├── DaemonNexus.EntityFrameworkCore.Tests → Repository/query tests
+├── DaemonNexus.TestBase             → Shared test fixtures and base classes
+└── DaemonNexus.HttpApi.Client.ConsoleTestApp → HTTP client smoke tests
 
 docs/
 ├── architecture.md            → System architecture & module map
@@ -410,8 +421,8 @@ pnpm test:e2e:ui        # interactive UI mode
 
 ```bash
 # Download and configure
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/docker-compose.yml -o docker-compose.yml
-curl -sL https://raw.githubusercontent.com/amerfathullah/MyERP/main/deploy/.env.example -o .env
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.yml -o docker-compose.yml
+curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/.env.example -o .env
 nano .env   # set DB_PASSWORD, CERT_PASSPHRASE, APP_URL, WEB_URL, etc.
 
 # Deploy (includes PostgreSQL, Redis, migrator, API, web frontend)
@@ -421,7 +432,7 @@ docker compose up -d
 docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
 ```
 
-> **Production stack** (`docker-compose.prod.yml` at repo root) also available — includes Traefik reverse proxy (`myerp-traefik`) with automatic TLS.
+> **Production stack** (`docker-compose.prod.yml` at repo root) also available — includes Traefik reverse proxy (`daemon-nexus-traefik`) with automatic TLS.
 
 See [docs/deployment.md](docs/deployment.md) for full production setup guide.
 
@@ -433,8 +444,8 @@ GitHub Actions workflows:
   - **Frontend**: install, lint, type-check, unit tests, production build
   - **Docker Build** (on push to `main`): validates Dockerfile builds
 - **Deploy** (`deploy.yml`): Triggered on `v*` tag push
-  - Builds and pushes 3 images to Docker Hub (`myerp-api`, `myerp-migrator`, `myerp-web`), each tagged with version + `latest`
-  - Deploys to production via SSH (`/opt/myerp`) with `docker compose pull && up -d` (requires `production` environment approval)
+  - Builds and pushes 3 images to Docker Hub (`daemon-nexus-api`, `daemon-nexus-migrator`, `daemon-nexus-web`), each tagged with version + `latest`
+  - Deploys to production via SSH (`/opt/daemon-nexus`) with `docker compose pull && up -d` (requires `production` environment approval)
 
 ---
 
@@ -482,9 +493,33 @@ Use the [bug report](.github/ISSUE_TEMPLATE/bug_report.md) or [feature request](
 
 ---
 
+## Upstream Attribution
+
+Daemon Nexus is a derivative work based on the open-source **MyERP** project:
+
+- **Upstream repository**: <https://github.com/amerfathullah/MyERP>
+- **Upstream license**: MIT License
+- **Copyright (c) 2026 Amer Fathullah Nuaim Zakaria**
+
+The original Git commit history, authors, commit timestamps, `LICENSE`, copyright notices, and third-party license notices are preserved in this repository. Both the engineering layer (namespaces, projects, assemblies, solution metadata, and Angular workspace) and the runtime identifiers have been renamed to Daemon Nexus.
+
+### Renamed Identifiers
+
+- C# namespaces, project/assembly names, and file paths are now `DaemonNexus.*`
+- Solution and ABP metadata are now `DaemonNexus.slnx`, `DaemonNexus.abpmdl`, `DaemonNexus.abpsln`
+- Angular workspace/project name is `daemon-nexus`, with build output `dist/daemon-nexus`
+- ABP permission identifiers (for example `DaemonNexus.Companies`)
+- OAuth/OIDC client identifiers and scopes (`DaemonNexus_App`, `DaemonNexus_Swagger`, `DaemonNexus`)
+- Database name (`DaemonNexus`), database user (`daemonnexus`), and EF Core migration history
+- Domain error-code prefixes (`DaemonNexus:xxxxx`)
+- Localization resource name (`DaemonNexus`) and localization key prefixes (`DaemonNexus::`)
+- Setting definition prefix (`DaemonNexus`)
+
+---
+
 ## Sponsorship
 
-If MyERP saves you time, consider supporting development:
+If the upstream MyERP project saves you time, consider supporting its original author:
 
 - **GitHub Sponsors**: [@amerfathullah](https://github.com/sponsors/amerfathullah)
 - **Patreon**: [patreon.com/amerfathullah](https://patreon.com/amerfathullah)
@@ -494,4 +529,4 @@ If MyERP saves you time, consider supporting development:
 
 ## License
 
-See [LICENSE](LICENSE) for details.
+Daemon Nexus is distributed under the [MIT License](LICENSE), retaining the original copyright notice. See [LICENSE](LICENSE) for details.

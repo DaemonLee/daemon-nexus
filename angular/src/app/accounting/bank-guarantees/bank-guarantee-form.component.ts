@@ -18,7 +18,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
       <div class="card-header">
         <h5 class="mb-0">
           <i class="bi bi-shield-check me-2"></i>
-          {{ (isEditMode ? 'MyERP::EditBankGuarantee' : 'MyERP::NewBankGuarantee') | abpLocalization }}
+          {{ (isEditMode ? 'DaemonNexus::EditBankGuarantee' : 'DaemonNexus::NewBankGuarantee') | abpLocalization }}
         </h5>
       </div>
       <div class="card-body">
@@ -26,18 +26,18 @@ import { ToasterService } from '@abp/ng.theme.shared';
           <!-- General Info -->
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::BankGuaranteeType' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::BankGuaranteeType' | abpLocalization }} *</label>
               <select class="form-select" formControlName="bgType">
                 <option [ngValue]="BankGuaranteeType.Receiving">{{ '::Receiving' | abpLocalization }}</option>
                 <option [ngValue]="BankGuaranteeType.Providing">{{ '::Providing' | abpLocalization }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::BankGuaranteeNumber' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::BankGuaranteeNumber' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="bankGuaranteeNumber" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::NameOfBeneficiary' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::NameOfBeneficiary' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="nameOfBeneficiary" />
             </div>
           </div>
@@ -45,84 +45,84 @@ import { ToasterService } from '@abp/ng.theme.shared';
           <!-- Financial & Dates -->
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Amount' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Amount' | abpLocalization }} *</label>
               <input type="number" step="0.01" class="form-control" formControlName="amount" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::StartDate' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::StartDate' | abpLocalization }} *</label>
               <input type="date" class="form-control" formControlName="startDate" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::ValidityInDays' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::ValidityInDays' | abpLocalization }}</label>
               <input type="number" class="form-control" formControlName="validityDays" />
             </div>
           </div>
 
           <!-- Bank Account Info -->
           <h6 class="border-bottom pb-2 mt-4 mb-3 text-muted">
-            <i class="bi bi-bank me-2"></i>{{ 'MyERP::BankAccountInfo' | abpLocalization }}
+            <i class="bi bi-bank me-2"></i>{{ 'DaemonNexus::BankAccountInfo' | abpLocalization }}
           </h6>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Bank' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Bank' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="bank" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::BankAccountNo' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::BankAccountNo' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="bankAccountNumber" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Iban' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Iban' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="iban" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::BranchCode' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::BranchCode' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="branchCode" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::SwiftNumber' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::SwiftNumber' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="swiftNumber" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::FixedDepositNumber' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::FixedDepositNumber' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="fixedDepositNumber" />
             </div>
           </div>
 
           <!-- Additional Info -->
           <h6 class="border-bottom pb-2 mt-4 mb-3 text-muted">
-            <i class="bi bi-info-circle me-2"></i>{{ 'MyERP::OtherDetails' | abpLocalization }}
+            <i class="bi bi-info-circle me-2"></i>{{ 'DaemonNexus::OtherDetails' | abpLocalization }}
           </h6>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::MarginMoney' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::MarginMoney' | abpLocalization }}</label>
               <input type="number" step="0.01" class="form-control" formControlName="marginMoney" />
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::ChargesIncurred' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::ChargesIncurred' | abpLocalization }}</label>
               <input type="number" step="0.01" class="form-control" formControlName="charges" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-12">
-              <label class="form-label">{{ 'MyERP::ClausesAndConditions' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::ClausesAndConditions' | abpLocalization }}</label>
               <textarea class="form-control" rows="3" formControlName="clausesAndConditions"></textarea>
             </div>
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a routerLink=".." class="btn btn-secondary btn-sm">
-              {{ 'MyERP::Cancel' | abpLocalization }}
+              {{ 'DaemonNexus::Cancel' | abpLocalization }}
             </a>
             <button type="submit" class="btn btn-primary btn-sm" [disabled]="form.invalid || isSaving">
               @if (isSaving) {
                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               }
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -209,7 +209,7 @@ export class BankGuaranteeFormComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.isSaving = false;
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['..'], { relativeTo: this.route });
       },
       error: (err) => {

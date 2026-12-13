@@ -26,10 +26,10 @@ interface LeaveBalanceRow {
   template: `
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>{{ 'MyERP::LeaveBalance' | abpLocalization }}</h5>
+        <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>{{ 'DaemonNexus::LeaveBalance' | abpLocalization }}</h5>
         <div class="d-flex gap-2">
           <select class="form-select form-select-sm" style="width: 200px;" [(ngModel)]="filterLeaveType" (change)="filterData()">
-            <option value="">{{ 'MyERP::AllLeaveTypes' | abpLocalization }}</option>
+            <option value="">{{ 'DaemonNexus::AllLeaveTypes' | abpLocalization }}</option>
             @for (lt of leaveTypes(); track lt.id) {
               <option [value]="lt.id">{{ lt.name }}</option>
             }
@@ -83,11 +83,11 @@ interface LeaveBalanceRow {
             <table class="table table-hover align-middle table-sm">
               <thead class="table-light">
                 <tr>
-                  <th>{{ 'MyERP::Employee' | abpLocalization }}</th>
-                  <th>{{ 'MyERP::LeaveType' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::Allocated' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::Used' | abpLocalization }}</th>
-                  <th class="text-end">{{ 'MyERP::Balance' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::Employee' | abpLocalization }}</th>
+                  <th>{{ 'DaemonNexus::LeaveType' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::Allocated' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::Used' | abpLocalization }}</th>
+                  <th class="text-end">{{ 'DaemonNexus::Balance' | abpLocalization }}</th>
                   <th style="width: 150px;"></th>
                 </tr>
               </thead>

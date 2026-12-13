@@ -95,15 +95,15 @@ export class SalesInvoiceDetailComponent implements OnInit {
   modesOfPayment = signal<any[]>([]);
 
   canEdit(): boolean {
-    return this.permissionService.getGrantedPolicy('MyERP.SalesInvoices.Edit');
+    return this.permissionService.getGrantedPolicy('DaemonNexus.SalesInvoices.Edit');
   }
 
   canDelete(): boolean {
-    return this.permissionService.getGrantedPolicy('MyERP.SalesInvoices.Delete');
+    return this.permissionService.getGrantedPolicy('DaemonNexus.SalesInvoices.Delete');
   }
 
   canCreate(): boolean {
-    return this.permissionService.getGrantedPolicy('MyERP.SalesInvoices.Create');
+    return this.permissionService.getGrantedPolicy('DaemonNexus.SalesInvoices.Create');
   }
 
   hasOverduePayment(): boolean {
@@ -124,13 +124,13 @@ export class SalesInvoiceDetailComponent implements OnInit {
   get workflowActions(): DetailWorkflowAction[] {
     if (!this.invoice) return [];
     const actions: DetailWorkflowAction[] = [];
-    const canCreateSalesInvoice = this.permissionService.getGrantedPolicy('MyERP.SalesInvoices.Create');
-    const canSubmitSI = this.permissionService.getGrantedPolicy('MyERP.SalesInvoices.Submit');
-    const canCancelSI = this.permissionService.getGrantedPolicy('MyERP.SalesInvoices.Cancel');
-    const canCreateDeliveryNote = this.permissionService.getGrantedPolicy('MyERP.DeliveryNotes.Create');
-    const canCreateDunning = this.permissionService.getGrantedPolicy('MyERP.Dunnings.Create');
-    const canCreateMaintenanceSchedule = this.permissionService.getGrantedPolicy('MyERP.MaintenanceSchedules.Create');
-    const canCreatePurchaseInvoice = this.permissionService.getGrantedPolicy('MyERP.PurchaseInvoices.Create');
+    const canCreateSalesInvoice = this.permissionService.getGrantedPolicy('DaemonNexus.SalesInvoices.Create');
+    const canSubmitSI = this.permissionService.getGrantedPolicy('DaemonNexus.SalesInvoices.Submit');
+    const canCancelSI = this.permissionService.getGrantedPolicy('DaemonNexus.SalesInvoices.Cancel');
+    const canCreateDeliveryNote = this.permissionService.getGrantedPolicy('DaemonNexus.DeliveryNotes.Create');
+    const canCreateDunning = this.permissionService.getGrantedPolicy('DaemonNexus.Dunnings.Create');
+    const canCreateMaintenanceSchedule = this.permissionService.getGrantedPolicy('DaemonNexus.MaintenanceSchedules.Create');
+    const canCreatePurchaseInvoice = this.permissionService.getGrantedPolicy('DaemonNexus.PurchaseInvoices.Create');
 
     switch (this.invoice.status) {
       case 'Draft':
@@ -423,7 +423,7 @@ export class SalesInvoiceDetailComponent implements OnInit {
   private cancelLhdn(): void {
     this.confirmation.warn(
       'Cancel this e-Invoice with LHDN? This is only allowed within 72 hours of submission.',
-      'MyERP::AreYouSure'
+      'DaemonNexus::AreYouSure'
     ).subscribe((status) => {
       if (status === Confirmation.Status.confirm) {
         this.eInvoiceService.cancel({

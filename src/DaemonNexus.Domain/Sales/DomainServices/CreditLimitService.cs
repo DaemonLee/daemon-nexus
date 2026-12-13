@@ -1,0 +1,316 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using DaemonNexus.Accounting.Entities;
+using DaemonNexus.Core.Entities;
+using DaemonNexus.Sales.Entities;
+using DaemonNexus.Settings;
+using Volo.Abp;
+using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Domain.Services;
+using Volo.Abp.Settings;
+
+namespace DaemonNexus.Sales.DomainServices;
+
+/// <summary>
+/// Validates customer credit limit before allowing transaction submission.
+/// Credit limit check is enforced at SO submit, DN submit, and SI submit (per ERPNext rules).
+/// Resolution: per-company CustomerCreditLimit → fallback to Customer.CreditLimit (global).
+/// Per DO-NOT: "Implement credit limit check only at SO — must also enforce at DN and SI submit"
+/// </summary>
+public class CreditLimitService : DomainService
+{
+    private readonly IRepository<Customer, Guid> _customerRepository;
+    private readonly IRepository<SalesInvoice, Guid> _invoiceRepository;
+    private readonly IRepository<SalesOrder, Guid> _orderRepository;
+    private readonly IRepository<CustomerCreditLimit, Guid> _creditLimitRepository;
+    private readonly ISettingProvider _settingProvider;
+
+    public CreditLimitService(
+        IRepository<Customer, Guid> customerRepository,
+        IRepository<SalesInvoice, Guid> invoiceRepository,
+        IRepository<SalesOrder, Guid> orderRepository,
+        IRepository<CustomerCreditLimit, Guid> creditLimitRepository,
+        ISettingProvider settingProvider)
+    {
+        _customerRepository = customerRepository;
+        _invoiceRepository = invoiceRepository;
+        _orderRepository = orderRepository;
+        _creditLimitRepository = creditLimitRepository;
+        _settingProvider = settingProvider;
+    }
+
+    /// <summary>
+    /// Validates that the customer's credit limit is not exceeded by the new transaction amount.
+    /// Resolution chain: per-company CustomerCreditLimit → Customer.CreditLimit (global fallback).
+    /// Per-company bypass flag, and the configured Credit Controller role, both skip the check
+    /// entirely (blanket bypass, enforced nowhere). Customer.BypassCreditLimitCheckAtSalesOrder
+    /// is narrower — pass isAtSalesOrder=true only from the Sales Order submit call site; Delivery
+    /// Note and Sales Invoice submit must keep calling this with isAtSalesOrder=false (the default)
+    /// so they still enforce the limit even for a customer whose SO check is bypassed.
+    /// Outstanding = sum of unpaid posted invoices for the company.
+    /// </summary>
+    public virtual async Task ValidateCreditLimitAsync(
+        Guid customerId, decimal newTransactionAmount, Guid? companyId = null,
+        string[]? currentUserRoles = null, bool isAtSalesOrder = false)
+    {
+        var customer = await _customerRepository.GetAsync(customerId);
+
+        var controllerRole = await _settingProvider.GetOrNullAsync(DaemonNexusSettings.Selling.CreditControllerRole);
+        if (!string.IsNullOrWhiteSpace(controllerRole) && currentUserRoles != null
+            && currentUserRoles.Contains(controllerRole, StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (isAtSalesOrder && customer.BypassCreditLimitCheckAtSalesOrder)
+            return;
+
+        var (creditLimit, bypass) = await GetResolvedCreditLimitAsync(customerId, companyId);
+
+        // Bypass flag = no limit check for this company
+        if (bypass)
+            return;
+
+        // No limit set = unlimited credit (0 = no enforcement)
+        if (creditLimit <= 0)
+            return;
+
+        var outstanding = await GetCustomerOutstandingAsync(customerId, companyId);
+        var totalExposure = outstanding + newTransactionAmount;
+
+        if (totalExposure > creditLimit)
+        {
+            throw new BusinessException("DaemonNexus:03002")
+                .WithData("customerName", customer.Name)
+                .WithData("creditLimit", creditLimit)
+                .WithData("outstanding", outstanding)
+                .WithData("newAmount", newTransactionAmount);
+        }
+    }
+
+    /// <summary>
+    /// Validates that the customer does not have overdue invoices exceeding the configured threshold.
+    /// Per ERPNext check_overdue_billing_threshold(): blocks new SI when overdue amount exceeds threshold.
+    /// Gated by Accounts Settings.EnableOverdueBillingThreshold — off by default, matching the
+    /// pre-existing Angular toggle that (until this fix) had nothing behind it to actually gate.
+    /// Role bypass via Accounts Settings.OverdueBillingBypassRole, mirroring the
+    /// MaintainSameRate/RoleToOverrideStopAction bypass-role pattern used elsewhere in this codebase.
+    /// Resolution: per-company CustomerCreditLimit.OverdueBillingThreshold → 0 = disabled.
+    /// </summary>
+    public virtual async Task ValidateOverdueBillingThresholdAsync(
+        Guid customerId, Guid companyId, string[]? currentUserRoles = null)
+    {
+        var enabled = await _settingProvider.GetOrNullAsync(DaemonNexusSettings.Accounts.EnableOverdueBillingThreshold);
+        if (enabled != "true") return;
+
+        var bypassRole = await _settingProvider.GetOrNullAsync(DaemonNexusSettings.Accounts.OverdueBillingBypassRole);
+        if (!string.IsNullOrWhiteSpace(bypassRole) && currentUserRoles != null
+            && currentUserRoles.Contains(bypassRole, StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        // Resolve per-company overdue threshold
+        var perCompanyLimits = await _creditLimitRepository.GetQueryableAsync();
+        var companyLimit = perCompanyLimits.FirstOrDefault(
+            cl => cl.CustomerId == customerId && cl.CompanyId == companyId);
+
+        var threshold = companyLimit?.OverdueBillingThreshold ?? 0;
+
+        // 0 = disabled (no overdue enforcement)
+        if (threshold <= 0)
+            return;
+
+        // Calculate overdue amount: posted invoices past due date with outstanding > 0
+        // Per ERPNext PR #57786 (commit b5a3815a64): reads from Payment Ledger to reflect post-submit settlements
+        var today = DateTime.UtcNow.Date;
+        var pleService = LazyServiceProvider.LazyGetService<Accounting.DomainServices.PaymentLedgerService>();
+        decimal overdueAmount = 0m;
+
+        if (pleService != null)
+        {
+            overdueAmount = await pleService.GetOverdueAmountAsync("Customer", customerId, companyId, today);
+        }
+
+        if (overdueAmount == 0)
+        {
+            var invoiceQuery = await _invoiceRepository.GetQueryableAsync();
+            var overdueInvoices = invoiceQuery
+                .Where(i => i.CustomerId == customerId
+                    && i.CompanyId == companyId
+                    && i.Status == Core.DocumentStatus.Posted
+                    && i.DueDate < today)
+                .ToList();
+            overdueAmount = overdueInvoices.Sum(i =>
+                Math.Max(0m, i.GrandTotal - i.AmountPaid - i.WriteOffAmount - i.TotalAdvance)
+                * (i.ExchangeRate > 0 ? i.ExchangeRate : 1m));
+        }
+
+        if (overdueAmount > threshold)
+        {
+            var customer = await _customerRepository.GetAsync(customerId);
+            throw new BusinessException("DaemonNexus:03021")
+                .WithData("customerName", customer.Name)
+                .WithData("overdueAmount", overdueAmount)
+                .WithData("threshold", threshold);
+        }
+    }
+
+    /// <summary>
+    /// Gets total outstanding amount for a customer (posted invoices with outstanding > 0,
+    /// plus unbilled standalone submitted Delivery Note rows per ERPNext commit b462209445).
+    /// Optionally scoped to a specific company.
+    /// </summary>
+    public virtual async Task<decimal> GetCustomerOutstandingAsync(Guid customerId, Guid? companyId = null)
+    {
+        var invoiceQuery = await _invoiceRepository.GetQueryableAsync();
+        var query = invoiceQuery
+            .Where(i => i.CustomerId == customerId
+                && i.Status == Core.DocumentStatus.Posted);
+
+        if (companyId.HasValue)
+            query = query.Where(i => i.CompanyId == companyId.Value);
+
+        // Convert to company currency and deduct write-offs & advances (matching ERPNext get_customer_outstanding)
+        var outstanding = query
+            .ToList()
+            .Sum(i => Math.Max(0m, i.GrandTotal - i.AmountPaid - i.WriteOffAmount - i.TotalAdvance)
+                * (i.ExchangeRate > 0 ? i.ExchangeRate : 1m));
+
+        // Include unbilled standalone submitted Delivery Note rows (ERPNext commit b462209445)
+        var dnRepo = LazyServiceProvider?.LazyGetService<IRepository<DeliveryNote, Guid>>();
+        if (dnRepo != null)
+        {
+            var dnQuery = await dnRepo.GetQueryableAsync();
+            if (dnQuery != null)
+            {
+                var standaloneDns = dnQuery
+                    .Where(dn => dn.CustomerId == customerId
+                        && (!companyId.HasValue || dn.CompanyId == companyId.Value)
+                        && !dn.IsReturn
+                        && dn.Status == Core.DocumentStatus.Submitted
+                        && dn.NetTotal > 0
+                        && !dn.SalesOrderId.HasValue)
+                    .ToList();
+
+                foreach (var dn in standaloneDns)
+                {
+                    var exchangeRate = dn.ExchangeRate > 0 ? dn.ExchangeRate : 1m;
+                    foreach (var item in dn.Items)
+                    {
+                        // Deduct returned qty per ERPNext PR #62092 (commit 60ba2d388b)
+                        var netUnbilledQty = item.Quantity - item.BilledQty - Math.Abs(item.ReturnedQty);
+                        if (!item.IsClosed && !item.SalesOrderItemId.HasValue && item.Quantity > 0 && netUnbilledQty > 0)
+                        {
+                            var unbilledFraction = netUnbilledQty / item.Quantity;
+                            var dnExposure = (item.LineTotal * unbilledFraction / dn.NetTotal) * dn.GrandTotal * exchangeRate;
+                            outstanding += dnExposure;
+                        }
+                    }
+                }
+            }
+        }
+
+        return outstanding;
+    }
+
+    /// <summary>
+    /// Resolves the effective credit limit and bypass flag for a customer and company.
+    /// Hierarchy: per-company CustomerCreditLimit → Customer.CreditLimit → CustomerGroup.DefaultCreditLimit → Company.CreditLimit.
+    /// (PR #59376 / commit 932ec6305c, PR #60286 / commit 56fdfcbbcd)
+    /// </summary>
+    public virtual async Task<(decimal CreditLimit, bool Bypass)> GetResolvedCreditLimitAsync(Guid customerId, Guid? companyId = null)
+    {
+        var customer = await _customerRepository.GetAsync(customerId);
+        decimal creditLimit = customer.CreditLimit;
+        bool bypass = false;
+
+        if (companyId.HasValue)
+        {
+            var perCompanyLimits = await _creditLimitRepository.GetQueryableAsync();
+            var companyLimit = perCompanyLimits.FirstOrDefault(
+                cl => cl.CustomerId == customerId && cl.CompanyId == companyId.Value);
+
+            if (companyLimit != null)
+            {
+                if (companyLimit.BypassCreditLimitCheck)
+                {
+                    bypass = true;
+                }
+                else if (companyLimit.CreditLimit > 0)
+                {
+                    creditLimit = companyLimit.CreditLimit;
+                }
+                // If companyLimit.CreditLimit == 0, keep customer.CreditLimit fallback (PR #59376 / commit 932ec6305c: "Set to 0 to use the Customer Group or Company credit limit, if set")
+            }
+        }
+
+        // Fallback to CustomerGroup.DefaultCreditLimit if credit limit is not set
+        if (!bypass && creditLimit <= 0 && customer.CustomerGroupId.HasValue)
+        {
+            var customerGroupRepo = LazyServiceProvider?.LazyGetService<IRepository<Core.Entities.CustomerGroup, Guid>>();
+            if (customerGroupRepo != null)
+            {
+                var group = await customerGroupRepo.FindAsync(customer.CustomerGroupId.Value);
+                if (group != null && group.DefaultCreditLimit > 0)
+                {
+                    creditLimit = group.DefaultCreditLimit;
+                }
+            }
+        }
+
+        // Fallback to Company.CreditLimit if customer and group credit limits are not set (PR #59376 / commit 932ec6305c)
+        if (!bypass && creditLimit <= 0 && companyId.HasValue)
+        {
+            var companyRepo = LazyServiceProvider?.LazyGetService<IRepository<Company, Guid>>();
+            if (companyRepo != null)
+            {
+                var company = await companyRepo.FindAsync(companyId.Value);
+                if (company != null && company.CreditLimit > 0)
+                {
+                    creditLimit = company.CreditLimit;
+                }
+            }
+        }
+
+        return (creditLimit, bypass);
+    }
+
+    /// <summary>
+    /// Validates customer credit limit configuration (Gotcha #302):
+    /// (1) Same company cannot appear twice in credit_limit list.
+    /// (2) New credit limit cannot be set below current outstanding amount for that company.
+    /// </summary>
+    public virtual async Task ValidateCustomerCreditLimitsAsync(
+        Guid customerId, IEnumerable<CustomerCreditLimit> creditLimits)
+    {
+        var list = creditLimits.ToList();
+        var duplicates = list.GroupBy(cl => cl.CompanyId)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToList();
+
+        if (duplicates.Any())
+        {
+            throw new BusinessException(DaemonNexusDomainErrorCodes.DuplicateRecord)
+                .WithData("reason", "Same company cannot appear twice in customer credit limits");
+        }
+
+        foreach (var limit in list)
+        {
+            if (limit.CreditLimit > 0 && !limit.BypassCreditLimitCheck)
+            {
+                var outstanding = await GetCustomerOutstandingAsync(customerId, limit.CompanyId);
+                if (limit.CreditLimit < outstanding)
+                {
+                    throw new BusinessException("DaemonNexus:03002")
+                        .WithData("reason", "Cannot set credit limit below current outstanding amount")
+                        .WithData("creditLimit", limit.CreditLimit)
+                        .WithData("outstanding", outstanding);
+                }
+            }
+        }
+    }
+}

@@ -17,53 +17,53 @@ import { ToasterService } from '@abp/ng.theme.shared';
       <div class="card-header">
         <h5 class="mb-0">
           <i class="bi bi-building-gear me-2"></i>
-          {{ (isEditMode ? 'MyERP::EditManufacturer' : 'MyERP::NewManufacturer') | abpLocalization }}
+          {{ (isEditMode ? 'DaemonNexus::EditManufacturer' : 'DaemonNexus::NewManufacturer') | abpLocalization }}
         </h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::ShortName' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::ShortName' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="shortName" />
             </div>
             <div class="col-md-6">
-              <label class="form-label">{{ 'MyERP::FullName' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::FullName' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="fullName" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Country' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Country' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="country" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Website' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Website' | abpLocalization }}</label>
               <input type="url" class="form-control" formControlName="website" placeholder="https://" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::LogoUrl' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::LogoUrl' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="logoUrl" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-12">
-              <label class="form-label">{{ 'MyERP::Notes' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::Notes' | abpLocalization }}</label>
               <textarea class="form-control" rows="3" formControlName="notes"></textarea>
             </div>
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a routerLink=".." class="btn btn-secondary btn-sm">
-              {{ 'MyERP::Cancel' | abpLocalization }}
+              {{ 'DaemonNexus::Cancel' | abpLocalization }}
             </a>
             <button type="submit" class="btn btn-primary btn-sm" [disabled]="form.invalid || isSaving">
               @if (isSaving) {
                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               }
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -130,7 +130,7 @@ export class ManufacturerFormComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.isSaving = false;
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['..'], { relativeTo: this.route });
       },
       error: (err) => {

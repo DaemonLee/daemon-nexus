@@ -62,7 +62,7 @@ const NUMERIC_DOCUMENT_STATUS_LABELS: Record<number, string> = {
   16: 'ToPay',
 };
 
-/** Maps numeric MyERP.Core.DocumentStatus values (or string passthrough) to badge labels. */
+/** Maps numeric DaemonNexus.Core.DocumentStatus values (or string passthrough) to badge labels. */
 export function getDocumentStatusLabel(status?: number | string | null, submittedLabel = 'Submitted'): string {
   if (typeof status === 'string') return status || 'Draft';
   if (status === 1) return submittedLabel;

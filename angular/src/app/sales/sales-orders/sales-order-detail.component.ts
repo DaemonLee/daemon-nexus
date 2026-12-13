@@ -234,7 +234,7 @@ export class SalesOrderDetailComponent implements OnInit {
       actions.push({ name: 'production_plan', label: this.l.instant('::CreateProductionPlan'), icon: 'chart-gantt', color: 'info' });
       actions.push({ name: 'material_request', label: this.l.instant('::MaterialRequest'), icon: 'box-open', color: 'info' });
       actions.push({ name: 'purchase_order', label: this.l.instant('::CreatePurchaseOrder'), icon: 'cart-plus', color: 'info' });
-      const canCreatePo = this.permissionService?.getGrantedPolicy('MyERP.PurchaseOrders.Create') ?? true;
+      const canCreatePo = this.permissionService?.getGrantedPolicy('DaemonNexus.PurchaseOrders.Create') ?? true;
       if (this.order.canCreateInterCompanyPurchaseOrder && canCreatePo) {
         actions.push({ name: 'inter_company_po', label: this.l.instant('::InterCompanyPurchaseOrder'), icon: 'building', color: 'info' });
       }

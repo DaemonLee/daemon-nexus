@@ -27,9 +27,9 @@ export interface ItemGroupNode {
   template: `
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="bi bi-diagram-3 me-2"></i>{{ 'MyERP::ItemGroups' | abpLocalization }}</h5>
+        <h5 class="mb-0"><i class="bi bi-diagram-3 me-2"></i>{{ 'DaemonNexus::ItemGroups' | abpLocalization }}</h5>
         <button class="btn btn-primary btn-sm" (click)="showCreateForm = true; newGroup.parentId = null">
-          <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::NewItemGroup' | abpLocalization }}
+          <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::NewItemGroup' | abpLocalization }}
         </button>
       </div>
       <div class="card-body">
@@ -39,11 +39,11 @@ export interface ItemGroupNode {
             <h6 class="mb-2">{{ newGroup.id ? 'Edit' : 'New' }} Item Group</h6>
             <div class="row g-2">
               <div class="col-md-3">
-                <label class="form-label">{{ 'MyERP::Name' | abpLocalization }} *</label>
+                <label class="form-label">{{ 'DaemonNexus::Name' | abpLocalization }} *</label>
                 <input class="form-control form-control-sm" [(ngModel)]="newGroup.name" />
               </div>
               <div class="col-md-3">
-                <label class="form-label">{{ 'MyERP::ParentGroup' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::ParentGroup' | abpLocalization }}</label>
                 <select class="form-select form-select-sm" [(ngModel)]="newGroup.parentId">
                   <option [ngValue]="null">— Root Level —</option>
                   @for (g of availableParentOptions(); track g.id) {
@@ -52,7 +52,7 @@ export interface ItemGroupNode {
                 </select>
               </div>
               <div class="col-md-2">
-                <label class="form-label">{{ 'MyERP::DefaultSupplier' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::DefaultSupplier' | abpLocalization }}</label>
                 <select class="form-select form-select-sm" [(ngModel)]="newGroup.defaultSupplierId">
                   <option [ngValue]="null">— None —</option>
                   @for (s of suppliers(); track s.id) {
@@ -61,7 +61,7 @@ export interface ItemGroupNode {
                 </select>
               </div>
               <div class="col-md-2">
-                <label class="form-label">{{ 'MyERP::IsGroup' | abpLocalization }}</label>
+                <label class="form-label">{{ 'DaemonNexus::IsGroup' | abpLocalization }}</label>
                 <div class="form-check mt-1">
                   <input type="checkbox" class="form-check-input" [(ngModel)]="newGroup.isGroup" id="isGroupCheck" />
                   <label class="form-check-label" for="isGroupCheck">{{ '::Group' | abpLocalization }}</label>
@@ -69,9 +69,9 @@ export interface ItemGroupNode {
               </div>
               <div class="col-md-2 d-flex align-items-end gap-2">
                 <button class="btn btn-primary btn-sm" (click)="saveGroup()" [disabled]="!newGroup.name">
-                  <i class="bi bi-check-lg me-1"></i>{{ 'MyERP::Save' | abpLocalization }}
+                  <i class="bi bi-check-lg me-1"></i>{{ 'DaemonNexus::Save' | abpLocalization }}
                 </button>
-                <button class="btn btn-secondary btn-sm" (click)="cancelForm()">{{ 'MyERP::Cancel' | abpLocalization }}</button>
+                <button class="btn btn-secondary btn-sm" (click)="cancelForm()">{{ 'DaemonNexus::Cancel' | abpLocalization }}</button>
               </div>
             </div>
           </div>
@@ -113,12 +113,12 @@ export interface ItemGroupNode {
                 <!-- Actions -->
                 <div class="btn-group btn-group-sm">
                   @if (node.isGroup) {
-                    <button class="btn btn-outline-primary" [title]="'MyERP::AddChild' | abpLocalization"
+                    <button class="btn btn-outline-primary" [title]="'DaemonNexus::AddChild' | abpLocalization"
                       (click)="addChildTo(node)">
                       <i class="bi bi-plus"></i>
                     </button>
                   }
-                  <button class="btn btn-outline-secondary" [title]="'MyERP::Edit' | abpLocalization"
+                  <button class="btn btn-outline-secondary" [title]="'DaemonNexus::Edit' | abpLocalization"
                     (click)="editGroup(node)">
                     <i class="bi bi-pencil"></i>
                   </button>
@@ -336,7 +336,7 @@ export class ItemGroupTreeComponent implements OnInit {
 
     req$.subscribe({
       next: () => {
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.cancelForm();
         this.loadData();
       },

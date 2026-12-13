@@ -1,14 +1,14 @@
 #!/usr/bin/env pwsh
-# MyERP Development Setup Script
+# Daemon Nexus Development Setup Script
 # Run this after starting PostgreSQL (via Docker or locally)
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "=== MyERP Development Setup ===" -ForegroundColor Cyan
+Write-Host "=== Daemon Nexus Development Setup ===" -ForegroundColor Cyan
 
 # 1. Apply EF Core migrations
 Write-Host "`n[1/4] Applying database migrations..." -ForegroundColor Yellow
-Push-Location "src/MyERP.DbMigrator"
+Push-Location "src/DaemonNexus.DbMigrator"
 dotnet run
 Pop-Location
 
@@ -20,7 +20,7 @@ Pop-Location
 
 # 3. Start API
 Write-Host "`n[3/4] Starting API server..." -ForegroundColor Yellow
-Write-Host "  Run: cd src/MyERP.HttpApi.Host && dotnet run" -ForegroundColor Gray
+Write-Host "  Run: cd src/DaemonNexus.HttpApi.Host && dotnet run" -ForegroundColor Gray
 
 # 4. Start Angular
 Write-Host "`n[4/4] Starting Angular frontend..." -ForegroundColor Yellow

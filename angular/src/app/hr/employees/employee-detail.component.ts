@@ -91,7 +91,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
               </dl>
               <div class="d-flex align-items-end gap-2 mt-3">
                 <div class="flex-grow-1">
-                  <label class="form-label small text-muted mb-1">{{ 'MyERP::ChangeStatus' | abpLocalization }}</label>
+                  <label class="form-label small text-muted mb-1">{{ 'DaemonNexus::ChangeStatus' | abpLocalization }}</label>
                   <select class="form-select form-select-sm" [(ngModel)]="selectedStatus">
                     @for (opt of statusOptions; track opt.value) {
                       <option [ngValue]="opt.value">{{ opt.key }}</option>
@@ -105,7 +105,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
                   </div>
                 }
                 <button class="btn btn-sm btn-primary" (click)="changeStatus()">
-                  {{ 'MyERP::Apply' | abpLocalization }}
+                  {{ 'DaemonNexus::Apply' | abpLocalization }}
                 </button>
               </div>
             </div>
@@ -213,7 +213,7 @@ export class EmployeeDetailComponent implements OnInit {
     }).subscribe({
       next: (updated) => {
         this.employee.set(updated);
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         for (const warning of updated.warnings ?? []) {
           this.toaster.warn(warning);
         }

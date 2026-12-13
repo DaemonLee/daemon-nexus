@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
  * all required fields are present and correctly typed.
  */
 
-// Backend contracts (from MyERP.Application.Contracts)
+// Backend contracts (from DaemonNexus.Application.Contracts)
 interface BackendCreateSalesInvoiceDto {
   companyId: string;      // [Required] Guid
   customerId: string;     // [Required] Guid

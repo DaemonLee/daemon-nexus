@@ -199,10 +199,10 @@ describe('CompanyContext selection logic', () => {
     const id = 'comp-1';
     const name = 'Test Company';
     const storage: Record<string, string> = {};
-    storage['myerp_company_id'] = id;
-    storage['myerp_company_name'] = name;
-    expect(storage['myerp_company_id']).toBe(id);
-    expect(storage['myerp_company_name']).toBe(name);
+    storage['daemonnexus_company_id'] = id;
+    storage['daemonnexus_company_name'] = name;
+    expect(storage['daemonnexus_company_id']).toBe(id);
+    expect(storage['daemonnexus_company_name']).toBe(name);
   });
 });
 

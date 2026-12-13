@@ -27,55 +27,55 @@ import { ToasterService, ConfirmationService, Confirmation } from '@abp/ng.theme
           </h5>
           <div class="btn-group btn-group-sm">
             <a [routerLink]="['edit']" class="btn btn-outline-primary">
-              <i class="bi bi-pencil me-1"></i>{{ 'MyERP::Edit' | abpLocalization }}
+              <i class="bi bi-pencil me-1"></i>{{ 'DaemonNexus::Edit' | abpLocalization }}
             </a>
             @if (!account()!.isDefault && !account()!.isDisabled) {
               <button class="btn btn-outline-warning" (click)="setDefault()">
-                <i class="bi bi-star me-1"></i>{{ 'MyERP::SetAsDefault' | abpLocalization }}
+                <i class="bi bi-star me-1"></i>{{ 'DaemonNexus::SetAsDefault' | abpLocalization }}
               </button>
             }
             @if (!account()!.isDisabled) {
               <button class="btn btn-outline-danger" (click)="disable()">
-                <i class="bi bi-x-circle me-1"></i>{{ 'MyERP::Disable' | abpLocalization }}
+                <i class="bi bi-x-circle me-1"></i>{{ 'DaemonNexus::Disable' | abpLocalization }}
               </button>
             }
             <button class="btn btn-outline-danger" (click)="deleteAccount()">
-              <i class="bi bi-trash me-1"></i>{{ 'MyERP::Delete' | abpLocalization }}
+              <i class="bi bi-trash me-1"></i>{{ 'DaemonNexus::Delete' | abpLocalization }}
             </button>
           </div>
         </div>
         <div class="card-body">
           <div class="row mb-4">
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::BankName' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::BankName' | abpLocalization }}</label>
               <div class="fw-medium">{{ account()!.bankName }}</div>
             </div>
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::BankAccountNo' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::BankAccountNo' | abpLocalization }}</label>
               <div class="font-monospace">{{ account()!.bankAccountNo || '—' }}</div>
             </div>
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::Currency' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::Currency' | abpLocalization }}</label>
               <div>{{ account()!.currencyCode }}</div>
             </div>
           </div>
           <div class="row mb-4">
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::Iban' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::Iban' | abpLocalization }}</label>
               <div class="font-monospace">{{ account()!.iban || '—' }}</div>
             </div>
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::SwiftCode' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::SwiftCode' | abpLocalization }}</label>
               <div>{{ account()!.swiftCode || '—' }}</div>
             </div>
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::BranchCode' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::BranchCode' | abpLocalization }}</label>
               <div>{{ account()!.branchCode || '—' }}</div>
             </div>
           </div>
           <div class="row">
             <div class="col-md-4">
-              <label class="form-label text-muted small">{{ 'MyERP::IsCompanyAccount' | abpLocalization }}</label>
+              <label class="form-label text-muted small">{{ 'DaemonNexus::IsCompanyAccount' | abpLocalization }}</label>
               <div>{{ account()!.isCompanyAccount ? 'Yes' : 'No' }}</div>
             </div>
             @if (account()!.isCreditCard) {
@@ -86,7 +86,7 @@ import { ToasterService, ConfirmationService, Confirmation } from '@abp/ng.theme
             }
             @if (account()!.partyType) {
               <div class="col-md-4">
-                <label class="form-label text-muted small">{{ 'MyERP::PartyType' | abpLocalization }}</label>
+                <label class="form-label text-muted small">{{ 'DaemonNexus::PartyType' | abpLocalization }}</label>
                 <div>{{ account()!.partyType }} — {{ account()!.partyId }}</div>
               </div>
             }
@@ -148,18 +148,18 @@ export class BankAccountDetailComponent implements OnInit {
     this.service.setAsDefault(this.account()!.id).subscribe({
       next: (a) => {
         this.account.set(a);
-        this.toaster.success('MyERP::SuccessfullyUpdated');
+        this.toaster.success('DaemonNexus::SuccessfullyUpdated');
       },
     });
   }
 
   disable() {
-    this.confirmation.warn('MyERP::AreYouSure', 'MyERP::AreYouSure').subscribe((status) => {
+    this.confirmation.warn('DaemonNexus::AreYouSure', 'DaemonNexus::AreYouSure').subscribe((status) => {
       if (status === Confirmation.Status.confirm) {
         this.service.disable(this.account()!.id).subscribe({
           next: (a) => {
             this.account.set(a);
-            this.toaster.success('MyERP::SuccessfullyUpdated');
+            this.toaster.success('DaemonNexus::SuccessfullyUpdated');
           },
         });
       }
@@ -167,11 +167,11 @@ export class BankAccountDetailComponent implements OnInit {
   }
 
   deleteAccount() {
-    this.confirmation.warn('MyERP::AreYouSure', 'MyERP::AreYouSure').subscribe((status) => {
+    this.confirmation.warn('DaemonNexus::AreYouSure', 'DaemonNexus::AreYouSure').subscribe((status) => {
       if (status === Confirmation.Status.confirm) {
         this.service.delete(this.account()!.id).subscribe({
           next: () => {
-            this.toaster.success('MyERP::SuccessfullyDeleted');
+            this.toaster.success('DaemonNexus::SuccessfullyDeleted');
             this.router.navigate(['..'], { relativeTo: this.route });
           },
         });

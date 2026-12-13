@@ -19,44 +19,44 @@ import { ToasterService } from '@abp/ng.theme.shared';
       <div class="card-header">
         <h5 class="mb-0">
           <i class="bi bi-truck me-2"></i>
-          {{ (isEditMode ? 'MyERP::EditDeliveryTrip' : 'MyERP::NewDeliveryTrip') | abpLocalization }}
+          {{ (isEditMode ? 'DaemonNexus::EditDeliveryTrip' : 'DaemonNexus::NewDeliveryTrip') | abpLocalization }}
         </h5>
       </div>
       <div class="card-body">
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::TripNumber' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::TripNumber' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="tripNumber" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Driver' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Driver' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="driver" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::Vehicle' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::Vehicle' | abpLocalization }} *</label>
               <input type="text" class="form-control" formControlName="vehicle" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::DepartureTime' | abpLocalization }} *</label>
+              <label class="form-label">{{ 'DaemonNexus::DepartureTime' | abpLocalization }} *</label>
               <input type="datetime-local" class="form-control" formControlName="departureTime" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::DriverEmail' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::DriverEmail' | abpLocalization }}</label>
               <input type="email" class="form-control" formControlName="driverEmail" />
             </div>
             <div class="col-md-4">
-              <label class="form-label">{{ 'MyERP::DistanceUom' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::DistanceUom' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="uom" [placeholder]="'::Placeholder:Km' | abpLocalization" />
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-12">
-              <label class="form-label">{{ 'MyERP::DriverAddress' | abpLocalization }}</label>
+              <label class="form-label">{{ 'DaemonNexus::DriverAddress' | abpLocalization }}</label>
               <input type="text" class="form-control" formControlName="driverAddress" />
             </div>
           </div>
@@ -64,14 +64,14 @@ import { ToasterService } from '@abp/ng.theme.shared';
           <!-- Delivery Stops Section -->
           <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mt-4 mb-3">
             <h6 class="mb-0 text-muted">
-              <i class="bi bi-geo-alt me-2"></i>{{ 'MyERP::DeliveryStops' | abpLocalization }}
+              <i class="bi bi-geo-alt me-2"></i>{{ 'DaemonNexus::DeliveryStops' | abpLocalization }}
             </h6>
             <div class="d-flex gap-2">
               <button type="button" class="btn btn-outline-info btn-sm" (click)="toggleDnPicker()">
                 <i class="bi bi-box-seam me-1"></i>{{ '::FetchFromDeliveryNotes' | abpLocalization }}
               </button>
               <button type="button" class="btn btn-outline-primary btn-sm" (click)="addStop()">
-                <i class="bi bi-plus-lg me-1"></i>{{ 'MyERP::AddStop' | abpLocalization }}
+                <i class="bi bi-plus-lg me-1"></i>{{ 'DaemonNexus::AddStop' | abpLocalization }}
               </button>
             </div>
           </div>
@@ -119,11 +119,11 @@ import { ToasterService } from '@abp/ng.theme.shared';
                 <thead class="table-light">
                   <tr>
                     <th style="width: 50px;">#</th>
-                    <th>{{ 'MyERP::Address' | abpLocalization }} *</th>
-                    <th>{{ 'MyERP::Customer' | abpLocalization }}</th>
-                    <th>{{ 'MyERP::DeliveryNote' | abpLocalization }}</th>
-                    <th style="width: 120px;">{{ 'MyERP::Distance' | abpLocalization }}</th>
-                    <th style="width: 180px;">{{ 'MyERP::EstimatedArrival' | abpLocalization }}</th>
+                    <th>{{ 'DaemonNexus::Address' | abpLocalization }} *</th>
+                    <th>{{ 'DaemonNexus::Customer' | abpLocalization }}</th>
+                    <th>{{ 'DaemonNexus::DeliveryNote' | abpLocalization }}</th>
+                    <th style="width: 120px;">{{ 'DaemonNexus::Distance' | abpLocalization }}</th>
+                    <th style="width: 180px;">{{ 'DaemonNexus::EstimatedArrival' | abpLocalization }}</th>
                     <th style="width: 60px;"></th>
                   </tr>
                 </thead>
@@ -155,7 +155,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
                   } @empty {
                     <tr>
                       <td colspan="7" class="text-center text-muted py-3">
-                        {{ 'MyERP::NoStopsAdded' | abpLocalization }}
+                        {{ 'DaemonNexus::NoStopsAdded' | abpLocalization }}
                       </td>
                     </tr>
                   }
@@ -166,13 +166,13 @@ import { ToasterService } from '@abp/ng.theme.shared';
 
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a routerLink=".." class="btn btn-secondary btn-sm">
-              {{ 'MyERP::Cancel' | abpLocalization }}
+              {{ 'DaemonNexus::Cancel' | abpLocalization }}
             </a>
             <button type="submit" class="btn btn-primary btn-sm" [disabled]="form.invalid || isSaving">
               @if (isSaving) {
                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               }
-              {{ 'MyERP::Save' | abpLocalization }}
+              {{ 'DaemonNexus::Save' | abpLocalization }}
             </button>
           </div>
         </form>
@@ -341,7 +341,7 @@ export class DeliveryTripFormComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.isSaving = false;
-        this.toaster.success('MyERP::SuccessfullySaved');
+        this.toaster.success('DaemonNexus::SuccessfullySaved');
         this.router.navigate(['..'], { relativeTo: this.route });
       },
       error: (err) => {

@@ -47,16 +47,16 @@ export class CompanyContextService {
     this.currentCompanyName.set(name);
     this.currentCurrency.set(currencyCode || 'MYR');
     // Persist in localStorage
-    localStorage.setItem('myerp_company_id', id);
-    localStorage.setItem('myerp_company_name', name);
-    if (currencyCode) localStorage.setItem('myerp_company_currency', currencyCode);
+    localStorage.setItem('daemonnexus_company_id', id);
+    localStorage.setItem('daemonnexus_company_name', name);
+    if (currencyCode) localStorage.setItem('daemonnexus_company_currency', currencyCode);
   }
 
   constructor() {
     // Restore from localStorage
-    const savedId = localStorage.getItem('myerp_company_id');
-    const savedName = localStorage.getItem('myerp_company_name');
-    const savedCurrency = localStorage.getItem('myerp_company_currency');
+    const savedId = localStorage.getItem('daemonnexus_company_id');
+    const savedName = localStorage.getItem('daemonnexus_company_name');
+    const savedCurrency = localStorage.getItem('daemonnexus_company_currency');
     if (savedId) {
       this.currentCompanyId.set(savedId);
       this.currentCompanyName.set(savedName ?? '');

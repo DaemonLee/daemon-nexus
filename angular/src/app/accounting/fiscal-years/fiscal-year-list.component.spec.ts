@@ -37,7 +37,7 @@ describe('FiscalYearListComponent', () => {
       close: vi.fn().mockReturnValue(of({})),
     };
     companyServiceMock = {
-      getList: vi.fn().mockReturnValue(of({ items: [{ id: 'comp-1', name: 'MyERP Sdn Bhd' }, { id: 'comp-2', name: 'Subsidiary' }] })),
+      getList: vi.fn().mockReturnValue(of({ items: [{ id: 'comp-1', name: 'DaemonNexus Sdn Bhd' }, { id: 'comp-2', name: 'Subsidiary' }] })),
     };
     companyContextMock = { currentCompanyId: signal('comp-1') };
     toasterMock = { success: vi.fn(), error: vi.fn() };

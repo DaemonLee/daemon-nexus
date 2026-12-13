@@ -1,11 +1,11 @@
-# MyERP — API Reference
+# Daemon Nexus — API Reference
 
 ## Base URL
 
 | Environment | URL |
 |-------------|-----|
 | Development | `http://localhost:5000` |
-| Production | `https://api.myerp.example.com` |
+| Production | `https://api.daemon-nexus.example.com` |
 
 ## Authentication
 
@@ -264,7 +264,7 @@ ABP standard error format:
 ```json
 {
   "error": {
-    "code": "MyERP:03001",
+    "code": "DaemonNexus:03001",
     "message": "Sales order has already been fully invoiced.",
     "details": null,
     "validationErrors": null

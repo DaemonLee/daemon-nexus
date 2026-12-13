@@ -1,13 +1,13 @@
-# MyERP — Testing Guide
+# Daemon Nexus — Testing Guide
 
 ## Test Structure
 
 ```
 test/
-├── MyERP.Domain.Tests/              → Unit tests for domain entities & services
-├── MyERP.Application.Tests/         → Integration tests for AppServices
-├── MyERP.EntityFrameworkCore.Tests/  → Repository & query tests
-└── MyERP.TestBase/                  → Shared test infrastructure
+├── DaemonNexus.Domain.Tests/              → Unit tests for domain entities & services
+├── DaemonNexus.Application.Tests/         → Integration tests for AppServices
+├── DaemonNexus.EntityFrameworkCore.Tests/  → Repository & query tests
+└── DaemonNexus.TestBase/                  → Shared test infrastructure
 
 angular/
 ├── e2e/                             → Playwright E2E tests
@@ -29,13 +29,13 @@ angular/
 ### Backend (Domain + Application + EF Core)
 
 ```bash
-cd MyERP
+cd daemon-nexus
 
 # Run all tests
 dotnet test
 
 # Run specific project
-dotnet test test/MyERP.Domain.Tests
+dotnet test test/DaemonNexus.Domain.Tests
 
 # Run with coverage
 dotnet test --collect:"XPlat Code Coverage"
@@ -47,7 +47,7 @@ dotnet test --filter "FullyQualifiedName~JournalEntryTests"
 ### Frontend Unit Tests (Vitest)
 
 ```bash
-cd MyERP/angular
+cd daemon-nexus/angular
 
 # Run all tests
 pnpm test
@@ -62,7 +62,7 @@ pnpm test -- --coverage
 ### E2E Tests (Playwright)
 
 ```bash
-cd MyERP/angular
+cd daemon-nexus/angular
 
 # Install Playwright browsers (first time)
 npx playwright install --with-deps
@@ -110,7 +110,7 @@ npx playwright show-report e2e/playwright-report
 ### Domain Test Pattern
 
 ```csharp
-public class SalesInvoiceTests : MyERPDomainTestBase
+public class SalesInvoiceTests : DaemonNexusDomainTestBase
 {
     [Fact]
     public void Should_Submit_Draft_Invoice()
@@ -132,7 +132,7 @@ public class SalesInvoiceTests : MyERPDomainTestBase
         var invoice = new SalesInvoice(Guid.NewGuid(), /* ... */);
 
         Should.Throw<BusinessException>(() => invoice.Submit())
-            .Code.ShouldBe(MyERPDomainErrorCodes.InvoiceHasNoItems);
+            .Code.ShouldBe(DaemonNexusDomainErrorCodes.InvoiceHasNoItems);
     }
 }
 ```
@@ -140,7 +140,7 @@ public class SalesInvoiceTests : MyERPDomainTestBase
 ### Application Test Pattern
 
 ```csharp
-public class SalesInvoiceAppService_Tests : MyERPApplicationTestBase
+public class SalesInvoiceAppService_Tests : DaemonNexusApplicationTestBase
 {
     private readonly ISalesInvoiceAppService _appService;
 
