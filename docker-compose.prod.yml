@@ -1,7 +1,7 @@
 # Production Docker Compose — Daemon Nexus
 # Deploy with: docker compose -f docker-compose.prod.yml up -d
-# Images are pulled from Docker Hub by default: daemonnexus/daemon-nexus-api, daemon-nexus-migrator, daemon-nexus-web
-# Override REGISTRY/IMAGE_PREFIX/VERSION in .env to use a different registry or fork.
+# Image names below are placeholders; no official Daemon Nexus images are published yet.
+# Build/push your own images to a registry you control and override REGISTRY/IMAGE_PREFIX/VERSION in .env.
 
 services:
   postgres:

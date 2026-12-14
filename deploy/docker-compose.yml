@@ -10,7 +10,9 @@
 #
 # Database: DaemonNexus (user: daemonnexus by default).
 #
-# Images are pulled from Docker Hub: daemonnexus/daemon-nexus-api, daemonnexus/daemon-nexus-web, daemonnexus/daemon-nexus-migrator
+# Images below are placeholder registry paths; no official Daemon Nexus images
+# are published yet. Build and push your own images and set
+# DAEMON_NEXUS_REGISTRY / DAEMON_NEXUS_IMAGE_PREFIX accordingly.
 # =============================================================================
 
 services:

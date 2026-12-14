@@ -6,10 +6,10 @@
 
 Daemon Nexus is a full-featured, modular enterprise management platform built with [ABP Framework](https://abp.io/) 10.7, .NET 10, Angular 22, and PostgreSQL. It is developed as an independent derivative of the MIT-licensed [MyERP](https://github.com/amerfathullah/MyERP) project, retaining the upstream ERP foundation while evolving toward AI Agent, MCP, RAG, intelligent business analysis, and enterprise collaboration capabilities.
 
-- **Repository**: `daemon-nexus`
+- **Repository**: <https://github.com/DaemonLee/daemon-nexus> (private)
 - **Original project**: [MyERP](https://github.com/amerfathullah/MyERP) — MIT License, Copyright (c) 2026 Amer Fathullah Nuaim Zakaria
 
-[![CI](https://github.com/daemon-nexus/daemon-nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/daemon-nexus/daemon-nexus/actions/workflows/ci.yml)
+[![CI](https://github.com/DaemonLee/daemon-nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/DaemonLee/daemon-nexus/actions/workflows/ci.yml)
 
 ---
 
@@ -83,31 +83,44 @@ Daemon Nexus is a full-featured, modular enterprise management platform built wi
 | TypeScript | 5.9 |
 | CI/CD | GitHub Actions |
 | Deployment | Docker Compose + Traefik (TLS) |
-| Container Registry | Docker Hub (`daemonnexus/daemon-nexus-api`, `daemonnexus/daemon-nexus-web`, `daemonnexus/daemon-nexus-migrator`) |
+| Container Registry | Docker Hub image names are placeholders (`daemonnexus/daemon-nexus-*`); no official images are published yet |
 
 ---
 
-## Self-Hosted Deployment (Docker Hub)
+## Self-Hosted Deployment (Docker)
 
-Deploy Daemon Nexus on any server with Docker — no build tools required.
+Deploy Daemon Nexus on any server with Docker. The repository is **private**, so clone it with an account that has access; unauthenticated `raw.githubusercontent.com` downloads will not work.
 
-### Quick Start (One Command)
+### Quick Start (Build Images Locally)
 
-```bash
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/install.sh | bash
-```
-
-Or manually:
+No official Daemon Nexus images are published to Docker Hub yet, so build the three images from the cloned repository first:
 
 ```bash
-mkdir daemon-nexus && cd daemon-nexus
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.yml -o docker-compose.yml
+git clone https://github.com/DaemonLee/daemon-nexus.git
+cd daemon-nexus
+
+docker build -f src/DaemonNexus.HttpApi.Host/Dockerfile -t daemonnexus/daemon-nexus-api:latest .
+docker build -f src/DaemonNexus.DbMigrator/Dockerfile -t daemonnexus/daemon-nexus-migrator:latest .
+docker build -f angular/Dockerfile -t daemonnexus/daemon-nexus-web:latest ./angular
+
+cd deploy
+cp .env.example .env
 docker compose up -d
 ```
 
-That's it. Open http://localhost — login with `admin` / `1q2w3E*`
+Open http://localhost — login with `admin` / `1q2w3E*`
 
-> `daemon-nexus` (GitHub) and `daemonnexus` (Docker Hub) are placeholder organization/namespace names. Replace them with your actual repository and registry namespaces before publishing.
+### Quick Install Script (Registry Images Required)
+
+`deploy/install.sh` pulls images from the registry configured in `.env`, so it only works after you have built and pushed the three images to your own registry (or if you have mirrors available):
+
+```bash
+git clone https://github.com/DaemonLee/daemon-nexus.git
+cd daemon-nexus
+./deploy/install.sh
+```
+
+> **Image placeholders**: `daemonnexus/daemon-nexus-api`, `daemonnexus/daemon-nexus-migrator`, and `daemonnexus/daemon-nexus-web` are placeholder registry paths. No official images are published; replace the namespace with your own registry/account and push your builds there before using `docker compose pull`.
 
 ### What Gets Deployed
 
@@ -115,18 +128,18 @@ That's it. Open http://localhost — login with `admin` / `1q2w3E*`
 |-----------|-------|---------|
 | `daemon-nexus-db` | `postgres:16-alpine` | PostgreSQL database |
 | `daemon-nexus-redis` | `redis:7-alpine` | Cache & distributed events |
-| `daemon-nexus-migrator` | `daemonnexus/daemon-nexus-migrator` | Runs DB migrations & seeds admin user (exits after) |
-| `daemon-nexus-api` | `daemonnexus/daemon-nexus-api` | .NET 10 REST API + OAuth server |
-| `daemon-nexus-web` | `daemonnexus/daemon-nexus-web` | Angular frontend on Nginx |
+| `daemon-nexus-migrator` | `daemonnexus/daemon-nexus-migrator` (placeholder) | Runs DB migrations & seeds admin user (exits after) |
+| `daemon-nexus-api` | `daemonnexus/daemon-nexus-api` (placeholder) | .NET 10 REST API + OAuth server |
+| `daemon-nexus-web` | `daemonnexus/daemon-nexus-web` (placeholder) | Angular frontend on Nginx |
 
 > The PostgreSQL database name is `DaemonNexus` and the default database user is `daemonnexus`.
 
 ### Custom Configuration
 
 ```bash
-# Download compose + env template
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.yml -o docker-compose.yml
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/.env.example -o .env
+# From the cloned private repository root
+cd deploy
+cp .env.example .env
 
 # Edit settings (database password, URLs, ports)
 nano .env
@@ -147,15 +160,15 @@ Key `.env` settings:
 | `HTTP_PORT` | `80` | Host port for the web frontend |
 | `API_PORT` | `5000` | Host port for the API |
 | `DAEMON_NEXUS_VERSION` | `latest` | Image tag — pin to a release (e.g. `1.0.0`) |
-| `DAEMON_NEXUS_IMAGE_PREFIX` | `daemonnexus` | Docker Hub username or org |
+| `DAEMON_NEXUS_IMAGE_PREFIX` | `daemonnexus` | Registry namespace for your own images (placeholder; no official images) |
 | `CERT_PASSPHRASE` | `change_me_to_a_strong_passphrase` | OAuth signing certificate passphrase |
 | `REQUIRE_HTTPS` | `false` | Set `true` when behind a TLS reverse proxy |
 
 ### HTTPS (Custom Domain)
 
 ```bash
-# Also download the HTTPS overlay
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.https.yml -o docker-compose.https.yml
+# From the repository root, use the local HTTPS overlay
+cd deploy
 
 # Set in .env:
 # DOMAIN=daemon-nexus.yourdomain.com
@@ -167,6 +180,8 @@ docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
 Auto-provisions Let's Encrypt TLS certificates via Traefik.
 
 ### Update to Latest Version
+
+> Requires the images to exist in the registry configured in `.env`. Daemon Nexus does not publish official images yet; rebuild and push your own images before pulling.
 
 ```bash
 docker compose pull
@@ -420,9 +435,12 @@ pnpm test:e2e:ui        # interactive UI mode
 ### Production (Docker Compose + Traefik)
 
 ```bash
-# Download and configure
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.yml -o docker-compose.yml
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/.env.example -o .env
+# Clone the private repository (authenticate first)
+git clone https://github.com/DaemonLee/daemon-nexus.git
+cd daemon-nexus/deploy
+
+# Configure
+cp .env.example .env
 nano .env   # set DB_PASSWORD, CERT_PASSPHRASE, APP_URL, WEB_URL, etc.
 
 # Deploy (includes PostgreSQL, Redis, migrator, API, web frontend)
@@ -431,6 +449,8 @@ docker compose up -d
 # With HTTPS + Traefik (set DOMAIN and ACME_EMAIL in .env first)
 docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
 ```
+
+> Images must be available in the registry configured in `.env`; no official images are published yet. See the build commands in the Self-Hosted Deployment section above.
 
 > **Production stack** (`docker-compose.prod.yml` at repo root) also available — includes Traefik reverse proxy (`daemon-nexus-traefik`) with automatic TLS.
 
@@ -444,8 +464,8 @@ GitHub Actions workflows:
   - **Frontend**: install, lint, type-check, unit tests, production build
   - **Docker Build** (on push to `main`): validates Dockerfile builds
 - **Deploy** (`deploy.yml`): Triggered on `v*` tag push
-  - Builds and pushes 3 images to Docker Hub (`daemon-nexus-api`, `daemon-nexus-migrator`, `daemon-nexus-web`), each tagged with version + `latest`
-  - Deploys to production via SSH (`/opt/daemon-nexus`) with `docker compose pull && up -d` (requires `production` environment approval)
+  - Builds and pushes 3 images to Docker Hub when the required credentials/secrets are configured (`daemon-nexus-api`, `daemon-nexus-migrator`, `daemon-nexus-web`); no official images are published
+  - Deploys to production via SSH (`/opt/daemon-nexus`) with `docker compose pull && up -d` (requires `production` environment approval and images pushed to the configured registry)
 
 ---
 

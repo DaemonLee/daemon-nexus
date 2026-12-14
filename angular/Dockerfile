@@ -11,7 +11,7 @@ COPY . /app
 RUN pnpm build:prod
 
 FROM nginx:alpine
-LABEL org.opencontainers.image.source="https://github.com/daemon-nexus/daemon-nexus"
+LABEL org.opencontainers.image.source="https://github.com/DaemonLee/daemon-nexus"
 LABEL org.opencontainers.image.description="Daemon Nexus Web Frontend"
 
 # Copy nginx config

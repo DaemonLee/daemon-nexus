@@ -6,39 +6,40 @@ Deploy Daemon Nexus on your own server in minutes. Similar to ERPNext's self-hos
 
 ---
 
-## Quick Install (One Command)
+## Quick Install (Registry Images Required)
+
+The repository is private, so clone it with an authenticated account rather than relying on unauthenticated raw downloads:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/install.sh | bash
+git clone https://github.com/DaemonLee/daemon-nexus.git
+cd daemon-nexus
+./deploy/install.sh
 ```
 
-This will:
-1. Download `docker-compose.yml` and `.env`
-2. Generate a secure database password
-3. Pull images from Docker Hub
-4. Start all services
-5. Run database migrations automatically
+The install script downloads/copies the compose files and pulls images from the registry configured in `.env`. Daemon Nexus does **not** publish official images yet, so build and push the three images to your own registry first (see the main README for the `docker build` commands).
 
 **Default login:** `admin` / `1q2w3E*`
 
-> `daemon-nexus` (GitHub) and `daemonnexus` (Docker Hub) are placeholder organization/namespace names. Replace them with your actual repository and registry namespaces before publishing.
+> `daemonnexus` is a placeholder Docker Hub namespace. Replace it with your own registry/account; no official Daemon Nexus images are published.
 
 ---
 
 ## Manual Install
 
-### 1. Create a directory
+### 1. Clone the private repository
 
 ```bash
-mkdir daemon-nexus && cd daemon-nexus
+git clone https://github.com/DaemonLee/daemon-nexus.git
+cd daemon-nexus/deploy
 ```
 
-### 2. Download the compose file
+### 2. Prepare the environment file
 
 ```bash
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/docker-compose.yml -o docker-compose.yml
-curl -sL https://raw.githubusercontent.com/daemon-nexus/daemon-nexus/main/deploy/.env.example -o .env
+cp .env.example .env
 ```
+
+> The compose file pulls `daemonnexus/daemon-nexus-*` images. Those names are placeholders and no official images are published; build and push the images to your own registry (or retag local builds) and update `DAEMON_NEXUS_IMAGE_PREFIX` / `DAEMON_NEXUS_REGISTRY` in `.env` accordingly.
 
 ### 3. Configure
 
@@ -96,7 +97,7 @@ docker compose up -d
 └─────────────────────────────────────────────────┘
 ```
 
-**Images (Docker Hub):**
+**Images (no official publication yet — placeholders):**
 | Image | Purpose | Size |
 |-------|---------|------|
 | `daemonnexus/daemon-nexus-api` | .NET 10 API server | ~200MB |
@@ -108,9 +109,10 @@ docker compose up -d
 ## Updates
 
 ```bash
-cd daemon-nexus
+cd daemon-nexus/deploy
 
-# Pull latest images
+# Pull the latest images from the registry configured in .env
+# (requires images you built and pushed; no official images are published)
 docker compose pull
 
 # Restart (migrator runs automatically on start)

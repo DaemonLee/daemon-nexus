@@ -1,5 +1,9 @@
 name: Deploy
 
+# Optional deployment workflow. Requires Docker Hub (or compatible registry)
+# credentials in repository secrets. Daemon Nexus does not publish official
+# images, so configure your own IMAGE_PREFIX/registry before enabling this.
+
 on:
   push:
     tags: ['v*']

@@ -8,7 +8,7 @@ RUN dotnet restore src/DaemonNexus.HttpApi.Host/DaemonNexus.HttpApi.Host.csproj
 RUN dotnet publish src/DaemonNexus.HttpApi.Host/DaemonNexus.HttpApi.Host.csproj -c Release -o /app/publish --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
-LABEL org.opencontainers.image.source="https://github.com/daemon-nexus/daemon-nexus"
+LABEL org.opencontainers.image.source="https://github.com/DaemonLee/daemon-nexus"
 LABEL org.opencontainers.image.description="Daemon Nexus API Server"
 
 # Ubuntu archive can be unreachable from CI runners; retry, then fall back to the Azure mirror.

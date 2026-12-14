@@ -12,6 +12,10 @@ If you discover a security vulnerability in Daemon Nexus, please report it respo
 
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 
+**Repository (private):** <https://github.com/DaemonLee/daemon-nexus>
+
+Because the repository is private, use GitHub private vulnerability reporting (`Security` → `Advisories` → `Report a vulnerability`) or contact the maintainers directly. Do not assume any public download or issue channel is available.
+
 ### How to Report
 
 1. Email your findings to the project maintainers with the subject line: `[SECURITY] <brief description>`
