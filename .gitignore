@@ -294,3 +294,6 @@ e2e/playwright-report/
 # IdentityServer temp files
 tempkey.rsa
 tempkey.jwk
+
+# macOS
+.DS_Store
