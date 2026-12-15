@@ -71,7 +71,7 @@ Daemon Nexus is a full-featured, modular enterprise management platform built wi
 
 | Layer | Technology |
 |-------|-----------|
-| Runtime | .NET 10, C# 13 |
+| Runtime | .NET 10 (SDK 10.0.405+), C# 14 |
 | Framework | ABP.IO 10.7 (DDD, multi-tenancy, permissions, audit) |
 | Database | PostgreSQL 16 + Entity Framework Core |
 | Cache | Redis 7 |
@@ -202,7 +202,7 @@ See [deploy/README.md](deploy/README.md) for full self-hosting documentation (sc
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) **10.0.405 or later** — the repository's `global.json` sets 10.0.405 as the minimum SDK version with the `latestFeature` roll-forward policy and disables preview SDKs
 - [Node.js 24](https://nodejs.org/)
 - [pnpm](https://pnpm.io/) (`corepack enable && corepack prepare pnpm@11 --activate`)
 - [Docker](https://www.docker.com/) (for PostgreSQL + Redis)
