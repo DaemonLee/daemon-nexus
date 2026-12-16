@@ -47,6 +47,8 @@
 
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Studio.Client.AspNetCore" Version="3.1.6" />
+    <!-- Security: override the vulnerable transitive MessagePack 3.1.7 pulled in by MagicOnion -->
+    <PackageReference Include="MessagePack" Version="3.1.9" />
   </ItemGroup>
 
   <ItemGroup>

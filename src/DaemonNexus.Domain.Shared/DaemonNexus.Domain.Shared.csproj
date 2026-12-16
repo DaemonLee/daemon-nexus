@@ -30,6 +30,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Security: override the vulnerable Microsoft.Bcl.Cryptography 10.0.2 pulled in by Microsoft.IdentityModel.Tokens 8.19.2 -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Localization\DaemonNexus\*.json" />
     <Content Remove="Localization\DaemonNexus\*.json" />
   </ItemGroup>
