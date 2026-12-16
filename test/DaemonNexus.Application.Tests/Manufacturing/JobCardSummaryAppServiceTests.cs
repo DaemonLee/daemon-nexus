@@ -132,24 +132,27 @@ public class JobCardSummaryAppServiceTests
         _workstationRepo.GetListAsync(Arg.Any<Expression<Func<Workstation, bool>>>())
             .Returns(Task.FromResult(new List<Workstation>()));
 
-        var result = await _appService.GetSummaryAsync(new JobCardSummaryRequestDto
+        using (new TestCultureScope("en-US"))
         {
-            CompanyId = _companyId,
-            FromDate = new DateTime(2026, 1, 1),
-            ToDate = new DateTime(2026, 2, 28)
-        });
+            var result = await _appService.GetSummaryAsync(new JobCardSummaryRequestDto
+            {
+                CompanyId = _companyId,
+                FromDate = new DateTime(2026, 1, 1),
+                ToDate = new DateTime(2026, 2, 28)
+            });
 
-        // 2 monthly periods: Jan 2026 and Feb 2026
-        result.Chart.Labels.Count.ShouldBe(2);
-        result.Chart.Labels[0].ShouldBe("Jan 2026");
-        result.Chart.Labels[1].ShouldBe("Feb 2026");
+            // 2 monthly periods: Jan 2026 and Feb 2026
+            result.Chart.Labels.Count.ShouldBe(2);
+            result.Chart.Labels[0].ShouldBe("Jan 2026");
+            result.Chart.Labels[1].ShouldBe("Feb 2026");
 
-        var openDataset = result.Chart.Datasets.First(d => d.Name == "Open");
-        var completedDataset = result.Chart.Datasets.First(d => d.Name == "Completed");
+            var openDataset = result.Chart.Datasets.First(d => d.Name == "Open");
+            var completedDataset = result.Chart.Datasets.First(d => d.Name == "Completed");
 
-        // Jan has 1 Open (WorkInProgress) and 1 Completed. Feb has 0 Open and 0 Completed.
-        openDataset.Values.ShouldBe(new List<int> { 1, 0 });
-        completedDataset.Values.ShouldBe(new List<int> { 1, 0 });
+            // Jan has 1 Open (WorkInProgress) and 1 Completed. Feb has 0 Open and 0 Completed.
+            openDataset.Values.ShouldBe(new List<int> { 1, 0 });
+            completedDataset.Values.ShouldBe(new List<int> { 1, 0 });
+        }
     }
 
     [Fact]

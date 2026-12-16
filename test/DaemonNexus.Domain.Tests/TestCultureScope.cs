@@ -8,7 +8,7 @@ namespace DaemonNexus;
 /// formatting assertions do not depend on the developer machine's locale.
 /// The previous culture is restored on dispose.
 /// </summary>
-internal sealed class TestCultureScope : IDisposable
+public sealed class TestCultureScope : IDisposable
 {
     private readonly CultureInfo _previousCulture;
     private readonly CultureInfo _previousUiCulture;

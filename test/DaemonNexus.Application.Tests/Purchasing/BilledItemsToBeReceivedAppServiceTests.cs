@@ -63,6 +63,9 @@ public class BilledItemsToBeReceivedAppServiceTests
             ExchangeRate = 1m
         };
         inv.AddItem(_itemId1, "Steel Pipe Grade A", 10m, 50m, 0m, "PCS");
+        // A partially received non-stock invoice row must be linked to an existing Purchase Receipt item;
+        // Submit() clears received quantities on unlinked rows (ERPNext reset_receipt_qty).
+        inv.Items[0].PurchaseReceiptItemId = Guid.NewGuid();
         inv.Items[0].ReceivedQty = 4m;
         inv.Submit();
 
@@ -116,6 +119,8 @@ public class BilledItemsToBeReceivedAppServiceTests
             UpdateStock = false
         };
         invReceived.AddItem(_itemId1, "Steel Pipe", 5m, 50m, 0m, receivedQty: 5m);
+        // Link to an existing Purchase Receipt item so Submit() keeps the fully received quantity.
+        invReceived.Items[0].PurchaseReceiptItemId = Guid.NewGuid();
         invReceived.Submit();
 
         // Non-stock item invoice
