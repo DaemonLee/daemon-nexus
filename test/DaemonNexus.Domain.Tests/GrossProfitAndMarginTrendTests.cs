@@ -80,8 +80,16 @@ public class GrossProfitAndMarginTrendTests
     public void ProfitMarginTrend_MonthLabel_Format()
     {
         var date = new DateTime(2026, 7, 1);
-        var label = date.ToString("MMM yyyy");
-        Assert.Equal("Jul 2026", label);
+
+        using (new TestCultureScope("en-US"))
+        {
+            Assert.Equal("Jul 2026", date.ToString("MMM yyyy"));
+        }
+
+        using (new TestCultureScope("zh-CN"))
+        {
+            Assert.Equal("7月 2026", date.ToString("MMM yyyy"));
+        }
     }
 
     [Fact]

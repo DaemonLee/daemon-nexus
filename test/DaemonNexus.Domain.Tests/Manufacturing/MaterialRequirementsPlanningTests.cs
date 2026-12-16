@@ -23,16 +23,28 @@ public class MaterialRequirementsPlanningTests
         var from = new DateTime(2026, 11, 1);
         var to = new DateTime(2026, 12, 1);
 
-        var buckets = MaterialRequirementsPlanningAppService.GenerateBuckets(from, to, MrpBucketSize.Monthly);
+        using (new TestCultureScope("en-US"))
+        {
+            var buckets = MaterialRequirementsPlanningAppService.GenerateBuckets(from, to, MrpBucketSize.Monthly);
 
-        buckets.Count.ShouldBe(2);
-        buckets[0].FromDate.ShouldBe(new DateTime(2026, 11, 1));
-        buckets[0].ToDate.ShouldBe(new DateTime(2026, 11, 30));
-        buckets[0].Label.ShouldBe("Nov 2026");
+            buckets.Count.ShouldBe(2);
+            buckets[0].FromDate.ShouldBe(new DateTime(2026, 11, 1));
+            buckets[0].ToDate.ShouldBe(new DateTime(2026, 11, 30));
+            buckets[0].Label.ShouldBe("Nov 2026");
 
-        buckets[1].FromDate.ShouldBe(new DateTime(2026, 12, 1));
-        buckets[1].ToDate.ShouldBe(new DateTime(2026, 12, 31));
-        buckets[1].Label.ShouldBe("Dec 2026");
+            buckets[1].FromDate.ShouldBe(new DateTime(2026, 12, 1));
+            buckets[1].ToDate.ShouldBe(new DateTime(2026, 12, 31));
+            buckets[1].Label.ShouldBe("Dec 2026");
+        }
+
+        using (new TestCultureScope("zh-CN"))
+        {
+            var buckets = MaterialRequirementsPlanningAppService.GenerateBuckets(from, to, MrpBucketSize.Monthly);
+
+            buckets.Count.ShouldBe(2);
+            buckets[0].Label.ShouldBe("11月 2026");
+            buckets[1].Label.ShouldBe("12月 2026");
+        }
     }
 
     [Fact]
@@ -41,12 +53,23 @@ public class MaterialRequirementsPlanningTests
         var from = new DateTime(2026, 12, 1);
         var to = new DateTime(2026, 12, 1);
 
-        var buckets = MaterialRequirementsPlanningAppService.GenerateBuckets(from, to, MrpBucketSize.Monthly);
+        using (new TestCultureScope("en-US"))
+        {
+            var buckets = MaterialRequirementsPlanningAppService.GenerateBuckets(from, to, MrpBucketSize.Monthly);
 
-        buckets.Count.ShouldBe(1);
-        buckets[0].FromDate.ShouldBe(new DateTime(2026, 12, 1));
-        buckets[0].ToDate.ShouldBe(new DateTime(2026, 12, 31));
-        buckets[0].Label.ShouldBe("Dec 2026");
+            buckets.Count.ShouldBe(1);
+            buckets[0].FromDate.ShouldBe(new DateTime(2026, 12, 1));
+            buckets[0].ToDate.ShouldBe(new DateTime(2026, 12, 31));
+            buckets[0].Label.ShouldBe("Dec 2026");
+        }
+
+        using (new TestCultureScope("zh-CN"))
+        {
+            var buckets = MaterialRequirementsPlanningAppService.GenerateBuckets(from, to, MrpBucketSize.Monthly);
+
+            buckets.Count.ShouldBe(1);
+            buckets[0].Label.ShouldBe("12月 2026");
+        }
     }
 
     [Fact]

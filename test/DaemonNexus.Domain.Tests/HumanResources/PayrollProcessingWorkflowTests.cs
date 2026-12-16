@@ -138,7 +138,16 @@ public class PayrollProcessingWorkflowTests
     public void Period_Label_Generates_Correctly()
     {
         var entry = new PayrollEntry(Guid.NewGuid(), Guid.NewGuid(), "PR-012", 2026, 8, new DateTime(2026, 8, 31));
-        entry.PeriodLabel.ShouldBe("August 2026");
+
+        using (new TestCultureScope("en-US"))
+        {
+            entry.PeriodLabel.ShouldBe("August 2026");
+        }
+
+        using (new TestCultureScope("zh-CN"))
+        {
+            entry.PeriodLabel.ShouldBe("八月 2026");
+        }
     }
 
     [Fact]
