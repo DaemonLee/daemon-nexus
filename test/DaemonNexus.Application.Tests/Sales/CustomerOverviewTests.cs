@@ -260,9 +260,10 @@ public abstract class CustomerOverviewTests<TStartupModule> : DaemonNexusApplica
             });
 
             overview.Position.NetSales.Value.ShouldBe(600m); // (100 + 50) * 4
-            overview.Position.Overdue.Value.ShouldBe(50m);
+            // Base-currency amounts: 50 USD * 4 = 200, consistent with NetSales above.
+            overview.Position.Overdue.Value.ShouldBe(200m);
             overview.Position.Overdue.Count.ShouldBe(1);
-            overview.Ageing.Overdue.ShouldBe(50m);
+            overview.Ageing.Overdue.ShouldBe(200m);
         });
     }
 

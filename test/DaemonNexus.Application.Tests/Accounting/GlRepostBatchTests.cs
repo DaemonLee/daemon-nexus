@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using DaemonNexus.Core.Entities;
 using Shouldly;
+using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Modularity;
 using Xunit;
@@ -47,7 +48,7 @@ public abstract class GlRepostBatchTests<TStartupModule> : DaemonNexusApplicatio
     }
 
     [Fact]
-    public async Task RepostBatchAsync_EmptyVoucherList_ReturnsZeroCounts()
+    public async Task RepostBatchAsync_EmptyVoucherList_ThrowsNoVouchersSelected()
     {
         await WithUnitOfWorkAsync(async () =>
         {
@@ -56,14 +57,15 @@ public abstract class GlRepostBatchTests<TStartupModule> : DaemonNexusApplicatio
 
             var company = await companyRepository.InsertAsync(new Company(Guid.NewGuid(), "GL Repost Batch Test Co 2"), autoSave: true);
 
-            var result = await glRepostAppService.RepostBatchAsync(new RepostBatchGlDto
-            {
-                CompanyId = company.Id,
-            });
-
-            result.TotalProcessed.ShouldBe(0);
-            result.SkippedCount.ShouldBe(0);
-            result.SuccessCount.ShouldBe(0);
+            // Empty selection is rejected server-side; the UI also disables the batch action when
+            // no vouchers are selected. Same rule is enforced by RepostAccountingLedger and
+            // RepostAccountingLedgerAppService.
+            var ex = await Should.ThrowAsync<BusinessException>(() =>
+                glRepostAppService.RepostBatchAsync(new RepostBatchGlDto
+                {
+                    CompanyId = company.Id,
+                }));
+            ex.Code.ShouldBe(DaemonNexusDomainErrorCodes.RepostNoVouchersSelected);
         });
     }
 }

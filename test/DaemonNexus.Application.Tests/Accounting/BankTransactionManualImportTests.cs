@@ -75,6 +75,11 @@ public abstract class BankTransactionManualImportTests<TStartupModule> : DaemonN
             var bankAccount = await bankAccountRepository.InsertAsync(
                 new BankAccount(Guid.NewGuid(), company.Id, "Main Bank Account", bankGl.Id, "Maybank"), autoSave: true);
 
+            var fiscalYearRepository = GetRequiredService<IRepository<FiscalYear, Guid>>();
+            await fiscalYearRepository.InsertAsync(new FiscalYear(
+                Guid.NewGuid(), company.Id, $"FY {DateTime.Today.Year}",
+                new DateTime(DateTime.Today.Year, 1, 1), new DateTime(DateTime.Today.Year, 12, 31)), autoSave: true);
+
             var seriesRepository = GetRequiredService<IRepository<DocumentSeries, Guid>>();
             await seriesRepository.InsertAsync(
                 new DocumentSeries(Guid.NewGuid(), company.Id, "JE Series", "JournalEntry", "JE-"), autoSave: true);
@@ -132,6 +137,11 @@ public abstract class BankTransactionManualImportTests<TStartupModule> : DaemonN
                 new Account(Guid.NewGuid(), company.Id, "5200", "Bank Charges", AccountType.Expense), autoSave: true);
             var bankAccount = await bankAccountRepository.InsertAsync(
                 new BankAccount(Guid.NewGuid(), company.Id, "Operating Account", bankGl.Id, "CIMB"), autoSave: true);
+
+            var fiscalYearRepository = GetRequiredService<IRepository<FiscalYear, Guid>>();
+            await fiscalYearRepository.InsertAsync(new FiscalYear(
+                Guid.NewGuid(), company.Id, $"FY {DateTime.Today.Year}",
+                new DateTime(DateTime.Today.Year, 1, 1), new DateTime(DateTime.Today.Year, 12, 31)), autoSave: true);
 
             var tx = await transactionRepository.InsertAsync(new BankTransaction(
                 Guid.NewGuid(), company.Id, bankAccount.Id, DateTime.Today, "Monthly service fee", -35m)

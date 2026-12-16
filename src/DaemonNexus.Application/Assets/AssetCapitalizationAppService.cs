@@ -53,7 +53,7 @@ public class AssetCapitalizationAppService : ApplicationService, IAssetCapitaliz
 
     public async Task<AssetCapitalizationDto> GetAsync(Guid id)
     {
-        var cap = (await _repository.WithDetailsAsync(c => c.StockItems, c => c.ServiceItems, c => c.ConsumedAssets)).First(c => c.Id == id);
+        var cap = (await _repository.WithDetailsAsync(c => c.ConsumedAssets)).First(c => c.Id == id);
         return _mapper.Map(cap);
     }
 
@@ -150,8 +150,7 @@ public class AssetCapitalizationAppService : ApplicationService, IAssetCapitaliz
     [Authorize(DaemonNexusPermissions.AssetCapitalizations.Edit)]
     public async Task<AssetCapitalizationDto> UpdateAsync(Guid id, CreateUpdateAssetCapitalizationDto input)
     {
-        var cap = (await _repository.WithDetailsAsync(c => c.StockItems, c => c.ServiceItems, c => c.ConsumedAssets))
-            .FirstOrDefault(c => c.Id == id)
+        var cap = (await _repository.WithDetailsAsync(c => c.ConsumedAssets)).FirstOrDefault(c => c.Id == id)
             ?? throw new BusinessException(DaemonNexusDomainErrorCodes.EntityNotFound);
         if (cap.Status != AssetCapitalizationStatus.Draft)
             throw new BusinessException(DaemonNexusDomainErrorCodes.InvalidStatusTransition);
@@ -240,11 +239,8 @@ public class AssetCapitalizationAppService : ApplicationService, IAssetCapitaliz
     [Authorize(DaemonNexusPermissions.AssetCapitalizations.Edit)]
     public async Task<AssetCapitalizationDto> SubmitAsync(Guid id)
     {
-        // Plain GetAsync never loaded StockItems/ServiceItems/ConsumedAssets (no AutoInclude
-        // configured on those navigations) — SubmitAsync's own item-count guard right below always
-        // saw them as empty and threw DocumentMustHaveItems for every capitalization, regardless of
-        // its real content. Submitting one had never actually worked.
-        var cap = (await _repository.WithDetailsAsync(c => c.StockItems, c => c.ServiceItems, c => c.ConsumedAssets)).First(c => c.Id == id);
+        // _items is AutoInclude-mapped; ConsumedAssets is included explicitly so both collections load.
+        var cap = (await _repository.WithDetailsAsync(c => c.ConsumedAssets)).First(c => c.Id == id);
         if (!cap.StockItems.Any() && !cap.ServiceItems.Any() && !cap.ConsumedAssets.Any())
         {
             throw new BusinessException(DaemonNexusDomainErrorCodes.DocumentMustHaveItems);
@@ -312,7 +308,7 @@ public class AssetCapitalizationAppService : ApplicationService, IAssetCapitaliz
     [Authorize(DaemonNexusPermissions.AssetCapitalizations.Edit)]
     public async Task<AssetCapitalizationDto> CancelAsync(Guid id)
     {
-        var cap = (await _repository.WithDetailsAsync(c => c.StockItems, c => c.ServiceItems, c => c.ConsumedAssets)).First(c => c.Id == id);
+        var cap = (await _repository.WithDetailsAsync(c => c.ConsumedAssets)).First(c => c.Id == id);
         cap.Cancel();
 
         if (cap.JournalEntryId.HasValue)
